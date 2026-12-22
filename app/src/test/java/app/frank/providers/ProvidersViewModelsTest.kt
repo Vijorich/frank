@@ -99,8 +99,15 @@ class ProvidersViewModelsTest {
         registry.addConnection(ProviderKind.OPENAI_COMPAT, "Groq", null, "sk-g", "m1")
         val vm = ProvidersViewModel(ProvidersScreenDeps(registry, ModelSelection(ctx)))
         vm.state.test {
-            val listed = awaitUntil { it.connections.isNotEmpty() && !it.loading }
+            // Wait for the connected status too: the registry can first emit
+            // the stored row with a Disconnected placeholder, then the final
+            // Connected status, and a leftover emission fails the Turbine test.
+            val listed = awaitUntil {
+                it.connections.isNotEmpty() && !it.loading &&
+                    it.connections.single().second is ConnectionStatus.Connected
+            }
             assertEquals("Groq", listed.connections.single().first.displayName)
+            cancelAndIgnoreRemainingEvents()
         }
     }
 
@@ -122,6 +129,7 @@ class ProvidersViewModelsTest {
             awaitUntil { it.pair == null }
             awaitUntil("confirmDelete callback") { deleted }
             assertFalse(vm.state.value.confirmDelete)
+            cancelAndIgnoreRemainingEvents()
         }
     }
 

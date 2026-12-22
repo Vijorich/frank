@@ -6,11 +6,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.frank.awaitText
+import app.frank.awaitUntil
 import app.frank.chatvm.ChatSettings
 import app.frank.connections.ConnectionRegistry
 import app.frank.connections.ConnectionStatus
@@ -124,17 +127,22 @@ class ContextInfoSheetUiTest {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val (registry, connId) = seededRegistry(ctx, "test-model")
         sheet(deps(model = ModelRef.Cloud(connId, "test-model"), registry = registry))
-        rule.onNodeWithText("Context budget: 1024 tokens").assertExists()
+        // The usage block is computed off the main thread (see usageDispatcher).
+        rule.awaitText("Context budget: 1024 tokens")
         rule.onNodeWithTag("contextInfoProgress").assertExists()
-        rule.onNodeWithText("Estimated:", substring = true).assertExists()
+        rule.awaitUntil("Estimated row") {
+            rule.onAllNodesWithText("Estimated:", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     @Test
     fun `budget unknown shows unknown and hides percent`() {
         sheet(deps())
-        rule.onNodeWithText("Context budget: unknown").assertExists()
+        rule.awaitText("Context budget: unknown")
         rule.onNodeWithTag("contextInfoProgress").assertDoesNotExist()
-        rule.onNodeWithText("Total:", substring = true).assertExists()
+        rule.awaitUntil("Total row") {
+            rule.onAllNodesWithText("Total:", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
         rule.onNodeWithText("Estimated:", substring = true).assertDoesNotExist()
     }
 
@@ -143,7 +151,7 @@ class ContextInfoSheetUiTest {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val settings = ContextSettings(ctx).apply { setSystemDataContextEnabled(false) }
         sheet(deps(contextSettings = settings))
-        rule.onNodeWithText("System data (disabled)").assertExists()
+        rule.awaitText("System data (disabled)")
     }
 
     @Test

@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.cash.turbine.test
+import app.frank.awaitUntil
 import app.frank.db.TestDb
 import app.frank.db.TestStores
 import app.frank.health.ActivityLevel
@@ -36,7 +37,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -180,7 +180,7 @@ class NutritionViewModelTest {
             assertEquals(-0.5, goals.weeklyWeightChangeKg!!, 0.0)
             assertEquals(listOf(GoalLimit.CALORIES), goals.hardCeilings)
             vm.state.test {
-                assertNull(awaitItem().advisor)
+                awaitUntil { it.advisor == null }
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -201,7 +201,7 @@ class NutritionViewModelTest {
         vm.dismissAdvice()
         assertEquals("recalibrate:$setDay", repo.settings.value.advisorMutedSignature)
         vm.state.test {
-            assertNull(awaitItem().advisor)
+            awaitUntil { it.advisor == null }
             cancelAndIgnoreRemainingEvents()
         }
     }

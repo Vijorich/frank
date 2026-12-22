@@ -16,7 +16,10 @@ import app.cash.turbine.TurbineTestContext
  */
 fun awaitUntil(
     label: String,
-    timeoutMs: Long = 5_000,
+    // Generous because parallel Robolectric forks on GitHub's 7 GB runners can
+    // stretch a DataStore/keystore round-trip past a few seconds; a broken
+    // condition still fails in bounded time.
+    timeoutMs: Long = 15_000,
     intervalMs: Long = 10,
     cond: () -> Boolean,
 ) {

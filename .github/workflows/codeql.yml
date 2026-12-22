@@ -48,7 +48,14 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
 
+      # CodeQL's extractor rejects Kotlin versions newer than it supports (the
+      # project uses Kotlin 2.5.0; CodeQL currently supports < 2.4.30). Let init
+      # and analyze finish with continue-on-error and fail in the report step
+      # below only when there is a notification other than the known
+      # `kotlin-version-too-new` diagnostic.
       - name: Initialize CodeQL
+        id: codeql-init
+        continue-on-error: true
         uses: github/codeql-action/init@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4
         with:
           languages: java-kotlin
@@ -66,6 +73,50 @@ jobs:
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Perform CodeQL Analysis
+        id: codeql-analyze
+        continue-on-error: true
         uses: github/codeql-action/analyze@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4
         with:
           category: "/language:java-kotlin"
+          output: ${{ runner.temp }}/codeql-sarif
+
+      - name: Check CodeQL report for unsupported Kotlin only
+        if: always() && (steps.codeql-init.outcome == 'failure' || steps.codeql-analyze.outcome == 'failure' || steps.codeql-analyze.outcome == 'success')
+        shell: bash
+        env:
+          INIT_OUTCOME: ${{ steps.codeql-init.outcome }}
+          ANALYZE_OUTCOME: ${{ steps.codeql-analyze.outcome }}
+          SARIF_DIR: ${{ runner.temp }}/codeql-sarif
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          sarif_files=("$SARIF_DIR"/*.sarif)
+          if [ "${#sarif_files[@]}" -eq 0 ]; then
+            echo "::error::CodeQL produced no SARIF file in $SARIF_DIR (init=${INIT_OUTCOME}, analyze=${ANALYZE_OUTCOME})"
+            exit 1
+          fi
+          other_errors="$(jq -s '
+            [ .[].runs[]?.invocations[]?.toolExecutionNotifications[]? |
+              select(.descriptor.id != "java/extractor-agent/kotlin-version-too-new") |
+              select(.level == "error") |
+              select((.message.text // "" | length > 0) or (.message.markdown // "" | length > 0)) ]
+          ' "${sarif_files[@]}")"
+          if [ "$other_errors" != "[]" ]; then
+            echo "::error::CodeQL reported error-level notifications other than the unsupported Kotlin version"
+            echo "$other_errors"
+            exit 1
+          fi
+          kotlin_too_new="$(jq -s '
+            [ .[].runs[]?.invocations[]?.toolExecutionNotifications[]? |
+              select(.descriptor.id == "java/extractor-agent/kotlin-version-too-new") |
+              .message.text ] |
+            map(select(. != null)) | last // empty
+          ' "${sarif_files[@]}")"
+          if [ -n "$kotlin_too_new" ]; then
+            echo "::warning::$kotlin_too_new"
+          elif [ "$INIT_OUTCOME" != "success" ] || [ "$ANALYZE_OUTCOME" != "success" ]; then
+            echo "::error::CodeQL failed without the unsupported-Kotlin notification (init=${INIT_OUTCOME}, analyze=${ANALYZE_OUTCOME})"
+            exit 1
+          else
+            echo "CodeQL analysis completed."
+          fi

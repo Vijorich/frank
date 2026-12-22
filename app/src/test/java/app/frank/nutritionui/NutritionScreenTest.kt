@@ -646,7 +646,12 @@ class NutritionScreenTest {
         rule.waitForIdle()
 
         rule.onNodeWithTag("waterRow").assertExists().performClick()
-        rule.onNodeWithTag("waterSheet").assertExists()
+        // The modal sheet's tag lives in the unmerged tree while the transition settles.
+        rule.waitUntil(timeoutMillis = 5_000) {
+            rule.onAllNodesWithTag("waterSheet", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("waterSheet", useUnmergedTree = true).assertExists()
     }
 
     @Test
