@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand dark surface (Theme.kt Forest dark surface), not the M3 baseline violet #141218. -->
+    <color name="window_background">#12140D</color>
+</resources>

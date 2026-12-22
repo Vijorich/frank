@@ -1,0 +1,44 @@
+name: Gradle environment for GitHub-hosted runners
+description: >-
+  Constrain the Gradle daemon heap to the runner memory class and, optionally,
+  route Robolectric's android-all jars into GRADLE_USER_HOME so setup-gradle's
+  existing cache covers them. Both steps append to the user-home
+  gradle.properties, which has higher precedence than the project file.
+
+# Single home for the two env preludes that every Gradle job on a standard
+# ~7 GB runner needs. Callers stay responsible for setup-java / setup-gradle;
+# this action only writes the user-home gradle.properties.
+
+inputs:
+  robolectric-cache:
+    description: >-
+      Route robolectric.dependency.dir into $HOME/.gradle/caches/robolectric so
+      the setup-gradle cache covers the android-all jars. Set to 'false' for
+      jobs that never run Robolectric (GMD profile generation, CodeQL, release).
+    required: false
+    default: 'true'
+
+runs:
+  using: "composite"
+  steps:
+    - name: Constrain Gradle heap for runner memory class
+      shell: bash
+      # gradle.properties sets a 4g daemon heap; GitHub's standard runners are
+      # ~7 GB, and 4g daemon + 2g test workers + OS overhead would OOM. Metaspace is
+      # left to size itself: the project file's explicit cap is overridden here
+      # anyway (this file wins over the project one), and a fixed 768m cap ran the
+      # daemon out of metaspace on a full suite before.
+      run: |
+        mkdir -p "$HOME/.gradle"
+        echo "org.gradle.jvmargs=-Xmx2560m -Dfile.encoding=UTF-8" >> "$HOME/.gradle/gradle.properties"
+
+    # Robolectric fetches android-all jars (100+ MB across this suite) into the
+    # local m2 repo; setup-gradle only caches GRADLE_USER_HOME. Pointing
+    # robolectric.dependency.dir INTO the Gradle caches makes the existing cache
+    # cover it — no extra third-party action (and no extra pinned SHA to audit).
+    - name: Route Robolectric jars into the Gradle cache
+      if: inputs.robolectric-cache == 'true'
+      shell: bash
+      run: |
+        mkdir -p "$HOME/.gradle/caches/robolectric"
+        echo "robolectric.dependency.dir=$HOME/.gradle/caches/robolectric" >> "$HOME/.gradle/gradle.properties"

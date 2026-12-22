@@ -1,0 +1,26 @@
+# Editor formatting baseline (kotlin.code.style=official steers the IDE; this keeps
+# non-IDE agents and editors consistent with it).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml}]
+indent_size = 2
+
+[*.{json,csv}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+[*.xml]
+indent_size = 4

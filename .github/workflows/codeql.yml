@@ -1,0 +1,100 @@
+name: CodeQL Analysis
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '30 4 * * 1'
+
+# Superseded PR analyses are cancelled; push and schedule runs (no PR number) are
+# keyed by ref and never cancelled by each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: CodeQL Kotlin/Java Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    steps:
+      # Action refs are pinned to full commit SHAs (tags are mutable); the comment
+      # records the audited tag. Keep the pinned set in sync with ci.yml.
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          # Same launcher JDK as ci.yml — the daemon itself is pinned to 25 by
+          # gradle/gradle-daemon-jvm.properties (provisioned via foojay).
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: java-kotlin
+          build-mode: manual
+
+      # Same runner-memory constraint as ci.yml: gradle.properties sets a 4g daemon
+      # heap that OOMs GitHub's standard ~7 GB runners once test workers and the
+      # CodeQL extractors add pressure. No Robolectric routing on this path.
+      - name: Prepare Gradle environment
+        uses: ./.github/actions/gradle-env
+        with:
+          robolectric-cache: 'false'
+
+      # CodeQL's Kotlin extractor rejects Kotlin versions newer than it supports
+      # (the project uses Kotlin 2.5.0; CodeQL currently supports < 2.4.30).
+      # Let the build fail softly, detect that known extractor diagnostic, and
+      # skip analysis only for it; a real Gradle failure still fails the job.
+      # When CodeQL ships Kotlin 2.5 support, the diagnostic disappears and the
+      # full analysis below runs automatically.
+      - name: Build with Gradle
+        id: build
+        continue-on-error: true
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Check for unsupported Kotlin extractor
+        id: kotlin-check
+        if: always() && steps.build.outcome != 'skipped'
+        shell: bash
+        run: |
+          set -euo pipefail
+          diagnostic="$(find "${RUNNER_TEMP}/codeql_databases" -name 'kotlin-version-too-new*.json' -print -quit 2>/dev/null || true)"
+          if [ -n "$diagnostic" ]; then
+            echo "kotlin_too_new=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::CodeQL's Kotlin extractor does not support this Kotlin version yet; skipping CodeQL analysis. Extractor diagnostic: $diagnostic"
+          else
+            echo "kotlin_too_new=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fail on a real Gradle build failure
+        if: steps.kotlin-check.outputs.kotlin_too_new != 'true' && steps.build.outcome == 'failure'
+        run: |
+          echo "::error::Gradle build failed and CodeQL did not report an unsupported Kotlin version"
+          exit 1
+
+      - name: Perform CodeQL Analysis
+        if: steps.kotlin-check.outputs.kotlin_too_new != 'true'
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: "/language:java-kotlin"

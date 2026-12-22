@@ -1,0 +1,116 @@
+name: Weekly GMD baseline profile
+
+# Baseline-profile generation and the startup benchmark run as a scheduled
+# canary so the Gradle-managed-device pipeline (AGP GMD, pixel8Api35,
+# non-rooted) stays exercised and emulator or benchmark rot surfaces early.
+# GitHub's Linux runners DO ship /dev/kvm, but as root:kvm 0660 — the udev step
+# below opens it to the runner user so the x86_64 GMD image boots accelerated.
+# The canary is loud by design: a failure turns the run RED (no job-level
+# continue-on-error), and a missing generated profile fails its upload — a
+# green run with no artifacts is exactly the regression this job watches. The
+# generated profile is uploaded as a CANARY artifact, not as a file to commit:
+# a freshly provisioned GMD always starts on the onboarding wizard, so this
+# run's profile covers the one-time onboarding UI, not the shipped profile's
+# start destination (see BaselineProfileGenerator). Refresh the committed
+# profile from a run on a device where onboarding is done.
+
+# Schedule disabled until the repository is public (avoids burning runner
+# minutes on a private remote); re-enable the cron trigger at that point.
+on:
+  workflow_dispatch:
+
+# A manual dispatch must not run beside the scheduled run (two GMD emulators on
+# one runner-shaped budget): extra runs queue behind `weekly-gmd` instead of
+# cancelling the in-flight one.
+concurrency:
+  group: weekly-gmd
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  gmd-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      # Action refs are pinned to full commit SHAs (tags are mutable); keep the
+      # pinned set in sync with ci.yml.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The runner user cannot open /dev/kvm (root:kvm 0660), so without this the
+      # x86_64 GMD image never boots and the job spins to timeout. The standard
+      # runner-images workaround; must run before any Gradle/emulator step.
+      - name: Enable KVM for the runner user
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          # Fail in seconds instead of burning the 180-minute timeout if the rule did not take.
+          test -w /dev/kvm || { echo "::error::/dev/kvm is still not writable by the runner user"; exit 1; }
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Cache GMD system images
+        # setup-gradle caches GRADLE_USER_HOME (incl. the daemon-JVM toolchain pinned
+        # to 25 by gradle/gradle-daemon-jvm.properties) but NOT $ANDROID_HOME, where
+        # the ~1 GB system image and the emulator package live — without this they
+        # re-download every weekly run. Keyed on the device declaration.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            /usr/local/lib/android/sdk/system-images/
+            /usr/local/lib/android/sdk/emulator/
+          key: gmd-${{ runner.os }}-${{ hashFiles('benchmark/build.gradle.kts') }}
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # Same runner-memory constraint as ci.yml (4g project heap would OOM);
+      # no Robolectric routing needed on the GMD path.
+      - name: Prepare Gradle environment
+        uses: ./.github/actions/gradle-env
+        with:
+          robolectric-cache: 'false'
+
+      # The profile is committed to the repo, so without this the upload step's
+      # if-no-files-found: error guard can never fire (checkout already provides a file).
+      - name: Drop the committed profile so its absence stays detectable
+        run: rm -rf app/src/release/generated/baselineProfiles
+
+      - name: Generate release baseline profile (GMD)
+        run: ./gradlew :app:generateReleaseBaselineProfile --stacktrace
+
+      - name: Startup benchmark (GMD)
+        run: ./gradlew :benchmark:pixel8Api35BenchmarkReleaseAndroidTest --stacktrace
+
+      - name: Upload canary baseline profile (onboarding-only)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # Deliberately not named like a promotable profile: the fresh GMD sees
+          # the onboarding wizard, so this artifact must never replace the committed
+          # baseline profile.
+          name: baseline-profile-canary-onboarding-only
+          path: app/src/release/generated/baselineProfiles/
+          # The profile's absence IS the regression this canary watches.
+          if-no-files-found: error
+
+      - name: Upload benchmark reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmark-reports
+          path: |
+            # AGP managed devices write instrumentation output here (NOT
+            # outputs/androidTest-results/, which is for connected-device runs).
+            benchmark/build/outputs/managed_device_androidTest_results/
+            benchmark/build/reports/
+          # Loud like the profile upload: the macrobenchmark measurements are the
+          # evidence this canary exists to produce — a silent miss would report a
+          # green run with no artifacts, exactly the regression being watched.
+          if-no-files-found: error

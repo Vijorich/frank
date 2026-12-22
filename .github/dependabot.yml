@@ -1,0 +1,30 @@
+version: 2
+
+# Dependency updates are proposed weekly. Two rules follow from this repo's
+# supply-chain policy:
+#   - GitHub Actions are pinned to full commit SHAs; Dependabot updates the SHA
+#     and keeps the audited tag in the trailing comment.
+#   - Gradle bumps fail `./gradlew` until `gradle/verification-metadata.xml` is
+#     regenerated in the same PR
+#     (`./gradlew --write-verification-metadata sha256 assembleDebug assembleRelease testDebugUnitTest --refresh-dependencies`).
+#     Read the failing verification report before trusting a bumped artifact.
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      gradle-dependencies:
+        patterns:
+          - "*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"

@@ -1,0 +1,30 @@
+Frank is a local-first nutrition and health coach for Android. Track your food, plan meals and recipes, sync with Health Connect, and chat with an AI coach you configure — without an account, analytics or ads.
+
+PRIVATE BY DEFAULT
+Your diary, chats, photos and settings stay in the app's private storage on your device. Frank has no accounts and no servers. Network access happens only for features you choose: the AI model provider you configure, Open Food Facts product lookups, and Android speech recognition (the on-device recognizer is preferred when available).
+
+NUTRITION DIARY
+Log meals with calories and macros, water, body measurements and weight trends. Set daily goals and limits for fiber, sugar and caffeine, mark favorite foods, and use quick add, portions and product search.
+
+MEAL PLANNING AND RECIPES
+Plan your week in the Household hub, send what the plan needs to your shopping list, and keep your recipes in one place.
+
+AI COACH CHAT
+Bring your own model provider — any OpenAI-compatible endpoint, Anthropic, Gemini or a local model. The prompt context is transparent: inspect and edit every context block, review what the coach remembers, and see the token usage. The coach can show live charts and data widgets in the chat. A Settings master switch turns all AI features off at once.
+
+HEALTH CONNECT
+With your permission, Frank imports health and fitness data such as steps, sleep, exercise, heart rate, weight, body composition, hydration, nutrition and vitals, and can export weight, hydration, body fat and nutrition back to Health Connect. Every data type is optional and can be revoked at any time.
+
+REMINDERS
+Meal, water, evening-review, weekly-digest and measurement reminders, each on its own notification channel, with snooze, pause-until and exact-alarm fallbacks.
+
+BACKUP, EXPORT AND IMPORT
+Create encrypted full backups with a password, schedule automatic backups to a folder you choose, export or import CSV history from MyFitnessPal and Cronometer, and export any day as a PDF.
+
+WIDGETS, DEEP LINKS AND LOCALIZATION
+A home-screen progress widget, frank://app deep links, a weight-logging shortcut, English and Russian, light and dark themes with Material 3 Expressive styling, plus AMOLED and wallpaper-based colors.
+
+FREE SOFTWARE
+Frank is licensed under the GNU GPL-3.0-or-later. Source code and privacy policy: https://github.com/Vijorich/frank
+
+Frank provides general nutrition and lifestyle information, not medical advice, diagnosis or treatment. Consult a qualified professional for medical decisions.
