@@ -122,4 +122,4 @@ nightlies sort above the released version.
 
 Store metadata (title, descriptions, changelogs, icons, screenshots) lives in
 `fastlane/metadata/android/` for `en-US` and `ru-RU`; changelog files are named
-by `versionCode` (e.g. `1.txt` for 0.0.1).
+by `versionCode` (e.g. `4.txt` for 0.0.1).

@@ -46,7 +46,7 @@ fun Test.applySuiteJvmTuning(maxForks: Int = 2, classesPerFork: Long = 15) {
 // every nightly before it. Never rewrite `main` history after publishing: the
 // commit count is the shared monotonic sequence.
 val baseVersionName = "0.0.1"
-val baseVersionCode = 1
+val baseVersionCode = 4
 require(
     Regex("""^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$""").matches(baseVersionName)
 ) {
