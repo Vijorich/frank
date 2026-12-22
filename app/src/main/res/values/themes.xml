@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppCompat parent: MainActivity is an AppCompatActivity for the per-app
+         language backport (API <= 32 applies locales through the AppCompat
+         delegate). Pure-Compose app: the theme only paints the window chrome.
+         No android:windowLightStatusBar: the app theme preference (not the system
+         one) owns the bar icon colour, and FrankTheme applies it through
+         WindowInsetsControllerCompat. A theme attribute here fights that setter on
+         API 30 (b/180881870). -->
+    <style name="Theme.Frank" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+</resources>

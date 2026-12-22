@@ -1,0 +1,197 @@
+name: Release
+
+# Tag-triggered signed release build. Pushing a vX.Y.Z tag (strict SemVer):
+#   1. verifies the tag matches baseVersionName, baseVersionCode equals the
+#      release commit's commit count, the F-Droid changelog exists for that
+#      versionCode, and the commit was not already published as a nightly,
+#   2. builds the signed release APK (RELEASE_* secrets),
+#   3. verifies the signature, the pinned certificate (when the repository
+#      variable RELEASE_CERT_SHA256 is set) and the APK's actual version metadata,
+#   4. attaches the matching R8 mapping (crash-log retrace) and creates the
+#      GitHub Release with the APK attached, which is what Obtainium consumes.
+# F-Droid builds the tagged source itself and repeats the same versionCode.
+# Per-commit pre-releases are built by nightly.yml under a separate `nightly-*`
+# tag namespace.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    # Settings -> Environments -> release must require reviewers and restrict
+    # deployment to v* release tags; keep RELEASE_* secrets in this environment.
+    # The workflow only references it; protections are repo settings.
+    environment:
+      name: release
+    timeout-minutes: 60
+    steps:
+      # Action refs are pinned to full commit SHAs (tags are mutable); keep the
+      # pinned set in sync with ci.yml.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Full history: baseVersionCode must equal this commit's commit count
+          # (the same monotonic sequence nightly builds use).
+          fetch-depth: 0
+          fetch-tags: true
+
+      # A release tag that disagrees with baseVersionName would ship an APK whose
+      # About screen shows a different version than the tag/stores. baseVersionCode
+      # must equal the commit count so it stays above every nightly pre-release.
+      - name: Check tag, baseVersionName, baseVersionCode and changelog
+        id: check
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          VERSION_NAME="$(sed -n 's/^val baseVersionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1 | tr -d '\r')"
+          VERSION_CODE="$(sed -n 's/^val baseVersionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -n 1 | tr -d '\r')"
+          # Guard the extraction BEFORE comparing: an empty value or one the sed
+          # pattern mangled (build-script refactor) must fail loudly here rather
+          # than read as a version mismatch - or, worse, compare equal.
+          if ! printf '%s\n' "$VERSION_NAME" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'; then
+            echo "::error::could not extract a strict MAJOR.MINOR.PATCH baseVersionName from app/build.gradle.kts (got \"$VERSION_NAME\")"
+            exit 1
+          fi
+          if [ "$TAG_VERSION" != "$VERSION_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match baseVersionName \"$VERSION_NAME\" in app/build.gradle.kts"
+            exit 1
+          fi
+          if ! printf '%s\n' "$VERSION_CODE" | grep -Eq '^[1-9][0-9]*$' || [ "${#VERSION_CODE}" -gt 10 ] || [ "$VERSION_CODE" -gt 2100000000 ]; then
+            echo "::error::could not extract a valid Android baseVersionCode from app/build.gradle.kts (got \"$VERSION_CODE\")"
+            exit 1
+          fi
+          COMMIT_COUNT="$(git rev-list --count HEAD)"
+          if [ "$VERSION_CODE" != "$COMMIT_COUNT" ]; then
+            echo "::error::baseVersionCode $VERSION_CODE must equal the release commit count $COMMIT_COUNT; set baseVersionCode = $COMMIT_COUNT in app/build.gradle.kts before tagging"
+            exit 1
+          fi
+          # Commit count is only unique along main; refuse release tags on side
+          # branches. Push main before (or together with) the tag.
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo "::error::release tag $GITHUB_REF_NAME does not point to a commit on main; push main first (or together with the tag)"
+            exit 1
+          fi
+          for locale in en-US ru-RU; do
+            CHANGELOG="fastlane/metadata/android/${locale}/changelogs/${VERSION_CODE}.txt"
+            if [ ! -s "$CHANGELOG" ]; then
+              echo "::error::missing or empty $CHANGELOG; F-Droid changelogs are named by versionCode ($VERSION_CODE)"
+              exit 1
+            fi
+          done
+          # Deterministic backstop for a stable tag pushed after its commit was
+          # already published as a nightly pre-release.
+          HEAD_SHA="$(git rev-parse HEAD)"
+          while IFS= read -r tag; do
+            tag_commit="$(git rev-parse -q --verify "refs/tags/${tag}^{commit}" 2>/dev/null || true)"
+            if [ "$tag_commit" = "$HEAD_SHA" ]; then
+              if printf '%s\n' "$tag" | grep -Eq '^nightly-[0-9]+$'; then
+                echo "::error::HEAD was already published as nightly pre-release $tag; push main and the release tag together or add a new release commit"
+                exit 1
+              fi
+            fi
+          done < <(git tag --list)
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@0f4528296b4bc09e8ae0fc7be30185a4ab435545 # v6.0.0
+        with:
+          # A release artifact must be compiled from source in this run, never
+          # from task outputs another job produced. The dependency cache stays
+          # (the pinned checksums verify what it restores); the local build cache
+          # is neither restored nor saved, and the assemble step below also
+          # passes --no-build-cache.
+          gradle-home-cache-excludes: caches/build-cache-1
+
+      # Same constraint as ci.yml (4g project heap would OOM a ~7 GB runner).
+      # No Robolectric routing: the release APK path runs no Robolectric suite.
+      - name: Prepare Gradle environment
+        uses: ./.github/actions/gradle-env
+        with:
+          robolectric-cache: 'false'
+
+      - name: Decode release keystore
+        env:
+          RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+        run: |
+          printf '%s' "$RELEASE_KEYSTORE" | tr -d '\r' | base64 -d > "$RUNNER_TEMP/release.jks"
+          test -s "$RUNNER_TEMP/release.jks" || { echo "::error::RELEASE_KEYSTORE secret is empty or not valid base64"; exit 1; }
+
+      - name: Assemble signed release APK
+        env:
+          RELEASE_STORE_FILE: ${{ runner.temp }}/release.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-build-cache --stacktrace
+
+      - name: Verify the APK is signed, versioned and matches the pinned certificate
+        env:
+          EXPECTED_VERSION_CODE: ${{ steps.check.outputs.version_code }}
+          EXPECTED_VERSION_NAME: ${{ steps.check.outputs.version_name }}
+          EXPECTED_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
+        run: |
+          test -f app/build/outputs/apk/release/app-release.apk
+          # minSdk 29 means v2/v3 signing schemes (no META-INF/*.RSA), so use
+          # apksigner. A failure here means the signing config silently picked
+          # up nothing: fail loudly instead of publishing an uninstallable APK.
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort | tail -n 1)"
+          OUT="$("$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk)"
+          printf '%s\n' "$OUT"
+          ACTUAL_CERT="$(printf '%s\n' "$OUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 || true)"
+          echo "Release certificate SHA-256: $ACTUAL_CERT"
+          if [ -n "$EXPECTED_CERT_SHA256" ] && [ "$ACTUAL_CERT" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::APK certificate SHA-256 $ACTUAL_CERT does not match repository variable RELEASE_CERT_SHA256=$EXPECTED_CERT_SHA256"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json, os
+          meta = "app/build/outputs/apk/release/output-metadata.json"
+          with open(meta, encoding="utf-8") as f:
+              data = json.load(f)
+          elements = data.get("elements", [])
+          assert len(elements) == 1, f"expected one APK element, got {len(elements)}"
+          el = elements[0]
+          expected_code = int(os.environ["EXPECTED_VERSION_CODE"])
+          expected_name = os.environ["EXPECTED_VERSION_NAME"]
+          assert el.get("versionCode") == expected_code, f"versionCode {el.get('versionCode')} != expected {expected_code}"
+          assert el.get("versionName") == expected_name, f"versionName {el.get('versionName')!r} != expected {expected_name!r}"
+          print(f"APK versionName={expected_name} versionCode={expected_code}")
+          PY
+
+      # Release builds are R8-minified, so a shared crash log is only readable
+      # with the mapping built for that exact APK. Keep it next to the APK; the
+      # support flow retraces with it.
+      - name: Package R8 mapping for crash-log retrace
+        run: |
+          MAPPING=app/build/outputs/mapping/release/mapping.txt
+          test -s "$MAPPING"
+          ASSET="$RUNNER_TEMP/mapping-${GITHUB_REF_NAME}.txt.gz"
+          gzip -9 -c "$MAPPING" > "$ASSET"
+          test -s "$ASSET"
+          ls -lh "$ASSET"
+
+      - name: Create GitHub Release with the APK and mapping
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --title "Frank $GITHUB_REF_NAME" \
+            --generate-notes \
+            "app/build/outputs/apk/release/app-release.apk#Frank-$GITHUB_REF_NAME.apk" \
+            "$RUNNER_TEMP/mapping-${GITHUB_REF_NAME}.txt.gz#mapping-${GITHUB_REF_NAME}.txt.gz"

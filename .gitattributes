@@ -1,0 +1,22 @@
+# Normalize line endings on checkin, keep checkout behavior predictable.
+* text=auto
+
+# Windows scripts must keep CRLF.
+*.bat text eol=crlf
+
+# The Gradle wrapper launcher must stay LF on every platform.
+gradlew text eol=lf
+
+# Shell scripts run under bash/Git Bash/WSL and must stay LF too.
+*.sh text eol=lf
+
+# Binary files: no EOL fiddling, no diff noise.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.jar binary
+*.jks binary
+*.keystore binary
+*.ttf binary
+*.prof binary

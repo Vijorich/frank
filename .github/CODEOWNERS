@@ -1,0 +1,18 @@
+# Files that decide whether a change passes, ships, or handles credentials.
+/.github/                      @Vijorich
+/.github/workflows/            @Vijorich
+/.github/actions/              @Vijorich
+/app/build.gradle.kts          @Vijorich
+/build.gradle.kts              @Vijorich
+/settings.gradle.kts           @Vijorich
+/gradle/                       @Vijorich
+/gradle.properties             @Vijorich
+/gradlew                       @Vijorich
+/gradlew.bat                   @Vijorich
+/app/src/test/                 @Vijorich
+/app/schemas/                  @Vijorich
+/scripts/check.sh              @Vijorich
+/scripts/check-version.sh      @Vijorich
+/fastlane/                     @Vijorich
+/PRIVACY.md                    @Vijorich
+/PRIVACY.ru.md                 @Vijorich

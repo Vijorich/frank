@@ -1,0 +1,74 @@
+# Build artifacts
+**/build/
+.gradle/
+.kotlin/
+.externalNativeBuild/
+.cxx/
+*.hprof
+*.apk
+*.aab
+
+# Local config / secrets
+local.properties
+*.keystore
+*.jks
+*.p12
+.env
+.env.*
+
+# Maintainer-local docs and agent tooling (not part of the public tree)
+/docs/
+/DESIGN.md
+/design/
+/AGENTS.md
+/REVIEW.md
+/opencode.jsonc
+/.app-review-readiness.json
+
+# IDE / agent tooling (maintainer-local: .agents/ and .opencode/ skill packs
+# are intentionally NOT part of the public repository; keep local copies)
+.idea/
+.zcode/
+.afk/
+.agents/
+.opencode/
+skills-lock.json
+.unslop-ui/
+interview/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.fleet/
+.ruff_cache/
+
+# Logs / captures
+*.log
+captures/
+
+# Runtime data (screenshot test hosts)
+app/datastore/
+
+
+# Open-code-review (ocr) run outputs
+/ocr_*
+
+# Mimosa security-scan plugin runtime state (history, hook state, reports)
+**/.mimosa/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Screenshot scratch dropped at the repo root by ad-hoc visual reviews
+/*.png
+
+# Agent planning scratch
+.scratch/
+.slim/deepwork/
+
+# BEGIN oh-my-opencode-slim worktrees
+.slim/worktrees/
+.slim/worktrees.json
+# END oh-my-opencode-slim worktrees

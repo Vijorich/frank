@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to Frank are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions match the
+release tags and follow [Semantic Versioning](https://semver.org/).
+
+## [0.0.1] - 2026-12-22
+
+First public release.
+
+### Added
+
+- **Nutrition diary** — meals with calories and macros, water, body
+  measurements, weight trends with smoothing, projections and streaks; daily
+  goals and limits (fiber, sugar, caffeine); favorite foods and frequent foods.
+- **Household (Kitchen in the Health tab)** — menu plan, plan-driven shopping
+  list and recipes in one place.
+- **Coach chat** — bring your own model provider (any OpenAI-compatible
+  endpoint, Anthropic, Gemini or a local model). Transparent, editable prompt
+  context blocks, inspectable coach memory, live Compose data widgets in the
+  conversation, and a Settings **AI features** master switch that turns every
+  AI surface off.
+- **Health Connect** — opt-in reads for steps, sleep, exercise, calories,
+  heart rate, weight, body composition, hydration, cycle and vitals; opt-in
+  export of weight, hydration, body fat and nutrition. Includes the in-app
+  privacy rationale.
+- **Reminders** — meal, water, evening-review, weekly-digest and measurement
+  reminders, each on its own notification channel, with snooze, pause-until,
+  exact-alarm permission fallbacks and boot/timezone re-arming.
+- **Encrypted backup and restore** — manual full backup with a password,
+  scheduled automatic backups with Android Keystore–protected credentials,
+  CSV export and import (MyFitnessPal, Cronometer with idempotent dedupe), and
+  PDF diary export.
+- **Widgets and shortcuts** — home-screen daily progress widget, `frank://app/…`
+  deep links and a `log_weight` launcher shortcut.
+- **Onboarding and personalization** — seven-page first-run wizard (You, Body,
+  Food, Goals, AI, Appearance, Welcome), editable profile and avatar, palettes,
+  AMOLED dark mode and wallpaper colors.
+- **Localization** — English and Russian, with Android 13+ per-app language
+  support and a 12L-and-below backport.
+- **Privacy-first architecture** — local Room + DataStore storage, no accounts,
+  no servers, no analytics and no advertising. Network access is limited to
+  user-configured LLM providers, Open Food Facts lookups and Android speech
+  recognition (on-device recognizer preferred).
+- **Material 3 Expressive UI** — Compose-only screens, adaptive layouts and the
+  documented motion system.
+- **Distribution** — signed GitHub Releases for Obtainium and direct install,
+  signed pre-release builds for `main` pushes (release commits skipped), and
+  F-Droid listing metadata.
+
+[0.0.1]: https://github.com/Vijorich/frank/releases/tag/v0.0.1

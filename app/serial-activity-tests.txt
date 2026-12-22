@@ -1,0 +1,16 @@
+app/frank/MainActivitySmokeTest*
+app/frank/nav/TwoPaneListDetailTest*
+app/frank/nav/SinglePaneCompactTest*
+app/frank/nav/NavLabelModeTest*
+app/frank/nav/ShortWindowNavBarTest*
+app/frank/nav/AnalyticsHubNavTest*
+app/frank/nav/NavigationStateRestorationTest*
+app/frank/nav/NavGestureProofTest*
+app/frank/nav/NavPredictiveBackTest*
+app/frank/nav/OnboardingBackGestureTest*
+app/frank/health/HealthHeroTransitionTest*
+app/frank/visual/NavTransitionsVisualReview*
+app/frank/nutritionui/MeasurementsScreenCompactTest*
+# Not an activity test, but it waits on the same app-startup chain
+# (App.graph.appStartup.dataReady): a parallel fork's sqlite init race wedges it.
+app/frank/householdui/HouseholdHomeScreenTest*

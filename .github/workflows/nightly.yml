@@ -1,0 +1,217 @@
+name: Nightly
+
+# Signed pre-release built for pushes to main (plus manual dispatch on main).
+# Version name = baseVersionName + commit count as a SemVer pre-release
+# (MAJOR.MINOR.PATCH-nightly.<commit count>), tag nightly-<commit count>, and
+# versionCode = the same commit count, so nightlies are monotonic and idempotent
+# per commit. Skipped: stale tips of main, commits carrying a stable vX.Y.Z tag,
+# and the release commit itself (baseVersionCode == commit count). The first
+# commit after a stable release must bump baseVersionName so nightlies sort above
+# the released version. Nightly runs in parallel with CI and may publish before
+# CI finishes (deliberate: see docs/releasing.md); keep main protected.
+# Requires the RELEASE_* secrets in the `nightly` environment (same keystore
+# as stable releases; Settings -> Environments -> nightly).
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  nightly:
+    # Manual dispatches may only build the default branch; branch builds are
+    # safe by construction even if the environment restriction is misconfigured.
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: nightly
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Full history + tags: the commit count is the versionCode and the
+          # stable-tag check must see tags pushed with this commit.
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@0f4528296b4bc09e8ae0fc7be30185a4ab435545 # v6.0.0
+        with:
+          # A release artifact must be compiled from source in this run, never
+          # from task outputs another job produced.
+          gradle-home-cache-excludes: caches/build-cache-1
+
+      - name: Prepare Gradle environment
+        uses: ./.github/actions/gradle-env
+        with:
+          robolectric-cache: 'false'
+
+      - name: Compute nightly version
+        id: version
+        run: |
+          # Only the current tip of main may publish: a re-run of an old run or a
+          # dispatch on a stale SHA must not republish an older build as the
+          # newest pre-release.
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse refs/remotes/origin/main)" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "HEAD is not the current tip of main; skipping stale nightly build."
+            exit 0
+          fi
+
+          # A commit tagged for a stable release is built by Release; a
+          # pre-release of the same commit would share its versionCode. Peel
+          # annotated tags explicitly so the check works for either tag kind.
+          HEAD_SHA="$(git rev-parse HEAD)"
+          STABLE_TAG=""
+          while IFS= read -r tag; do
+            tag_commit="$(git rev-parse -q --verify "refs/tags/${tag}^{commit}" 2>/dev/null || true)"
+            if [ "$tag_commit" = "$HEAD_SHA" ]; then
+              if printf '%s\n' "$tag" | grep -Eq '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'; then
+                STABLE_TAG="$tag"
+                break
+              fi
+            fi
+          done < <(git tag --list)
+          if [ -n "$STABLE_TAG" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "HEAD is tagged for stable release ${STABLE_TAG}; skipping nightly build."
+            exit 0
+          fi
+
+          BASE="$(sed -n 's/^val baseVersionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1 | tr -d '\r')"
+          if ! printf '%s\n' "$BASE" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'; then
+            echo "::error::could not extract a strict MAJOR.MINOR.PATCH baseVersionName from app/build.gradle.kts (got \"$BASE\")"
+            exit 1
+          fi
+          BASE_VERSION_CODE="$(sed -n 's/^val baseVersionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -n 1 | tr -d '\r')"
+          if ! printf '%s\n' "$BASE_VERSION_CODE" | grep -Eq '^[1-9][0-9]*$'; then
+            echo "::error::could not extract a positive baseVersionCode from app/build.gradle.kts (got \"$BASE_VERSION_CODE\")"
+            exit 1
+          fi
+          VERSION_CODE="$(git rev-list --count HEAD)"
+          if ! printf '%s\n' "$VERSION_CODE" | grep -Eq '^[1-9][0-9]*$'; then
+            echo "::error::could not compute a positive commit count (got \"$VERSION_CODE\")"
+            exit 1
+          fi
+
+          # The release commit declares baseVersionCode == commit count. Never
+          # publish a pre-release for it, even if main is pushed before its tag.
+          if [ "$VERSION_CODE" = "$BASE_VERSION_CODE" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "HEAD declares itself the stable release commit (baseVersionCode ${BASE_VERSION_CODE}); skipping nightly build."
+            exit 0
+          fi
+
+          # Post-release nightlies must carry a versionName above the released
+          # one: bump baseVersionName in the first commit after tagging.
+          if git rev-parse -q --verify "refs/tags/v${BASE}" >/dev/null 2>&1; then
+            echo "::error::baseVersionName ${BASE} was already released as v${BASE}; bump baseVersionName in app/build.gradle.kts to the next planned version before the next nightly"
+            exit 1
+          fi
+
+          VERSION="${BASE}-nightly.${VERSION_CODE}"
+          TAG="nightly-${VERSION_CODE}"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "nightly ${VERSION} (versionCode ${VERSION_CODE})"
+
+      - name: Decode release keystore
+        if: steps.version.outputs.skip != 'true'
+        env:
+          RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+        run: |
+          printf '%s' "$RELEASE_KEYSTORE" | tr -d '\r' | base64 -d > "$RUNNER_TEMP/release.jks"
+          test -s "$RUNNER_TEMP/release.jks" || { echo "::error::RELEASE_KEYSTORE secret is empty or not valid base64"; exit 1; }
+
+      - name: Assemble signed nightly APK
+        if: steps.version.outputs.skip != 'true'
+        env:
+          RELEASE_STORE_FILE: ${{ runner.temp }}/release.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease -PnightlyBuild=${{ steps.version.outputs.version_code }} -PversionCodeOverride=${{ steps.version.outputs.version_code }} --no-build-cache --stacktrace
+
+      - name: Verify the APK is signed and versioned
+        if: steps.version.outputs.skip != 'true'
+        env:
+          EXPECTED_VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          EXPECTED_VERSION_NAME: ${{ steps.version.outputs.version }}
+        run: |
+          test -f app/build/outputs/apk/release/app-release.apk
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort | tail -n 1)"
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          python3 - <<'PY'
+          import json, os
+          meta = "app/build/outputs/apk/release/output-metadata.json"
+          with open(meta, encoding="utf-8") as f:
+              data = json.load(f)
+          elements = data.get("elements", [])
+          assert len(elements) == 1, f"expected one APK element, got {len(elements)}"
+          el = elements[0]
+          expected_code = int(os.environ["EXPECTED_VERSION_CODE"])
+          expected_name = os.environ["EXPECTED_VERSION_NAME"]
+          assert el.get("versionCode") == expected_code, f"versionCode {el.get('versionCode')} != expected {expected_code}"
+          assert el.get("versionName") == expected_name, f"versionName {el.get('versionName')!r} != expected {expected_name!r}"
+          print(f"APK versionName={expected_name} versionCode={expected_code}")
+          PY
+
+      - name: Prepare release assets
+        if: steps.version.outputs.skip != 'true'
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          ASSET="$RUNNER_TEMP/Frank-${VERSION}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$ASSET"
+          test -s "$ASSET"
+          MAPPING=app/build/outputs/mapping/release/mapping.txt
+          test -s "$MAPPING"
+          MAP="$RUNNER_TEMP/mapping-${VERSION}.txt.gz"
+          gzip -9 -c "$MAPPING" > "$MAP"
+          test -s "$MAP"
+          ls -lh "$ASSET" "$MAP"
+
+      - name: Publish GitHub pre-release
+        if: steps.version.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          TAG="${{ steps.version.outputs.tag }}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Re-running the same commit updates the existing pre-release in
+            # place instead of deleting and recreating its tag.
+            gh release upload "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber \
+              "$RUNNER_TEMP/Frank-${VERSION}.apk#Frank-${VERSION}.apk" \
+              "$RUNNER_TEMP/mapping-${VERSION}.txt.gz#mapping-${VERSION}.txt.gz"
+            gh release edit "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Frank ${VERSION}" \
+              --prerelease
+          else
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Frank ${VERSION}" \
+              --prerelease \
+              --generate-notes \
+              "$RUNNER_TEMP/Frank-${VERSION}.apk#Frank-${VERSION}.apk" \
+              "$RUNNER_TEMP/mapping-${VERSION}.txt.gz#mapping-${VERSION}.txt.gz"
+          fi

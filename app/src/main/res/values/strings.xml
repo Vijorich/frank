@@ -1,0 +1,1854 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Frank</string>
+
+
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_quote">Quote</string>
+    <string name="action_done">Done</string>
+    <string name="action_back">Back</string>
+    <string name="action_next">Next</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_start">Start</string>
+    <string name="action_add">Add</string>
+    <string name="action_connect">Connect</string>
+    <string name="action_reconnect">Reconnect</string>
+    <string name="action_delete_all">Delete all</string>
+    <string name="action_hide_api_key">Hide API key</string>
+    <string name="action_show_api_key">Show API key</string>
+    <string name="field_value_required">Enter a value</string>
+    <string name="field_error">Error</string>
+    <string name="field_character_counter">%1$d / %2$d</string>
+    <string name="field_character_count">Character count: %1$d of %2$d</string>
+    <string name="loading_chat_history">Loading chat history</string>
+    <string name="loading_models">Loading models</string>
+    <string name="loading_connections">Loading AI connections</string>
+    <string name="loading_connection_details">Loading connection details</string>
+    <string name="loading_health_connect">Loading Health Connect status</string>
+    <string name="loading_provider_registry">Loading AI providers</string>
+    <string name="loading_context_usage">Calculating context usage</string>
+    <string name="shopping_product_unavailable">Product unavailable</string>
+    <string name="menu_plan_log_to_diary">Log this meal to Diary</string>
+    <string name="menu_plan_complete_confirm">Complete</string>
+    <string name="action_show_all">Show all</string>
+    <string name="action_show_less">Show less</string>
+    <string name="action_discard_meal">Discard</string>
+    <string name="action_keep_editing">Keep editing</string>
+    <string name="meal_discard_title">Discard changes?</string>
+    <string name="meal_discard_text">Discarding deletes your edits to this meal.</string>
+    <string name="snack_copied">Copied</string>
+
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_validating">Validating…</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_http">HTTP %1$d</string>
+    <string name="status_network_error">Network error</string>
+    <string name="status_no_base_url">No base URL</string>
+    <string name="status_invalid_models_response">Invalid /models response</string>
+    <string name="status_invalid_api_key">Invalid API key</string>
+    <string name="status_no_models_endpoint">No /models endpoint</string>
+    <string name="status_cleartext_blocked">HTTP is not allowed; use an https:// URL</string>
+    <string name="status_unreachable">Unreachable</string>
+    <string name="status_request_failed">Request failed</string>
+    <string name="status_request_rejected">The AI rejected the request. Check the base URL and API key.</string>
+    <string name="status_connection_failed">Couldn\'t reach the AI. Check the network and the base URL.</string>
+    <string name="status_refresh_failed">Refresh failed</string>
+
+    <string name="provider_kind_openai_compat">OpenAI-compatible</string>
+    <string name="provider_kind_anthropic_compat">Anthropic-compatible</string>
+    <string name="provider_kind_gemini_compat">Google Gemini</string>
+    <string name="preset_openai">OpenAI</string>
+    <string name="preset_anthropic">Anthropic</string>
+    <string name="preset_google_gemini">Google Gemini</string>
+    <string name="preset_openrouter">OpenRouter</string>
+    <string name="preset_deepseek">DeepSeek</string>
+    <string name="url_invalid">Must start with https://</string>
+    <string name="prov_key_not_required">A server on this device needs no API key</string>
+    <string name="prov_cleartext_hint">Plain http:// only reaches servers on this device (127.0.0.1). Remote addresses need https://</string>
+    <string name="field_name">Name</string>
+
+
+    <string name="chats_title">Chats</string>
+    <string name="chats_empty">No chats yet</string>
+    <string name="chats_new">New chat</string>
+    <string name="chats_search_hint">Search chats</string>
+    <string name="chats_no_matches">No matching chats</string>
+    <string name="chats_no_matches_desc">Try a shorter or different search</string>
+    <string name="action_clear_search">Clear search</string>
+    <string name="chat_deleted_snackbar">Chat deleted</string>
+    <string name="chats_rename_title">Rename chat</string>
+    <string name="chats_rename_label">Name</string>
+    <string name="listdetail_pick_chat">Select a chat to start talking</string>
+    <string name="listdetail_pick_persona">Select a persona to edit it</string>
+    <string name="cd_new_chat">New chat</string>
+
+    <string name="chat_menu_persona">Persona</string>
+    <string name="chat_menu_model">Model</string>
+    <string name="chat_message_deleted_snack">Message deleted</string>
+    <string name="snack_wait_reply">Wait for the reply to finish</string>
+    <string name="chat_interrupted">Response interrupted</string>
+    <string name="chat_photo_counter">%1$d/%2$d</string>
+    <string name="chat_connecting">Connecting</string>
+    <string name="chat_no_provider_msg">Connect AI to start chatting</string>
+    <string name="chat_open_providers">Open AI connections</string>
+    <string name="chat_no_model_msg">Pick a model to start chatting</string>
+    <string name="chat_open_models">Choose a model</string>
+    <string name="time_just_now">Just now</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">%1$d min</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">%1$d h</item>
+        <item quantity="other">%1$d h</item>
+    </plurals>
+    <plurals name="streak_milestone_snack">
+        <item quantity="one">%1$d-day logging streak</item>
+        <item quantity="other">%1$d-day logging streak</item>
+    </plurals>
+    <string name="time_yesterday">Yesterday</string>
+
+    <string name="health_title">Health</string>
+
+    <string name="run_phase_connecting">Connecting</string>
+    <string name="run_phase_thinking">Thinking</string>
+    <string name="run_phase_reasoning">Thinking</string>
+    <string name="run_phase_processing">Processing</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_turn_on">Turn on</string>
+    <string name="cd_turn_off">Turn off</string>
+    <string name="cd_more">More</string>
+    <string name="cd_favorite">Favorite</string>
+    <string name="cd_jump_to_bottom">Jump to the latest message</string>
+
+    <string name="food_portion_grams">Weight, g</string>
+    <string name="food_portion_preset_label">Portion</string>
+    <string name="food_portion_custom">Custom</string>
+    <string name="food_portion_grams_preset">%1$s g</string>
+    <string name="food_portion_serving">1 serving</string>
+    <string name="food_portion_package">1 package</string>
+    <string name="food_portion_half_package">½ package</string>
+    <string name="food_portion_kcal_value">%1$s kcal</string>
+    <string name="food_portion_partial">Some label values are missing</string>
+    <string name="food_data_attribution">Open Food Facts · ODbL/CC BY-SA</string>
+    <string name="food_search_hint">Product or brand</string>
+    <string name="food_search_action">Search</string>
+    <string name="food_search_empty">No products found. Try a different name.</string>
+    <string name="food_search_rate_limited_seconds">Open Food Facts rate limit reached. Try again in %1$d s.</string>
+    <string name="food_search_failed">Couldn\'t reach Open Food Facts. Check the connection or enter it manually.</string>
+    <string name="food_search_rate_limited">Open Food Facts rate limit reached. Try again in a minute.</string>
+    <string name="food_search_malformed">Couldn\'t read the Open Food Facts response. Enter it manually.</string>
+    <string name="food_search_server">Open Food Facts is temporarily unavailable. Try again later.</string>
+    <string name="food_search_rejected">Open Food Facts rejected this request. Try a different name or enter it manually.</string>
+    <string name="food_search_per_basis">per %1$s g</string>
+    <string name="food_search_kcal">%1$s kcal</string>
+    <string name="food_search_kcal_per_basis">%1$s kcal/%2$s g</string>
+    <string name="food_search_opening">Opening product</string>
+    <string name="food_search_protein">%1$s g protein</string>
+    <string name="food_search_macro_short">%1$s %2$s</string>
+    <string name="suggestion_eat">What should I eat today?</string>
+    <string name="suggestion_photo">Log a meal from a photo</string>
+    <string name="suggestion_water">How much water do I need?</string>
+    <string name="suggestion_breakfast">Log my breakfast</string>
+    <string name="suggestion_lunch">Log my lunch</string>
+    <string name="suggestion_dinner">Log my dinner</string>
+    <string name="suggestion_weight">Log today\'s weight</string>
+    <string name="chat_empty_title">How can I help?</string>
+
+    <string name="composer_message">Message</string>
+    <string name="composer_save_regen">Save &amp; regenerate</string>
+    <string name="attach_gallery">Gallery</string>
+    <string name="attach_camera">Camera</string>
+    <string name="photo_encode_failed">Couldn\u2019t read the image</string>
+    <string name="chat_attachments_limit">Up to %1$d photos per message</string>
+    <string name="cd_photo_barcode">Detected barcode: %1$s</string>
+    <string name="cd_attach_photo">Attach photo</string>
+    <string name="cd_send">Send</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_message_actions">Message actions</string>
+    <string name="cd_select_text">Select text</string>
+    <string name="cd_attachment">Attachment</string>
+    <string name="cd_attachment_preview">Attachment preview</string>
+    <string name="cd_close_preview">Close preview</string>
+    <string name="cd_show_all_photos">Show all photos</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_remove_attachment">Remove attachment %1$d of %2$d</string>
+
+    <string name="bubble_error">Error</string>
+    <string name="chat_reasoning_title">Reasoning</string>
+    <string name="cd_expand_reasoning">Expand reasoning</string>
+    <string name="cd_collapse_reasoning">Collapse reasoning</string>
+    <string name="cd_expand_tool_output">Expand tool output</string>
+    <string name="cd_collapse_tool_output">Collapse tool output</string>
+    <string name="cd_expanded">Expanded</string>
+    <string name="cd_collapsed">Collapsed</string>
+    <string name="cd_attached_photo">Attached photo</string>
+    <string name="widget_collapsed">Widget: %1$s</string>
+    <string name="cd_voice_input">Voice input</string>
+    <string name="cd_voice_stop">Stop voice input</string>
+    <string name="voice_err_unavailable">Speech recognition is not available on this device</string>
+    <string name="voice_err_network">Speech recognition needs a network connection. Check it and try again.</string>
+    <string name="voice_err_busy">Speech recognition is busy. Wait a moment and try again.</string>
+    <string name="voice_err_permission">Voice input needs microphone access. Allow it in Settings and try again.</string>
+    <string name="voice_err_no_speech">Nothing was heard. Try again.</string>
+    <string name="voice_err_failed">Voice input failed. Try again.</string>
+    <string name="widget_unavailable">This widget isn\'t supported in this version of the app</string>
+    <string name="widget_payload_invalid">This card\'s data didn\'t load. Ask the coach to refresh it.</string>
+
+    <string name="widget_summary_title">Nutrition summary</string>
+    <string name="widget_goal_progress_title">Goal progress</string>
+    <string name="widget_meal_logged_title">Meal logged</string>
+    <string name="widget_meal_updated_title">Meal updated</string>
+    <string name="widget_trends_title">Trends</string>
+    <string name="widget_weight_trends_title">Weight trends</string>
+    <string name="widget_calories_per_day">Calories per day</string>
+    <string name="widget_logged_of_days" tools:ignore="PluralsCandidate">%1$d of %2$d days logged</string>
+    <string name="widget_range_days">%1$d d</string>
+    <string name="widget_cal_label_today">Calories today</string>
+    <string name="widget_cal_label_total">Total</string>
+    <string name="widget_cal_label_logged">Daily average (logged days)</string>
+    <string name="widget_cal_label_recorded_days" tools:ignore="PluralsCandidate">%1$d-day average (logged days)</string>
+    <plurals name="widget_days_logged">
+        <item quantity="one">%1$d day logged</item>
+        <item quantity="other">%1$d days logged</item>
+    </plurals>
+    <plurals name="widget_days_logged_of">
+        <item quantity="one">%1$d of %2$d days logged</item>
+        <item quantity="other">%1$d of %2$d days logged</item>
+    </plurals>
+    <plurals name="widget_meals_meta">
+        <item quantity="one">%1$d meal</item>
+        <item quantity="other">%1$d meals</item>
+    </plurals>
+    <plurals name="widget_meals_logged_title">
+        <item quantity="one">%1$d meal logged</item>
+        <item quantity="other">%1$d meals logged</item>
+    </plurals>
+    <plurals name="widget_waters_meta">
+        <item quantity="one">%1$d water entry</item>
+        <item quantity="other">%1$d water entries</item>
+    </plurals>
+    <string name="widget_goal_meta">%1$s · %2$s · %3$s</string>
+    <string name="widget_empty_summary">No meals or water logged in this range</string>
+    <string name="widget_empty_trends">No meals logged in this range yet</string>
+    <string name="widget_empty_goal_progress">No goal progress to show</string>
+    <string name="widget_nothing_logged">Nothing logged yet for %1$s</string>
+    <string name="widget_kcal_added" tools:ignore="PluralsCandidate">+%1$s kcal</string>
+    <string name="widget_none_logged">none logged</string>
+    <string name="widget_ring_calories_desc">%1$s of %2$s kcal</string>
+    <string name="cd_ring_calories">%1$s of %2$s kcal</string>
+    <string name="cd_state_over_goal">Over the daily calorie goal</string>
+    <string name="widget_weight_none">No weight logged yet. Log it in Body to track progress.</string>
+    <string name="widget_weight_none_target">No weight logged yet. Log it in Body to track progress toward your %1$s %2$s target.</string>
+    <string name="widget_weight_no_goal">Weight %1$s %2$s, no goal set. Set one under Goals to see progress here.</string>
+    <string name="widget_weight_no_goal_on">Weight %1$s %2$s (%3$s). No goal set. Set one under Goals to see progress.</string>
+    <string name="widget_weight_target_desc">%1$s %2$s, target %3$s %2$s</string>
+    <string name="widget_weight_since">%1$s %2$s since %3$s</string>
+    <string name="widget_need_more_weighins">need 2+ weigh-ins</string>
+    <plurals name="widget_weighins">
+        <item quantity="one">%1$d weigh-in</item>
+        <item quantity="other">%1$d weigh-ins</item>
+    </plurals>
+    <string name="widget_date_span">%1$s → %2$s</string>
+    <string name="widget_at_target">at target</string>
+    <string name="widget_empty_weight">No weight logged in this range yet</string>
+    <string name="widget_range_empty" tools:ignore="PluralsCandidate">No weigh-ins in the last %1$d days. Try a wider range.</string>
+    <string name="widget_weight_value">%1$s %2$s</string>
+    <string name="widget_chart_weight_desc">Weight from %1$s to %2$s, latest %3$s %4$s</string>
+    <string name="widget_chart_calories_range">Calories per day over the selected range</string>
+    <string name="widget_chart_calories_desc" tools:ignore="PluralsCandidate">Calories per day over the last %1$d days</string>
+    <string name="widget_chart_calories_desc_trend" tools:ignore="PluralsCandidate">Calories per day over the last %1$d days, %2$s; latest %3$s kcal</string>
+
+    <string name="widget_hero_title">Today\'s nutrition</string>
+
+    <string name="widget_share_title">Backup ready</string>
+    <string name="widget_share_file_gone">Backup file no longer available</string>
+
+
+    <string name="onb_ai_title">AI coach</string>
+    <string name="onb_ai_subtitle">Connect an AI provider for chat, photo estimates and planning tools.</string>
+    <string name="onb_ai_enable">Use AI</string>
+    <string name="onb_ai_enable_desc">You can turn it on later in Settings.</string>
+    <string name="onb_welcome_title">Welcome to Frank</string>
+    <string name="onb_welcome_subtitle">You\'re all set.</string>
+    <string name="field_base_url">Base URL</string>
+    <string name="onb_api_key">API key</string>
+    <string name="onb_skip_step">Skip this step</string>
+    <string name="onb_restore_backup">Restore backup</string>
+    <string name="onb_step_state">Step %1$d of %2$d</string>
+    <string name="onb_no_models">Connected, but the AI returned no models. Check the base URL and connect again</string>
+    <string name="chat_photo_evicted">Photo removed from the chat to free up space</string>
+    <string name="onb_body_title">Body</string>
+    <string name="onb_body_subtitle">Used for your nutrition targets and stays on this device.</string>
+    <string name="onb_food_title">Food preferences</string>
+    <string name="onb_food_subtitle">Allergies and conditions always come first.</string>
+    <string name="onb_appearance_title">Appearance</string>
+    <string name="onb_appearance_subtitle">Changes apply right away.</string>
+    <string name="onb_goals_title">Daily nutrition targets</string>
+    <string name="onb_goals_desc">Stored on this device only.</string>
+
+    <string name="personas_title">Personas</string>
+    <string name="personas_new_title">New persona</string>
+    <string name="personas_edit_title">Edit persona</string>
+    <string name="personas_delete_title">Delete persona “%1$s”?</string>
+    <string name="personas_delete_text">Chats using this persona will be reassigned to the default persona.</string>
+    <string name="personas_default">Default</string>
+    <string name="persona_name_blank">Name can\'t be blank</string>
+    <string name="persona_field_prompt">System prompt</string>
+    <string name="persona_emoji_picker_title">Choose emoji</string>
+    <string name="cd_persona_emoji_picker">Current emoji: %1$s</string>
+    <string name="cd_persona_emoji_option">%1$s, select this emoji</string>
+    <string name="personas_guide_title">Persona prompt guide</string>
+    <string name="cd_personas_guide">Open persona guide</string>
+    <string name="cd_add_persona">Add persona</string>
+    <string name="personas_manage">Manage personas</string>
+    <string name="personas_discard_title">Discard changes?</string>
+    <string name="personas_discard_text">This persona has unsaved changes.</string>
+    <string name="personas_empty_title">No personas yet</string>
+    <string name="personas_empty_desc">Create a persona to give the coach a distinct style</string>
+
+    <string name="models_title">Models</string>
+    <string name="providers_title">AI connections</string>
+    <string name="listdetail_pick_connection">Select an AI connection to see its details</string>
+    <string name="models_empty">No models available yet</string>
+    <string name="models_no_connections">Connect AI to load models</string>
+    <string name="models_add_connection">Add AI connection</string>
+    <string name="models_connect_failed">Couldn\'t load models from your AI</string>
+    <string name="models_filter_all">All</string>
+    <string name="models_filter_favorites">Favorites</string>
+    <string name="models_search_hint">Search models</string>
+    <string name="models_no_matches">No matches</string>
+    <string name="providers_tab">AI</string>
+    <string name="providers_empty">No AI connections yet</string>
+    <string name="providers_add">Add AI</string>
+    <string name="providers_delete_connection">Delete connection</string>
+    <string name="prov_delete_title">Delete %1$s?</string>
+    <string name="prov_field_name">Connection name</string>
+    <string name="prov_pick_default_model">Default model</string>
+    <string name="prov_connect_no_model">Connect without choosing a model</string>
+    <string name="prov_not_found">Connection not found</string>
+    <string name="prov_replace_key">Replace key</string>
+    <string name="prov_conn_fallback">connection</string>
+    <string name="prov_row_subtitle">%1$s · %2$s</string>
+    <string name="prov_delete_conn_text">The connection and its stored API key will be removed.</string>
+    <string name="prov_replace_title">Replace API key</string>
+    <string name="prov_new_key">New API key</string>
+    <string name="prov_validate_save">Validate &amp; save</string>
+    <string name="prov_edit">Edit connection</string>
+    <string name="prov_edit_title">Connection</string>
+    <string name="prov_models_title">Models</string>
+    <string name="prov_models_connect_hint">Connect to see the models this AI offers</string>
+    <string name="prov_models_empty">No models available from this AI</string>
+    <plurals name="prov_model_context">
+        <item quantity="one">Context: %1$d token</item>
+        <item quantity="other">Context: %1$d tokens</item>
+    </plurals>
+    <string name="prov_models_search_hint">Search models</string>
+    <string name="prov_models_show_all">Show all</string>
+    <string name="prov_models_hide_all">Hide all</string>
+    <string name="prov_models_hidden_active">Active model hidden. Pick a model to continue chatting.</string>
+    <string name="prov_delete_failed">Couldn\'t delete the connection. Try again.</string>
+    <string name="prov_save_failed">Couldn\'t save the changes. Try again.</string>
+    <string name="cd_unfavorite">Unfavorite</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_ai_features">AI features</string>
+    <string name="settings_ai_features_sub">Chats, coach and AI connections</string>
+    <string name="settings_group_you">You</string>
+    <string name="settings_group_coach">Coach</string>
+    <string name="settings_group_app">App</string>
+    <string name="setting_appearance_behavior">Appearance</string>
+    <string name="diary_data_title">Diary and data</string>
+    <string name="diary_settings_title">Diary settings</string>
+    <string name="setting_about">About</string>
+    <string name="setting_off_data">Open Food Facts terms</string>
+    <string name="setting_off_data_sub">ODbL data · CC BY-SA photos</string>
+    <string name="setting_widgets">In-chat widgets</string>
+    <string name="setting_water_tracking">Water tracking</string>
+    <string name="setting_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="setting_dynamic_color">Wallpaper colors</string>
+    <string name="setting_amoled_dark">AMOLED black</string>
+    <string name="setting_amoled_dark_desc">Pure black surfaces</string>
+    <string name="settings_palette_title">Palette</string>
+    <string name="settings_palette_forest">Forest</string>
+    <string name="settings_palette_ocean">Ocean</string>
+    <string name="settings_palette_amber">Amber</string>
+    <string name="settings_palette_berry">Berry</string>
+    <string name="setting_keep_screen_on">Keep screen on</string>
+    <string name="keep_screen_off">Off</string>
+    <string name="keep_screen_run">While the coach replies</string>
+    <string name="keep_screen_chat">On the chat screen</string>
+    <string name="keep_screen_always">Always in the app</string>
+    <string name="turn_notification_title">Coach is replying</string>
+    <string name="turn_notification_text">Continues in the background</string>
+    <string name="setting_language">Language</string>
+    <string name="setting_use_system_font">Use system font</string>
+    <string name="setting_personas_sub">Behavior presets</string>
+    <string name="coach_household_tools">Coach plans meals</string>
+    <string name="coach_household_tools_sub">Shopping list and recipes</string>
+    <string name="coach_import_export_tools">Coach imports and exports data</string>
+    <string name="coach_health_reads">Coach reads Health Connect</string>
+    <string name="coach_cost_session">Session cost</string>
+    <string name="coach_cost_estimate">≈ $%1$s</string>
+    <string name="coach_cost_estimate_below">&lt; $%1$s</string>
+    <string name="chat_photo_text_only_model">The selected model may not accept photos. The provider will likely reject this message.</string>
+    <string name="context_info_summary">Summary of the earlier conversation</string>
+    <string name="auto_backup_section">Automatic backups</string>
+    <string name="auto_backup_mode_title">Mode</string>
+    <string name="auto_backup_mode_off">Off</string>
+    <string name="auto_backup_mode_remind">Remind</string>
+    <string name="auto_backup_mode_auto">Auto export</string>
+    <string name="auto_backup_weekly">Weekly instead of daily</string>
+    <string name="auto_backup_copies">Keep at most</string>
+    <string name="auto_backup_folder">Folder</string>
+    <string name="auto_backup_folder_none">Not chosen</string>
+    <string name="auto_backup_password">Backup password</string>
+    <string name="auto_backup_password_set">Password is set</string>
+    <string name="auto_backup_password_missing">Not set</string>
+    <string name="auto_backup_password_needed">Set a backup password to enable automatic exports. Frank stores it encrypted and cannot recover it.</string>
+    <string name="auto_backup_folder_needed">Choose a backup folder to enable automatic exports.</string>
+    <string name="auto_backup_folder_unavailable">The backup folder is unavailable. Choose it again.</string>
+    <string name="auto_backup_failed_title">Automatic backup failed</string>
+    <string name="auto_backup_failed_text">The last automatic backup failed. Check the backup folder and free space.</string>
+    <string name="auto_backup_started">Backup started.</string>
+    <string name="auto_backup_run_now">Back up now</string>
+    <string name="auto_backup_last_backup_row">Last automatic backup</string>
+    <string name="auto_backup_channel">Automatic backups</string>
+    <string name="auto_backup_remind_title">Time to back up</string>
+    <string name="auto_backup_remind_text">Your last Frank backup is over a week old.</string>
+    <string name="setting_version">Version</string>
+    <string name="setting_version_build">Build %1$d</string>
+    <string name="about_crash_log_row">Share crash log</string>
+    <string name="crash_log_share_title">Share crash log</string>
+    <string name="language_system">System</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_russian" translatable="false">Русский</string>
+    <string name="danger_zone">Danger zone</string>
+    <string name="settings_delete_chats">Delete all chats</string>
+    <string name="settings_delete_all_title">Delete all chats?</string>
+    <plurals name="settings_confirm_clear">
+        <item quantity="one">Permanently delete %1$d chat? This cannot be undone.</item>
+        <item quantity="other">Permanently delete %1$d chats? This cannot be undone.</item>
+    </plurals>
+
+
+    <string name="setting_system_prompt">System prompt</string>
+    <string name="setting_system_prompt_sub">Persona and context for the model</string>
+
+    <string name="context_info_title">Context &amp; tokens</string>
+    <plurals name="context_info_budget">
+        <item quantity="one">Context budget: %1$d token</item>
+        <item quantity="other">Context budget: %1$d tokens</item>
+    </plurals>
+    <plurals name="context_info_usage">
+        <item quantity="one">Estimated: ~%1$d token (%2$d%%)</item>
+        <item quantity="other">Estimated: ~%1$d tokens (%2$d%%)</item>
+    </plurals>
+    <string name="context_info_user_messages">User messages</string>
+    <string name="context_info_assistant">Coach replies</string>
+    <string name="context_info_tool_results">Tool results</string>
+    <plurals name="chat_msg_count">
+        <item quantity="one">%1$d message</item>
+        <item quantity="other">%1$d messages</item>
+    </plurals>
+    <string name="context_info_sys_prompt_toggle">System prompt</string>
+    <string name="context_info_on">On</string>
+    <string name="context_info_off">Off</string>
+    <string name="context_info_hint">Tip: disable context blocks or the system prompt to free up context tokens for longer conversations</string>
+    <string name="chat_context_row_disabled">%1$s (disabled)</string>
+    <string name="chat_tokens_with_detail">%1$s (%2$s)</string>
+    <string name="context_info_budget_unknown">Context budget: unknown</string>
+    <string name="context_info_progress_cd">%1$d%% of model window used</string>
+    <plurals name="context_info_usage_total">
+        <item quantity="one">Total: %1$d token</item>
+        <item quantity="other">Total: %1$d tokens</item>
+    </plurals>
+    <plurals name="context_info_approx_tokens">
+        <item quantity="one">≈%1$d token</item>
+        <item quantity="other">≈%1$d tokens</item>
+    </plurals>
+    <string name="context_info_persona">Coach prompt</string>
+    <string name="context_info_system_data">System data</string>
+    <string name="context_info_health_profile">Health profile</string>
+    <string name="context_info_coach_memory">Coach memory</string>
+    <string name="context_info_weekly_summary">Weekly summary</string>
+    <string name="context_info_tool_defs">Tool definitions</string>
+    <string name="context_info_images">Images</string>
+    <plurals name="context_info_image_count">
+        <item quantity="one">%1$d image</item>
+        <item quantity="other">%1$d images</item>
+    </plurals>
+    <string name="context_info_actual_usage">Last request (actual)</string>
+    <string name="context_info_actual_cached">%1$d cached</string>
+    <string name="context_info_actual_cache_write">%1$d cache write</string>
+    <string name="context_info_actual_out">%1$d out</string>
+
+    <string name="chat_menu_knowledge">What do you know about me?</string>
+    <string name="knowledge_title">What the coach knows</string>
+    <string name="knowledge_goals_title">Goals</string>
+    <string name="knowledge_goal_calories">Daily calories</string>
+    <string name="knowledge_goal_protein">Daily protein</string>
+    <string name="knowledge_goal_water">Daily water</string>
+    <string name="knowledge_goal_target_weight">Target weight</string>
+    <string name="knowledge_manage">Manage</string>
+    <string name="knowledge_blocks_title">Context blocks</string>
+    <plurals name="knowledge_facts">
+        <item quantity="one">%1$d fact</item>
+        <item quantity="other">%1$d facts</item>
+    </plurals>
+    <string name="knowledge_bmi">BMI</string>
+    <string name="knowledge_active_persona">Active persona</string>
+    <string name="personalization_reset_button">Reset personalization</string>
+    <string name="personalization_reset_confirm_title">Reset personalization?</string>
+    <string name="personalization_reset_confirm_text">Resets: coach memory, custom personas back to Frank, context blocks and templates, coach behavior, chat suggestions and tool toggles, appearance and avatar, palette, theme, font, wallpaper colors, AMOLED black, in-chat widgets, keep screen on, navigation labels, and start destination.\nKeeps: health profile, goals, meals, water, weights, measurements, progress photos, chats and photos, household data, reminders, AI providers, model selection, Health Connect settings, app language, and onboarding completion.\nThis cannot be undone.</string>
+    <string name="personalization_reset_confirm">Reset</string>
+    <string name="personalization_reset_done">Personalization reset</string>
+    <string name="memory_prompt_limited">Only the newest %1$d of %2$d facts reach the coach prompt.</string>
+    <string name="context_warning_banner">Context is almost full (%1$d%% used).</string>
+    <string name="context_warning_action">Trim context</string>
+
+    <string name="widget_disabled_hint">%1$s (widgets are off in Settings)</string>
+    <plurals name="suffix_tokens">
+        <item quantity="one">%1$d token</item>
+        <item quantity="other">%1$d tokens</item>
+    </plurals>
+
+    <string name="dl_err_io">Storage error while saving the file</string>
+
+
+    <string name="onb_profile_title">About you</string>
+    <string name="onb_profile_subtitle">A few details help your coach personalize advice.</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_age">Age</string>
+    <string name="profile_height">Height</string>
+    <string name="profile_warn_underweight_lose">Your goal is to lose weight, but your BMI is already below the healthy range. Consider aiming to maintain instead</string>
+    <string name="profile_warn_implausible">These body values look implausible. Double-check height and weight</string>
+    <string name="profile_weight">Weight</string>
+    <string name="profile_sex">Biological sex</string>
+    <string name="profile_sex_male">Male</string>
+    <string name="profile_sex_female">Female</string>
+    <string name="profile_sex_unspecified">Prefer not to say</string>
+    <string name="profile_activity">Activity level</string>
+    <string name="profile_activity_sedentary">Sedentary</string>
+    <string name="profile_activity_light">Lightly active</string>
+    <string name="profile_activity_moderate">Moderately active</string>
+    <string name="profile_activity_very">Very active</string>
+    <string name="profile_activity_extra">Extra active</string>
+    <string name="profile_goal">Goal</string>
+    <string name="profile_goal_lose">Lose</string>
+    <string name="profile_goal_maintain">Maintain</string>
+    <string name="profile_goal_gain">Gain</string>
+    <string name="profile_goal_pace">Weekly rate of change</string>
+    <string name="profile_goal_pace_value">%1$s %2$s/week</string>
+    <string name="profile_goal_pace_slower">Slower</string>
+    <string name="profile_goal_pace_faster">Faster</string>
+    <string name="profile_allergies">Allergies</string>
+    <string name="profile_diseases">Health conditions</string>
+    <string name="profile_liked_foods">Foods you like</string>
+    <string name="profile_disliked_foods">Foods you dislike</string>
+    <string name="profile_not_set">Not set</string>
+    <string name="profile_list_limit">Limit reached: %1$d items</string>
+    <string name="profile_section_basics">Basics</string>
+    <string name="profile_name_edit">Edit name</string>
+    <string name="profile_avatar_options">Profile options</string>
+    <string name="profile_avatar_choose">Choose photo</string>
+    <string name="profile_avatar_change">Change photo</string>
+    <string name="profile_avatar_remove">Remove photo</string>
+    <string name="profile_avatar_failed">Couldn\'t use that photo. Try another image.</string>
+    <string name="profile_section_body">Body</string>
+    <string name="profile_section_food">Food preferences</string>
+    <string name="profile_birth_date">Date of birth</string>
+    <string name="profile_diet">Dietary restrictions</string>
+    <string name="profile_diet_none">No restrictions</string>
+    <string name="profile_diet_vegetarian">Vegetarian</string>
+    <string name="profile_diet_vegan">Vegan</string>
+    <string name="profile_diet_pescatarian">Pescatarian</string>
+    <string name="profile_diet_gluten_free">Gluten-free</string>
+    <string name="profile_diet_lactose_free">Lactose-free</string>
+    <string name="profile_goal_value_with_target">%1$s · target %2$s</string>
+    <string name="settings_system_data_context">System data</string>
+    <string name="settings_system_data_context_desc">Date, time zone and locale</string>
+    <string name="settings_profile_context">Health profile</string>
+    <string name="settings_memory_context">Coach memory</string>
+    <string name="settings_weekly_context">Weekly summary</string>
+    <string name="context_editor_template">Template</string>
+    <string name="context_editor_preview">Preview</string>
+    <string name="context_editor_enabled">Include in prompts</string>
+    <string name="context_editor_variables">Variables</string>
+    <string name="context_editor_variables_title">Variables in this block</string>
+    <string name="context_editor_variables_hint">Tap to insert at the cursor</string>
+    <string name="context_editor_reset">Reset to default</string>
+    <string name="context_editor_show_preview">Show preview</string>
+    <string name="context_editor_mode_preview">Preview</string>
+    <string name="context_editor_mode_template">Template</string>
+    <string name="context_editor_show_template">Edit template</string>
+    <string name="context_editor_discard_text">The template has unsaved changes.</string>
+    <string name="settings_coach_section">Coach</string>
+    <string name="settings_coach_row">Personas and tools</string>
+    <string name="setting_chat_suggestions">Chat suggestions</string>
+    <string name="setting_chat_suggestions_sub">Shown on an empty chat</string>
+    <string name="setting_chat_suggestions_field">One suggestion per line</string>
+    <string name="setting_chat_suggestions_hint">Up to %1$d lines, %2$d characters each. Empty shows the default suggestions.</string>
+    <string name="setting_health_connect_sub">Steps, sleep and body data</string>
+    <string name="chat_busy_hint">Wait for the current reply to finish</string>
+    <string name="chat_photos_encoding">Processing photos…</string>
+    <string name="chat_camera_unavailable">Couldn\'t open the camera app</string>
+    <string name="error_connect_provider">Connect AI first</string>
+    <string name="error_pick_model">%1$s is connected. Pick a model in AI connections</string>
+    <string name="error_couldnt_connect">Couldn\'t connect to %1$s. Check it in AI connections</string>
+    <string name="error_details_hide">Hide details</string>
+    <string name="error_details_show">Details</string>
+    <string name="error_selected_provider_down">%1$s, your selected provider, is not reachable. Check it in AI connections</string>
+    <string name="error_selected_provider_gone">The provider of your selected model is no longer set up. Connect a provider and pick a model</string>
+    <string name="error_provider_auth">The provider rejected the API key (401/403). Check the key in AI connections</string>
+    <string name="error_provider_generic">The provider returned an error</string>
+    <string name="error_provider_network">Could not reach the provider. Check the connection and the base URL</string>
+    <string name="error_provider_non_streaming">The endpoint returned no streaming events. Check the model name and the base URL</string>
+    <string name="error_provider_server">The provider\'s server failed. Try again later</string>
+    <string name="error_provider_stalled">The provider stopped sending data mid-reply</string>
+    <string name="error_provider_too_large">The request exceeds the model\'s context limit. Shorten the conversation or pick a model with a larger context</string>
+    <string name="error_provider_truncated">The connection closed before the reply finished</string>
+    <string name="error_max_rounds" tools:ignore="PluralsCandidate">Stopped after %1$d tool calls</string>
+    <string name="error_token_budget" tools:ignore="PluralsCandidate">Turn stopped. The per-turn token budget of %1$d tokens ran out.</string>
+    <string name="error_token_budget_oversize" tools:ignore="PluralsCandidate">Turn stopped. The request alone is about %1$d tokens, over the per-turn token budget of %2$d. Raise the budget in Coach settings or shorten the conversation.</string>
+    <string name="error_turn_failed">The reply could not be completed</string>
+    <string name="tool_server_default">local</string>
+    <string name="chat_tool_activity">Used a tool</string>
+    <string name="chat_tool_failed">Tool failed</string>
+    <string name="preview_photo">photo</string>
+    <string name="preview_photo_evicted">Photo removed</string>
+    <string name="title_photo">(photo)</string>
+    <string name="health_group_you">You</string>
+    <string name="health_group_tracking">Progress</string>
+    <string name="health_group_planning">Kitchen</string>
+    <string name="health_open_diary">Open diary</string>
+    <string name="health_goals_not_set">No calorie goal set</string>
+    <string name="health_measurements_none">No weight yet</string>
+    <string name="health_section_profile">Profile</string>
+    <string name="health_section_profile_desc">Height, age, sex and activity</string>
+    <string name="health_section_measurements">Body</string>
+    <string name="health_section_analytics">Analytics</string>
+    <string name="health_greeting_morning">Good morning, %1$s</string>
+    <string name="health_greeting_afternoon">Good afternoon, %1$s</string>
+    <string name="health_greeting_evening">Good evening, %1$s</string>
+    <string name="shopping_list_title">Shopping list</string>
+    <string name="widget_shopping_open">Open list</string>
+    <plurals name="widget_shopping_meta">
+        <item quantity="one">%1$d to buy</item>
+        <item quantity="other">%1$d to buy</item>
+    </plurals>
+    <plurals name="widget_shopping_more">
+        <item quantity="one">+%1$d more</item>
+        <item quantity="other">+%1$d more</item>
+    </plurals>
+
+    <string name="measurements_title">Body</string>
+    <string name="measurements_photos_add">Add photo</string>
+    <string name="weight_photos_title">Photos</string>
+    <string name="weight_photo_content_desc">Weight photo</string>
+    <string name="weight_photo_remove">Remove photo %1$d</string>
+    <string name="photos_add_failed">Couldn\'t add the photo. Try picking it again</string>
+    <string name="photos_delete_failed">Couldn\'t delete the photo. Try again.</string>
+    <string name="measurements_manage_metrics">Manage metrics</string>
+    <string name="measurements_metrics">Metrics</string>
+    <string name="measurement_add_format">Log %1$s</string>
+    <string name="metric_waist">Waist</string>
+    <string name="metric_hip">Hip</string>
+    <string name="metric_body_fat">Body fat</string>
+    <string name="metric_body_water">Body water</string>
+    <string name="metric_muscle_mass">Muscle mass</string>
+    <string name="metric_bone_mass">Bone mass</string>
+    <string name="metric_visceral_level">Visceral fat</string>
+    <string name="metric_neck">Neck</string>
+    <string name="metric_wrist">Wrist</string>
+    <string name="metric_chest">Chest</string>
+    <string name="metric_arm">Arm (biceps)</string>
+    <string name="metric_thigh">Thigh</string>
+    <string name="measurement_weight_range">%1$s–%2$s %3$s</string>
+    <string name="measurement_edit">Edit entry</string>
+    <string name="measurement_no_entries">No entries yet</string>
+    <string name="measurement_no_entries_desc">Log your first measurement</string>
+    <string name="measurements_history_title">History</string>
+    <string name="measurement_change">Change since first entry</string>
+    <string name="measurement_average">Average of logged days</string>
+    <string name="measurement_stats_section">Statistics</string>
+    <string name="measurement_stats_delta_week">Past week</string>
+    <string name="measurement_stats_delta_month">Past month</string>
+    <string name="measurement_stats_delta_year">Past year</string>
+    <string name="measurement_stats_median">Median</string>
+    <string name="measurement_stats_min">Min</string>
+    <string name="measurement_stats_max">Max</string>
+    <string name="measurement_stats_streak">Streak</string>
+    <string name="chart_desc_metric">%1$s trend from %2$s to %3$s, %4$s; latest %5$s</string>
+    <string name="chart_desc_direction_up">trending up</string>
+    <string name="chart_desc_direction_down">trending down</string>
+    <string name="chart_desc_direction_flat">flat</string>
+    <string name="zone_status_in">In the target zone</string>
+    <string name="zone_status_whtr_below">Waist-to-height below range</string>
+    <string name="zone_status_whtr_in">Waist-to-height in range</string>
+    <string name="zone_status_whtr_above">Waist-to-height above range</string>
+    <string name="zone_status_whtr_far_above">Waist-to-height well above range</string>
+    <string name="zone_status_whr_below">Waist-to-hip below range</string>
+    <string name="zone_status_whr_in">Waist-to-hip in range</string>
+    <string name="zone_status_whr_above">Waist-to-hip above range</string>
+    <string name="zone_range_bmi">Healthy BMI range</string>
+    <string name="zone_range_whtr">Healthy waist-to-height range</string>
+    <string name="zone_range_whr">Healthy waist-to-hip range</string>
+    <string name="zone_range_body_fat">Healthy body-fat range</string>
+    <string name="zone_range_visceral">Healthy visceral-fat range</string>
+    <string name="zone_range_sleep">Healthy sleep range</string>
+    <string name="zone_bmi_value">BMI %1$s</string>
+    <string name="zone_whtr_value">WHtR %1$s</string>
+    <string name="zone_whr_value">WHR %1$s</string>
+    <string name="fat_band_essential">Essential fat</string>
+    <string name="fat_band_athletes">Athletes</string>
+    <string name="fat_band_fitness">Fitness</string>
+    <string name="fat_band_acceptable">Acceptable</string>
+    <string name="fat_band_obesity">Obesity</string>
+    <string name="zone_visceral_value">Visceral fat level %1$s</string>
+    <string name="visceral_band_healthy">Healthy (1–9)</string>
+    <string name="visceral_band_elevated">Elevated (10–14)</string>
+    <string name="visceral_band_high">High (15+)</string>
+    <string name="zone_sleep_value">Norm: 7–9 h</string>
+    <string name="zone_sleep_status_short">Short sleep</string>
+    <string name="zone_sleep_status_normal">In the norm</string>
+    <string name="zone_sleep_status_long">Long sleep</string>
+    <string name="zone_analysis_position_title">Current status</string>
+    <string name="zone_analysis_below">%1$s: %2$s below the healthy range (%3$s–%4$s)</string>
+    <string name="zone_analysis_above">%1$s: %2$s above the healthy range (%3$s–%4$s)</string>
+    <string name="zone_analysis_inside">%1$s: inside the healthy range (%3$s–%4$s), %2$s from the nearest bound</string>
+    <string name="zone_analysis_one_sided">%1$s: %2$s above the healthy minimum of %3$s</string>
+    <string name="zone_analysis_one_sided_below">%1$s: %2$s below the healthy minimum of %3$s</string>
+    <string name="zone_analysis_trend_title">This week</string>
+    <string name="zone_analysis_trend_flat">%1$s over the last 7 days</string>
+    <string name="zone_analysis_trend_toward">%1$s over the last 7 days: moving toward the range</string>
+    <string name="zone_analysis_trend_away">%1$s over the last 7 days: moving away from the range</string>
+    <string name="zone_analysis_sleep_title">Last 7 nights</string>
+    <string name="zone_analysis_sleep_avg">Average: %1$s</string>
+    <plurals name="zone_analysis_sleep_short">
+        <item quantity="one">Nights under 7 h: %1$d of %2$d</item>
+        <item quantity="other">Nights under 7 h: %1$d of %2$d</item>
+    </plurals>
+    <string name="zone_analysis_sleep_debt">Sleep debt: %1$s</string>
+
+    <string name="info_section_what">What it is</string>
+    <string name="info_section_norm">Normal range</string>
+    <string name="info_section_high">What higher values mean</string>
+    <string name="info_section_low">What lower values mean</string>
+    <string name="info_source_format">Source: %1$s</string>
+    <string name="info_disclaimer">For informational purposes only, not medical advice</string>
+    <string name="metric_info_open">About this metric</string>
+
+    <string name="info_source_who">WHO</string>
+    <string name="info_source_nice">NICE</string>
+    <string name="info_source_ace">ACE</string>
+    <string name="info_source_nih_niams">NIH (NIAMS)</string>
+    <string name="info_source_nih_nhlbi">NIH (NHLBI)</string>
+    <string name="info_source_nih">NIH</string>
+    <string name="info_source_mayo">Mayo Clinic</string>
+    <string name="info_source_cdc">CDC (NHANES)</string>
+
+    <string name="metric_info_what_weight">Weight is your total body mass: fat, muscle, bone, organs and water together. It is the simplest overall measure of your body size.</string>
+    <string name="metric_info_high_weight">A BMI of 25 or above is overweight and 30 or above is obesity. A higher BMI is associated with a greater risk of heart disease, type 2 diabetes and some cancers. BMI does not distinguish muscle from fat, so it is interpreted with care for very muscular people.</string>
+    <string name="metric_info_low_weight">A BMI below 18.5 is underweight and is associated with poorer health outcomes. A very low body weight is worth discussing with a professional.</string>
+    <string name="metric_info_norm_weight">Body mass index (BMI) compares weight to height: weight in kilograms divided by the square of height in meters. A BMI of 18.5–24.9 is normal weight; for your height that is %1$s.</string>
+
+    <string name="metric_info_what_waist">Waist circumference is the distance around your abdomen, measured midway between the bottom of the ribs and the top of the hips. It estimates how much fat you carry around the middle.</string>
+    <string name="metric_info_high_waist">A waist-to-height ratio of 0.5 or more means increased abdominal fat and increased health risks; 0.6 or more means further increased risk. Excess abdominal fat is linked to type 2 diabetes, high blood pressure and cardiovascular disease.</string>
+    <string name="metric_info_low_waist">A waist-to-height ratio below 0.4 is below the defined target band. NICE gives no separate meaning for very low values.</string>
+    <string name="metric_info_norm_waist">Waist-to-height ratio (WHtR) compares your waist to your height. The target is 0.4–0.5; keep your waist below half your height, which for you is about %1$s.</string>
+
+    <string name="metric_info_what_hip">Hip circumference is the distance around the widest part of your hips. On its own it is not a health measure; it matters in relation to your waist.</string>
+    <string name="metric_info_high_hip">A waist-to-hip ratio at or above the WHO cut-off (0.90 for men, 0.85 for women) indicates central fat accumulation associated with a substantially increased risk of metabolic complications.</string>
+    <string name="metric_info_low_hip">A waist-to-hip ratio below the cut-off is not flagged as increased risk. WHO does not define a lower cut-off for the ratio.</string>
+    <string name="metric_info_norm_hip">Waist-to-hip ratio (WHR) compares your waist to your hips and describes where your body stores fat. WHO sets increased risk above 0.90 for men and 0.85 for women; for you, that means a hip of at least about %1$s.</string>
+
+    <string name="metric_info_what_body_fat">Body-fat percentage is the share of your body mass made up of fat tissue. Unlike weight or BMI, it separates fat from lean tissue such as muscle, bone and water. Home scales and self-estimates can be off by 5 percentage points or more. Only DEXA or a professional caliper measurement is reliable. An inaccurate value shifts calorie and protein estimates, which is why Mifflin-St Jeor remains the default formula.</string>
+    <string name="metric_info_high_body_fat">A body-fat percentage in the obesity band is associated with a greater risk of obesity-related conditions such as heart disease, type 2 diabetes, high blood pressure and stroke.</string>
+    <string name="metric_info_low_body_fat">Very low body fat approaches the essential-fat minimum your body needs to function normally.</string>
+    <string name="metric_info_norm_body_fat">Body-fat categories follow the American Council on Exercise (ACE) bands, which differ by sex. For you, the healthy range is under about %1$s.</string>
+
+    <string name="metric_info_what_body_water">Body-water percentage is the share of your weight made up of water, which fills your cells, muscles, organs, blood and even bone.</string>
+    <string name="metric_info_high_body_water">A higher body-water percentage reflects more lean, water-rich tissue such as muscle. The sources reviewed do not describe an overly high value as a risk on its own.</string>
+    <string name="metric_info_low_body_water">A lower body-water percentage generally reflects dehydration. Even mild dehydration can cause low energy, difficulty concentrating, mood changes, overheating, constipation and kidney stones.</string>
+
+    <string name="metric_info_what_muscle_mass">Muscle mass is the amount of skeletal muscle in your body: the muscle attached to your bones that lets you move, balance and stay upright.</string>
+    <string name="metric_info_high_muscle_mass">More muscle is generally beneficial: it helps you keep balance, lowers the risk of falls and is metabolically active, helping your body burn energy. No source reviewed treats higher muscle mass itself as a risk.</string>
+    <string name="metric_info_low_muscle_mass">Losing muscle is a normal part of aging, but significant loss is called sarcopenia; it slows your metabolism and can weaken balance, raising the risk of falls and fractures.</string>
+
+    <string name="metric_info_what_bone_mass">Bone mass is the amount of bone tissue in your skeleton, including the minerals (mostly calcium) that make bone hard and strong.</string>
+    <string name="metric_info_high_bone_mass">Bones with more mineral are denser, stronger and less likely to break. No source reviewed treats higher bone mass itself as a risk.</string>
+    <string name="metric_info_low_bone_mass">Lower bone mass means weaker, less dense bones. When too much bone is lost, osteoporosis can develop, which increases the risk of fractures.</string>
+
+    <string name="metric_info_what_visceral_level">The visceral-fat level is a rating (roughly 1–59) reported by some body-composition scales. It estimates visceral fat: fat stored deep in the abdomen around your organs, rather than the soft fat just under the skin.</string>
+    <string name="metric_info_high_visceral_level">A higher level means more visceral fat, which is linked to high blood pressure, unhealthy blood fats, high blood sugar, type 2 diabetes, fatty liver, heart disease, stroke and some cancers.</string>
+    <string name="metric_info_low_visceral_level">A lower level means less visceral fat and is generally associated with a lower risk of these conditions.</string>
+
+    <string name="metric_info_what_neck">Neck circumference is the distance around the neck, measured just below the voice box. It is used, along with other signs, in screening for obstructive sleep apnea.</string>
+    <string name="metric_info_high_neck">A larger neck reflects more tissue around the upper airway and is linked to a higher risk of obstructive sleep apnea.</string>
+    <string name="metric_info_low_neck">A smaller neck is not associated with any adverse outcome in the sources reviewed; it simply reflects a smaller frame.</string>
+
+    <string name="metric_info_what_wrist">Wrist circumference is the distance around the wrist at its narrowest point. It is a simple indicator of your skeletal frame and build.</string>
+    <string name="metric_info_high_wrist">A larger wrist indicates a larger frame and greater bone size. The app uses it to classify your frame as small, medium or large (Solovyov index).</string>
+    <string name="metric_info_low_wrist">A smaller wrist indicates a smaller, more slender frame.</string>
+
+    <string name="metric_info_what_chest">Chest circumference is the distance around the torso at chest level. It is used to track overall torso size and changes in chest and back muscle.</string>
+    <string name="metric_info_high_chest">A larger chest reflects a larger torso: more chest and back muscle and/or body fat. It has no established independent health meaning; it tracks body-size changes.</string>
+    <string name="metric_info_low_chest">A smaller chest reflects a smaller torso. Like higher values, it carries no independent health meaning on its own.</string>
+
+    <string name="metric_info_what_arm">Arm circumference is the distance around the upper arm, usually at the midpoint between the shoulder and the elbow. It tracks arm muscle and size changes and is used in nutrition screening.</string>
+    <string name="metric_info_high_arm">A larger arm reflects more arm muscle and/or fat. As a standalone measure it has no independent health meaning; it tracks changes in arm size.</string>
+    <string name="metric_info_low_arm">A smaller arm circumference can reflect low muscle mass, and mid-upper-arm circumference is an accepted screen for undernutrition.</string>
+
+    <string name="metric_info_what_thigh">Thigh circumference is the distance around the thigh, usually at its midpoint. It tracks lower-body size and muscle development.</string>
+    <string name="metric_info_high_thigh">A larger thigh reflects more thigh muscle and/or fat. It has no established independent health meaning; it tracks body-size changes.</string>
+    <string name="metric_info_low_thigh">A smaller thigh reflects less thigh muscle and/or fat. Like higher values, it carries no independent health meaning on its own.</string>
+
+    <string name="weight_title">Weight</string>
+    <string name="weight_add">Log weight</string>
+    <string name="weight_edit">Edit entry</string>
+    <string name="weight_deleted">Entry deleted</string>
+    <string name="weight_latest">Latest</string>
+    <string name="weight_change">Change since first entry</string>
+    <string name="weight_avg7">7-day average</string>
+    <string name="weight_no_entries">No weight entries yet</string>
+    <string name="weight_no_entries_desc">Log your first weight</string>
+    <string name="chart_need_more_entries">Log one more entry to see the trend</string>
+    <string name="weight_unit">Weight unit</string>
+    <string name="weight_date">Date</string>
+    <string name="weight_time">Time</string>
+    <string name="weight_stats_section">Statistics</string>
+    <string name="weight_stats_delta_week">Past week</string>
+    <string name="weight_stats_delta_month">Past month</string>
+    <string name="weight_stats_delta_year">Past year</string>
+    <string name="weight_stats_median">Median</string>
+    <string name="weight_stats_avg_14">14-day average</string>
+    <string name="weight_stats_avg_30">30-day average</string>
+    <string name="weight_stats_min">Min</string>
+    <string name="weight_stats_max">Max</string>
+    <string name="weight_stats_forecast_today">Forecast today</string>
+    <string name="weight_stats_forecast_week">Forecast in a week</string>
+    <string name="weight_stats_forecast_month">Forecast in a month</string>
+    <string name="weight_stats_pace">Pace</string>
+    <string name="weight_stats_per_week">%1$s / week</string>
+    <string name="nutrition_signed_value">%1$s%2$s %3$s</string>
+    <string name="weight_stats_left_to_target">Left to target</string>
+    <string name="weight_stats_at_target">At target</string>
+    <plurals name="weight_stats_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <string name="weight_stats_calorie">Calorie equivalent</string>
+    <string name="weight_stats_kcal_per_day" tools:ignore="PluralsCandidate">%1$s kcal/day</string>
+    <string name="weight_stats_bmi_under">Below normal</string>
+    <string name="weight_stats_bmi_normal">Normal</string>
+    <string name="weight_stats_bmi_over">Above normal</string>
+    <string name="weight_stats_streak">Streak</string>
+    <plurals name="stats_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="stats_streak_best">
+        <item quantity="one">Best: %1$d day</item>
+        <item quantity="other">Best: %1$d days</item>
+    </plurals>
+    <string name="ruler_decrease">Decrease</string>
+    <string name="ruler_increase">Increase</string>
+    <string name="ruler_invalid_range">Enter a value between %1$s and %2$s</string>
+
+    <string name="nutrition_title">Diary</string>
+    <string name="nutrition_diary_title">Diary</string>
+    <string name="cd_diary_search">Search the diary</string>
+    <string name="diary_search_title">Search diary</string>
+    <string name="diary_search_hint">Search meals</string>
+    <string name="diary_search_clear">Clear search</string>
+    <string name="diary_search_type_all">All types</string>
+    <string name="diary_search_period_all">All time</string>
+    <string name="diary_search_period_days" tools:ignore="PluralsCandidate">%1$d days</string>
+    <string name="diary_search_empty">Nothing found</string>
+    <string name="diary_search_empty_hint">Try a different query or widen the period</string>
+    <string name="diary_search_no_meals">No meals yet</string>
+    <string name="diary_search_no_meals_hint">Log a meal in the diary to see it here.</string>
+    <string name="diary_search_shown" tools:ignore="PluralsCandidate">Showing %1$d of %2$d</string>
+    <string name="diary_search_kcal" tools:ignore="PluralsCandidate">%1$s kcal</string>
+    <string name="cd_diary_search_open_day">Open day</string>
+    <string name="cd_change_selection">Change selection</string>
+    <string name="cd_opens_submenu">Opens submenu</string>
+    <string name="chat_menu_group_chat">Chat</string>
+    <string name="chat_menu_group_coach">Coach</string>
+    <string name="cd_selector_value">%1$s: %2$s</string>
+    <string name="reminders_water_smart">Between wake and sleep</string>
+    <string name="reminders_water_wake">Wake-up time</string>
+    <string name="reminders_water_sleep">Bedtime</string>
+    <string name="meal_estimate_by_photo">Estimate from a photo</string>
+    <string name="meal_estimate_draft">Estimate the nutrition of this meal from the photo and log it</string>
+    <string name="widget_water_goal_only" tools:ignore="PluralsCandidate">Goal: %1$s L</string>
+    <string name="widget_water_logged_l">%1$s L</string>
+    <string name="cd_share">Share</string>
+    <string name="share_digest_subject">Frank: weekly summary</string>
+    <string name="share_trends_subject">Frank: trends</string>
+    <string name="share_patterns_subject">Frank: patterns</string>
+    <string name="share_via">Share via</string>
+    <string name="analytics_correlations">Correlations</string>
+    <string name="correlation_row" tools:ignore="PluralsCandidate">%1$s: calories %2$s %3$s (r %4$s · %5$d days)</string>
+    <string name="correlation_strength_weak">weak</string>
+    <string name="correlation_strength_moderate">moderate</string>
+    <string name="correlation_strength_strong">strong</string>
+    <string name="correlation_direction_negative">negative</string>
+    <string name="correlation_direction_positive">positive</string>
+    <string name="correlation_disclaimer">Correlation is not causation.</string>
+    <string name="analytics_expenditure">Energy expenditure</string>
+    <string name="analytics_expenditure_caption">Estimated daily burn over the last 28 days.</string>
+    <string name="analytics_exp_formula">Formula (BMR × activity level)</string>
+    <string name="analytics_exp_adaptive">Adaptive (intake versus weight trend)</string>
+    <string name="analytics_exp_wearable">Wearable (measured total burn)</string>
+    <string name="analytics_exp_blend">Combined estimate</string>
+    <string name="analytics_exp_days">%1$d d</string>
+    <string name="analytics_exp_weekly">Weight trend: %1$s %2$s/week</string>
+    <string name="detail_separator" translatable="false"> · %1$s</string>
+    <string name="field_required" translatable="false">*</string>
+    <string name="nutrition_today">Today</string>
+    <string name="nutrition_prev_day">Previous day</string>
+    <string name="nutrition_next_day">Next day</string>
+    <string name="widget_open_diary">Open diary</string>
+    <string name="widget_open_analytics">Open analytics</string>
+    <string name="widget_open_weight">Open weight</string>
+    <string name="nutrition_change_date">Change date</string>
+    <string name="nutrition_calories">Calories</string>
+    <string name="nutrition_remaining_of_goal">%1$s of %2$s left</string>
+    <string name="nutrition_over_kcal" tools:ignore="PluralsCandidate">%1$s kcal over</string>
+    <string name="nutrition_protein">Protein</string>
+    <string name="nutrition_carbs">Carbs</string>
+    <string name="nutrition_fat">Fat</string>
+    <string name="nutrition_fiber">Fiber</string>
+    <string name="nutrition_sugar">Sugar</string>
+    <string name="nutrition_saturated_fat">Saturated fat</string>
+    <string name="nutrition_added_sugar">Added sugar</string>
+    <string name="nutrition_caffeine">Caffeine</string>
+    <string name="nutrition_sodium">Sodium</string>
+    <string name="nutrition_water">Water</string>
+    <string name="nutrition_goal_unset">No goal set</string>
+    <string name="nutrition_meals_empty">No meals logged</string>
+    <string name="nutrition_day_empty">No records for this day</string>
+    <string name="nutrition_breakdown_empty">No meals with this nutrient logged today</string>
+    <string name="nutrition_breakdown_total">Total</string>
+    <string name="nutrition_goal_only">Goal %1$s</string>
+    <string name="nutrition_limit_only">Up to %1$s</string>
+    <!-- Spoken only: visible values sit side by side with visual hierarchy. -->
+    <string name="nutrition_goal_spoken">of %1$s</string>
+    <string name="nutrition_no_value">–</string>
+    <string name="nutrition_water_add">Add water</string>
+    <string name="nutrition_save_failed">Couldn\'t save. Try again.</string>
+    <string name="nutrition_number_too_large">Value is too high</string>
+    <string name="nutrition_add_meal">Add meal</string>
+    <string name="nutrition_meal_add_title">Add meal</string>
+    <string name="nutrition_add_water">Add water</string>
+    <string name="nutrition_meal_description">What did you eat?</string>
+    <string name="meal_items_title">Foods in this meal</string>
+    <string name="meal_items_add">Add food</string>
+    <string name="meal_scan_barcode">Scan barcode</string>
+    <string name="meal_scan_short">Scan</string>
+    <string name="meal_item_removed">Item removed</string>
+    <string name="calc_body_fat_removed_snack">Body fat cleared</string>
+    <string name="profile_item_removed_snack">Removed</string>
+    <string name="meal_search_short">Search products</string>
+    <string name="meal_barcode_failed">Couldn\'t read a barcode. Try again.</string>
+    <string name="meal_barcode_not_found">Product not found in Open Food Facts. Search by name or enter it manually.</string>
+    <string name="meal_item_title">Food</string>
+    <string name="meal_item_discard_text">Discarding deletes your edits to this food.</string>
+    <string name="meal_item_name">Name</string>
+    <string name="meal_item_grams">Weight, g</string>
+    <string name="nutrition_meal_type">Meal type</string>
+    <string name="meal_type_breakfast">Breakfast</string>
+    <string name="meal_type_lunch">Lunch</string>
+    <string name="meal_type_dinner">Dinner</string>
+    <string name="meal_type_snack">Snack</string>
+    <string name="nutrition_notes">Notes</string>
+    <string name="nutrition_meal_edit_title">Edit meal</string>
+    <string name="nutrition_meal_gone">This meal no longer exists. Your changes were not saved.</string>
+    <string name="nutrition_frequent">Frequent meals</string>
+    <string name="meal_variation_count">×%1$d</string>
+    <string name="meal_log_again_today">Log again today</string>
+    <string name="meal_duplicate">Duplicate</string>
+    <string name="meal_logged_snack">\"%1$s\" logged</string>
+    <string name="nutrition_meal_saved_snack">Meal logged</string>
+    <string name="nutrition_meal_deleted_snack">Meal deleted</string>
+    <string name="nutrition_advice_applied_snack">Goals updated</string>
+    <string name="menu_plan_ghost_portions_action">Portions…</string>
+    <string name="menu_plan_mark_completed">Mark completed</string>
+    <string name="menu_plan_complete_title">Log meal to diary too?</string>
+    <string name="household_undo_snack">Change saved</string>
+    <string name="household_undo_failed">Couldn\'t undo the change</string>
+    <string name="nutrition_goals">Goals</string>
+    <string name="nutrition_reminders">Reminders</string>
+    <string name="pdf_export_title">Export diary PDF</string>
+    <string name="pdf_export_start">From</string>
+    <string name="pdf_export_end">To</string>
+    <string name="pdf_export_range_order_error">The end date is before the start date.</string>
+    <string name="pdf_export_range_length_error" tools:ignore="PluralsCandidate">The range is longer than %1$d days.</string>
+    <string name="pdf_export_hint" tools:ignore="PluralsCandidate">Up to %1$d days. Includes meals, foods, notes, water, weight, body measurements and goals.</string>
+    <string name="pdf_export_share">Export and share</string>
+    <string name="pdf_export_failed">Could not create the PDF. Try a smaller date range.</string>
+    <string name="pdf_export_doc_title">Frank diary</string>
+    <string name="pdf_export_body_measurements">Body measurements:</string>
+    <string name="backup_title">Data and backup</string>
+    <string name="backup_export_header">Full backup</string>
+    <string name="backup_transfer_group">Restore</string>
+    <string name="backup_restore_row">From a backup file</string>
+    <string name="backup_restore_row_desc">Replaces all data</string>
+    <string name="backup_import_row">From another app</string>
+    <string name="backup_import_row_desc">MyFitnessPal, Cronometer</string>
+    <string name="settings_group_region">Region and formats</string>
+    <string name="settings_group_measurements">Units and trends</string>
+    <string name="settings_group_other">Other</string>
+    <string name="settings_group_behavior">Behavior</string>
+    <string name="settings_group_model">Model</string>
+    <string name="settings_group_context">Context</string>
+    <string name="settings_group_navigation">Navigation</string>
+    <string name="settings_group_theme">Theme and text</string>
+    <string name="setting_start_destination">Start screen</string>
+    <string name="setting_show_nav_labels">Navigation bar labels</string>
+    <string name="nav_labels_all">All labels</string>
+    <string name="nav_labels_none">No labels</string>
+    <string name="export_full_note">The file holds everything stored on this phone, encrypted with your password. Model API keys are never included. Frank cannot recover the password.</string>
+    <string name="backup_readme_title">Frank: complete export (v%1$d)</string>
+    <string name="backup_readme_generated">Generated %1$s.</string>
+    <string name="backup_readme_intro">This archive is the whole app: every domain the app stores locally.</string>
+    <string name="backup_readme_encrypted">It is encrypted with the password you chose; Frank cannot recover that password.</string>
+    <string name="backup_readme_move">To move to another phone: install the app, open %1$s, pick this file, enter the password, confirm.</string>
+    <string name="backup_readme_replaces">Everything below is replaced on the new device by what is in this file.</string>
+    <string name="backup_readme_inside_title">What\'s inside</string>
+    <string name="backup_readme_snapshot" tools:ignore="PluralsCandidate">%1$s  Complete snapshot: nutrition (meals: %2$d, measurements: %3$d), health profile (personas: %4$d, chats: %5$d), household (products: %6$d, recipes: %7$d), reminders and app settings.</string>
+    <string name="backup_readme_photos" tools:ignore="PluralsCandidate">photos/            chat photo files: %1$d</string>
+    <string name="backup_readme_progress_photos" tools:ignore="PluralsCandidate">progress-photos/   progress photo files: %1$d</string>
+    <string name="backup_readme_csv_note">Human-readable CSVs are not part of this archive.</string>
+    <string name="backup_readme_keys_note">API keys for model providers are intentionally not exported; re-add them on the new device.</string>
+    <string name="settings_timezone">Timezone</string>
+    <string name="settings_trend_smoothing">Chart smoothing</string>
+    <string name="settings_trend_smoothing_none">None</string>
+    <string name="settings_trend_smoothing_none_desc">Raw daily values</string>
+    <string name="settings_trend_smoothing_soft">Soft</string>
+    <string name="settings_trend_smoothing_soft_desc">Light smoothing</string>
+    <string name="settings_trend_smoothing_medium">Medium</string>
+    <string name="settings_trend_smoothing_medium_desc">Balanced smoothing</string>
+    <string name="settings_trend_smoothing_strong">Strong</string>
+    <string name="settings_trend_smoothing_strong_desc">Long-term trend</string>
+    <string name="settings_length_unit">Length unit</string>
+    <string name="settings_length_system">System</string>
+    <string name="settings_length_cm">Centimeters</string>
+    <string name="settings_length_in">Inches</string>
+    <string name="settings_date_format">Date format</string>
+    <string name="settings_date_system">System</string>
+    <string name="settings_date_dmy" translatable="false">31.12.2026</string>
+    <string name="settings_date_mdy" translatable="false">12/31/2026</string>
+    <string name="settings_date_dmy_short" translatable="false">31.12.26</string>
+    <string name="settings_date_iso" translatable="false">2026-12-31</string>
+    <string name="settings_week_start">First day of the week</string>
+    <string name="settings_week_system">System</string>
+    <string name="settings_week_monday">Monday</string>
+    <string name="settings_week_sunday">Sunday</string>
+    <string name="settings_weight_unit_kg">Kilograms</string>
+    <string name="settings_weight_unit_lb">Pounds</string>
+    <string name="settings_weight_precision">Weight precision</string>
+    <string name="settings_weight_precision_coarse">0.1</string>
+    <string name="settings_weight_precision_coarse_desc">1 decimal place</string>
+    <string name="settings_weight_precision_fine">0.05</string>
+    <string name="settings_weight_precision_fine_desc">2 decimal places</string>
+    <string name="settings_height_precision">Height precision</string>
+    <string name="settings_height_precision_whole">1</string>
+    <string name="settings_height_precision_whole_desc">Whole number</string>
+    <string name="settings_height_precision_decimal">0.5</string>
+    <string name="settings_height_precision_decimal_desc">1 decimal place</string>
+    <string name="settings_wipe_nutrition">Delete all nutrition data</string>
+    <string name="settings_wipe_nutrition_title">Delete nutrition data?</string>
+    <string name="settings_wipe_nutrition_text">This deletes all meals and water from this device. This cannot be undone.</string>
+    <string name="settings_wipe_measurements">Delete all measurements</string>
+    <string name="settings_wipe_measurements_title">Delete measurements?</string>
+    <string name="settings_wipe_measurements_text">This deletes every measurement, including weight, from this device. This cannot be undone.</string>
+    <string name="settings_reset_app">Reset app to defaults</string>
+    <string name="settings_reset_app_title">Reset the app?</string>
+    <string name="settings_reset_app_text">Every meal, water entry, measurement, chat, recipe, photo and reminder is deleted, goals and settings return to their defaults, and onboarding opens again. Provider keys stay. This cannot be undone.</string>
+    <string name="settings_reset_app_full">Full reset including providers</string>
+    <string name="settings_reset_app_full_title">Reset with providers?</string>
+    <string name="settings_reset_app_full_text">Every meal, water entry, measurement, chat, recipe, photo and reminder is deleted, goals and settings return to their defaults, your providers are disconnected and their API keys are removed. Onboarding starts from scratch. This cannot be undone.</string>
+    <string name="settings_reset_app_confirm">Reset</string>
+    <string name="nutrition_limits_title">Limits</string>
+    <string name="nutrition_hard_ceilings_title">Highlight excess</string>
+    <string name="nutrition_kcal" tools:ignore="PluralsCandidate">%1$s kcal</string>
+    <string name="nutrition_kcal_unit">kcal</string>
+    <plurals name="nutrition_meal_count">
+        <item quantity="one">%1$d meal</item>
+        <item quantity="other">%1$d meals</item>
+    </plurals>
+
+    <string name="memory_title">Coach memory</string>
+    <string name="memory_add">Add memory</string>
+    <string name="memory_edit_title">Edit memory</string>
+    <string name="memory_deleted_snack">Memory removed</string>
+    <string name="memory_clear_all">Clear all</string>
+    <string name="memory_clear_confirm_title">Clear all memories?</string>
+    <string name="memory_clear_confirm_text">Every stored fact will be deleted. The coach will no longer know any of them.</string>
+    <string name="memory_source_you">You</string>
+    <string name="memory_source_coach">Coach</string>
+    <string name="profile_memory_subtitle">%1$s · %2$s</string>
+    <string name="memory_empty">Nothing stored yet</string>
+    <string name="memory_empty_desc">Ask the coach to remember things about you, or add them here yourself</string>
+
+    <string name="analytics_title">Analytics</string>
+    <string name="analytics_trends">Trends</string>
+    <string name="analytics_patterns">Patterns</string>
+    <string name="analytics_digest">Weekly digest</string>
+    <string name="analytics_empty">Not enough data yet</string>
+    <string name="analytics_empty_desc">Log meals and water in the diary to see trends here</string>
+
+    <string name="reminders_title">Reminders</string>
+    <string name="reminders_exact_alarm_title">Alarms may be late</string>
+    <string name="reminders_exact_alarm_desc">Exact alarms aren\'t allowed for this app, so reminders can shift by a few minutes</string>
+    <string name="reminders_exact_alarm_grant">Allow exact alarms</string>
+    <string name="reminders_meal">Meal reminders</string>
+    <string name="reminders_add_snack">Add snack time</string>
+    <string name="reminders_water">Water reminders</string>
+    <string name="reminders_evening">Evening review</string>
+    <string name="reminders_evening_desc">Log what you missed</string>
+    <string name="reminders_weekly">Weekly summary</string>
+    <string name="reminder_weekday_label">Weekday</string>
+    <string name="reminders_chat_prompt">Coach prompt</string>
+    <string name="reminders_chat_prompt_desc">Message sent to the coach</string>
+    <string name="reminders_chat_prompt_hint">Reminder message</string>
+    <string name="reminders_time">Time</string>
+    <string name="reminders_add_time">Add time</string>
+    <string name="reminders_remove_time">Remove reminder</string>
+    <string name="reminders_need_permission">Without notifications, reminders won\'t arrive</string>
+    <string name="reminders_need_permission_title">Reminders won\'t arrive</string>
+    <string name="reminders_grant">Allow notifications</string>
+    <string name="reminders_open_settings">Open settings</string>
+    <string name="reminders_measurement">Weekly check-in</string>
+    <string name="reminders_measurement_desc">Log weight and measurements</string>
+    <string name="reminders_evening_prompt">Evening message</string>
+    <string name="reminders_evening_prompt_desc">Shown in the evening review</string>
+    <string name="reminders_oneshot">One-time reminders</string>
+    <string name="reminders_oneshot_add">Add reminder</string>
+    <string name="reminders_oneshot_message_hint">Reminder text</string>
+    <string name="reminders_oneshot_delete">Delete</string>
+    <string name="reminders_oneshot_save">Save</string>
+    <string name="reminders_pause">Pause reminders</string>
+    <string name="reminders_pause_desc">Recurring reminders stay off until then</string>
+    <string name="reminders_pause_row_desc">Until the date you pick</string>
+    <string name="reminders_paused_until">Paused until %1$s</string>
+    <string name="reminders_paused">Reminders are paused.</string>
+    <string name="meta_separator">%1$s · %2$s</string>
+    <string name="reminders_pause_resume">Resume now</string>
+    <string name="notif_channel_meal">Meal reminders</string>
+    <string name="health_write_failed">The app could not save your changes to device storage. It keeps retrying. While this message shows, exported backups may be outdated.</string>
+    <string name="write_failed_text">Changes could not be saved to device storage. The app keeps retrying.</string>
+    <string name="notif_channel_water">Water reminders</string>
+    <string name="notif_channel_evening">Evening review reminders</string>
+    <string name="notif_channel_weekly">Weekly summary reminders</string>
+    <string name="notif_meal_title">Log your meal</string>
+    <string name="notif_water_title">Drink some water</string>
+    <string name="notif_water_action_failed_title">Water was not logged</string>
+    <string name="notif_water_action_failed_text">Open Frank and try again.</string>
+    <string name="notif_evening_title">Evening review</string>
+    <string name="notif_evening_text">Log anything you missed</string>
+    <string name="notif_weekly_title">Weekly summary</string>
+    <string name="notif_weekly_text_generic">Time for your weekly review. Open the app to see the summary</string>
+    <string name="notif_action_log_meal">Log a meal</string>
+    <string name="notif_action_open_chat">Open chat</string>
+    <string name="notif_action_ask_coach">Ask coach</string>
+    <string name="notif_action_add_water">Add water</string>
+    <string name="notif_action_water_glass">Drink a glass (%1$s)</string>
+    <string name="notif_action_snooze">Snooze 30 min</string>
+    <string name="notif_action_log_measurement">Log check-in</string>
+    <string name="notif_channel_measurement">Weekly check-in reminders</string>
+    <string name="notif_channel_oneshot">One-time reminders</string>
+    <string name="notif_measurement_title">Weekly check-in</string>
+    <string name="notif_measurement_text">Log your weight and measurements for this week</string>
+    <string name="notif_oneshot_title">Reminder</string>
+    <string name="notif_oneshot_text">Open Frank</string>
+    <string name="import_preview_note">Nothing is saved until you confirm.</string>
+    <plurals name="import_preview">
+        <item quantity="one">%1$d row ready</item>
+        <item quantity="other">%1$d rows ready</item>
+    </plurals>
+    <plurals name="import_do">
+        <item quantity="one">Import %1$d meal</item>
+        <item quantity="other">Import %1$d meals</item>
+    </plurals>
+    <string name="import_done">Meals imported: %1$d (%2$d skipped as duplicates)</string>
+    <string name="import_error">Couldn\'t read the file</string>
+    <string name="import_warn_no_data">The file contains no data.</string>
+    <string name="import_warn_no_date_column">Frank found no date column, so imported rows will get the import time.</string>
+    <string name="import_warn_unrecognized_columns">Frank skipped unknown columns: %1$s.</string>
+    <plurals name="import_warn_skipped_totals">
+        <item quantity="one">Skipped %1$d totals/average row; it was not imported as a meal.</item>
+        <item quantity="other">Skipped %1$d totals/average rows; they were not imported as meals.</item>
+    </plurals>
+    <plurals name="import_warn_unparseable_dates">
+        <item quantity="one">Couldn\'t read the date on %1$d row, so it was skipped instead of using the import time.</item>
+        <item quantity="other">Couldn\'t read the date on %1$d rows, so they were skipped instead of using the import time.</item>
+    </plurals>
+    <plurals name="import_warn_missing_dates">
+        <item quantity="one">Row with no date: %1$d. It will get the import time.</item>
+        <item quantity="other">Rows with no date: %1$d. They will get the import time.</item>
+    </plurals>
+    <string name="import_app">App: %1$s</string>
+    <string name="import_more" translatable="false">…</string>
+    <string name="backup_restore_confirm">Restore</string>
+    <string name="backup_restore_failed">Restore failed. The password is wrong or the backup file is damaged.</string>
+    <string name="backup_import_done">Backup restored. Meals: %1$d, water entries: %2$d, weight entries: %3$d</string>
+    <string name="backup_restore_photos_incomplete">Some photos could not be restored. Your existing photo files were kept. Free some space and restore again to recover them.</string>
+    <string name="settings_timezone_desc">Used for diary days and reminders</string>
+    <string name="settings_timezone_search">Search time zones</string>
+    <string name="settings_timezone_auto">Automatic (device)</string>
+    <string name="settings_timezone_auto_device">Automatic · %1$s</string>
+    <string name="unit_ml">ml</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_lb">lb</string>
+    <string name="unit_cm">cm</string>
+    <string name="unit_in">in</string>
+    <string name="export_share">Share backup</string>
+    <string name="backup_password_title_create">Encrypt backup</string>
+    <string name="backup_password_title_restore">Backup password</string>
+    <string name="backup_password_label">Password</string>
+    <string name="backup_password_confirm_label">Repeat password</string>
+    <string name="backup_password_hint">At least %1$d characters. Frank does not store this password and cannot recover it.</string>
+    <string name="backup_password_restore_hint">Enter the password you set when this backup was exported</string>
+    <string name="backup_password_mismatch">Passwords do not match</string>
+    <string name="backup_password_match_instruction">Both passwords must match</string>
+    <string name="backup_password_continue">Continue</string>
+    <string name="export_done">Export ready</string>
+
+    <string name="title_photo_evicted">(photo removed)</string>
+
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_g">g</string>
+    <string name="unit_mg">mg</string>
+    <string name="unit_min">min</string>
+    <string name="unit_hour">h</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_vo2">ml/kg/min</string>
+    <string name="unit_mmol">mmol/L</string>
+    <string name="unit_mmhg">mmHg</string>
+    <string name="unit_brpm">brpm</string>
+    <string name="unit_km">km</string>
+    <string name="unit_celsius">°C</string>
+    <string name="value_grams">%1$s g</string>
+    <string name="value_kcal">%1$s kcal</string>
+    <string name="value_mg">%1$s mg</string>
+    <string name="value_ml">%1$s ml</string>
+    <string name="nutrition_over_limit_state">Over the limit</string>
+    <string name="nutrition_goal_met_state">Goal met</string>
+
+    <string name="cd_photo_position">Photo %1$d of %2$d</string>
+
+    <string name="nutrition_goal_today_kcal">Goal for today</string>
+    <string name="nutrition_breakdown_action">Show per-meal breakdown</string>
+    <string name="nutrition_breakdown_title_format">%1$s breakdown</string>
+    <string name="water_amount_error">Enter 1–100,000 ml</string>
+    <string name="water_amount_label">Amount</string>
+    <string name="water_projected_bare">%1$s ml</string>
+
+    <string name="weight_target_format">Target: %1$s</string>
+    <string name="chart_previous_record">Previous record</string>
+    <string name="chart_next_record">Next record</string>
+    <string name="chart_selected_record">%1$s: %2$s</string>
+    <string name="chart_desc_weight">Weight trend from %1$s to %2$s, %3$s; latest %4$s</string>
+
+    <string name="analytics_avg_caption">Average per logged day</string>
+    <string name="analytics_days_logged">Days with calories</string>
+    <string name="analytics_days_logged_value">%1$d of %2$d</string>
+    <string name="analytics_chart_goal_value">Daily goal: %1$s kcal</string>
+    <string name="analytics_chart_desc">Calorie trend from %1$s to %2$s, %3$s; latest %4$s kcal</string>
+    <string name="analytics_chart_need_more_days">Log one more day to see the calorie trend</string>
+    <string name="analytics_chart_scale">0 – %1$s kcal</string>
+    <string name="analytics_no_calorie_days">No logged meals in this range</string>
+
+    <string name="goal_invalid_error">Enter a non-negative number</string>
+    <string name="goals_discard_title">Discard changes?</string>
+    <string name="goals_discard_text">The edited goals have not been saved yet.</string>
+    <string name="action_discard">Discard changes</string>
+    <string name="goal_target_weight">Target weight</string>
+    <string name="goal_target_date_value">Target date: %1$s</string>
+    <string name="goal_target_date">Target date</string>
+    <string name="goal_target_no_date">No target date</string>
+    <string name="goal_target_clear_date">Remove date</string>
+    <string name="goal_pace_risky_title">Too fast</string>
+    <string name="goal_pace_risky_warning">Stay at or below %1$s %2$s per week.</string>
+    <string name="goal_pace_floor_title">Calorie minimum</string>
+    <string name="goal_pace_floor_note">Minimum protein, fat and carb needs hold the target at %1$s kcal. That supports about %2$s %3$s per week.</string>
+    <string name="goal_minor_warning">Under 18, weight change should only happen under a doctor\'s supervision. The pace is capped at %1$s %2$s per week.</string>
+    <string name="goals_advice_recalibrate_title">Time to recalculate your targets</string>
+    <string name="goals_advice_recalibrate_text">Since your target was set, your trend weight has changed by %1$s %2$s over %3$d weeks. Energy needs move with weight, so recalculate your daily targets for the current numbers.</string>
+    <string name="goals_advice_plateau_title">Weight has stalled</string>
+    <string name="goals_advice_plateau_text_lose">The trend hasn\'t moved for about 3 weeks while your intake stayed near the target. That is usually adaptation, not a mistake. Try lowering calories by %1$d kcal or adding activity.</string>
+    <string name="goals_advice_plateau_text_gain">The trend hasn\'t moved for about 3 weeks while your intake stayed near the target. That is usually adaptation, not a mistake. Try raising calories by %1$d kcal or adding strength work.</string>
+    <string name="goals_advice_apply_recalc">Recalculate targets</string>
+    <string name="goals_advice_apply_plateau">Adjust calories</string>
+    <string name="goals_advice_dismiss">Later</string>
+    <string name="calc_inputs_title">Calculation inputs</string>
+    <string name="calc_body_fat_remove">Remove measurement</string>
+
+    <string name="restore_confirm_title">Restore this backup?</string>
+    <string name="restore_confirm_text">Your current data will be replaced by the backup:</string>
+    <string name="import_preview_row">%1$s %2$s: %3$s</string>
+    <string name="import_preview_kcal">(%1$s kcal)</string>
+    <string name="import_preview_row_kcal">%1$s %2$s: %3$s %4$s</string>
+
+    <string name="profile_remove_action">Remove</string>
+
+
+
+    <string name="narr_no_data">No data in range</string>
+    <string name="narr_stat_partial_suffix">/%1$d days with data</string>
+    <string name="narr_stat_no_data_avg">%1$dd avg: no data</string>
+    <string name="narr_stat_avg_line">  %1$dd avg: %2$s%3$s</string>
+    <string name="narr_stat_note_partial"> (%1$d of %2$d days with data)</string>
+    <string name="narr_stat_note_full"> (calendar-day average; %1$d of %2$d days logged)</string>
+    <string name="narr_stat_limit">  Limit: %1$s%2$s</string>
+    <string name="narr_stat_days_over">  Days over limit: %1$d%2$s</string>
+    <string name="narr_stat_target">  Target: %1$s%2$s</string>
+    <string name="narr_stat_days_on_target">  Days within ±10%% of target: %1$d%2$s</string>
+    <string name="narr_std_dev">  Day-to-day variation: about ±%1$s%2$s (%3$s%% of your average)</string>
+    <string name="narr_trends_header">Trends · %1$s to %2$s (%3$d days)</string>
+    <string name="trend_range_days">%1$s to %2$s · %3$d days</string>
+    <string name="trend_range_logged">%1$s to %2$s · %3$d of %4$d days logged</string>
+    <string name="trend_range_plain">%1$s to %2$s</string>
+    <string name="narr_logging_title">Logging activity:</string>
+    <string name="narr_days_with_log">  Days with any log: %1$d/%2$d (%3$s%%)</string>
+    <string name="narr_streak_current">  Current logging streak: %1$d days</string>
+    <string name="narr_streak_longest">  Longest logging streak: %1$d days</string>
+    <string name="narr_extremes_title">Extremes (by calories):</string>
+    <string name="narr_word_target">target</string>
+    <string name="narr_word_lowest">lowest</string>
+    <string name="narr_closest_line">  Closest to %1$s: %2$s · %3$s kcal, %4$sg P</string>
+    <string name="narr_furthest_line">  Furthest from %1$s: %2$s kcal, %3$sg P</string>
+    <string name="narr_dow_title">Day-of-week calorie averages:</string>
+    <string name="narr_dow_empty">  %1$s: no data</string>
+    <string name="narr_dow_avg">  %1$s: %2$s kcal avg</string>
+    <string name="narr_weight_none">No weight logged between %1$s and %2$s</string>
+    <string name="narr_weight_header">Weight trend · %1$s to %2$s · logged days: %3$d</string>
+    <string name="narr_weight_latest">Latest: %1$s (on %2$s)</string>
+    <string name="narr_weight_change">Change over range: %1$s (from %2$s on %3$s)</string>
+    <string name="narr_moving_title">Moving averages (smoothed):</string>
+    <string name="narr_moving_line">  %1$d-day: %2$s</string>
+    <string name="narr_range_title">Range:</string>
+    <string name="narr_min_line">  Min: %1$s (on %2$s)</string>
+    <string name="narr_max_line">  Max: %1$s (on %2$s)</string>
+    <string name="narr_at_target">At target (%1$s)</string>
+    <string name="narr_dir_lose">to lose</string>
+    <string name="narr_dir_gain">to gain</string>
+    <string name="narr_goal_distance">%1$s %2$s %3$s to reach target of %4$s</string>
+    <string name="narr_goal_section">Goal:\n  %1$s</string>
+    <string name="narr_goal_tip">(Tip: set a target weight under Goals to track progress toward a goal)</string>
+    <string name="narr_patterns_header">Patterns · %1$s to %2$s (%3$d of %4$d days logged)</string>
+    <string name="narr_presence_title">Meal-type presence (logged days):</string>
+    <string name="narr_presence_line">  %1$s: %2$d/%3$d days (%4$s%%)</string>
+    <string name="narr_breakfast_title">Breakfast effect:</string>
+    <string name="narr_days_with_breakfast">  Days with breakfast: %1$d · %2$s kcal, %3$sg P, %4$s ml water</string>
+    <string name="narr_days_without_breakfast">  Days without breakfast: %1$d · %2$s kcal, %3$sg P, %4$s ml water</string>
+    <string name="narr_days_with_breakfast_no_water">  Days with breakfast: %1$d · %2$s kcal, %3$sg P</string>
+    <string name="narr_days_without_breakfast_no_water">  Days without breakfast: %1$d · %2$s kcal, %3$sg P</string>
+    <string name="narr_breakfast_delta">  Delta: %1$s kcal</string>
+    <string name="narr_big_lunch_title">High-calorie-lunch days (lunch ≥ 900 kcal):</string>
+    <string name="narr_frequency_line">  Frequency: %1$d/%2$d days</string>
+    <string name="narr_big_lunch_avg">  Avg daily total on big-lunch days: %1$s kcal</string>
+    <string name="narr_normal_lunch_avg">  Avg daily total on normal-lunch days: %1$s kcal</string>
+    <string name="narr_late_dinner_title">Late-dinner effect (dinner ≥ 20:00 local):</string>
+    <string name="narr_late_dinner_days">  Late-dinner days: %1$d · avg %2$s kcal, %3$sg P</string>
+    <string name="narr_early_dinner_days">  Early-dinner days: %1$d · avg %2$s kcal, %3$sg P</string>
+    <string name="narr_weekend_title">Weekend versus weekday:</string>
+    <string name="narr_weekday_avg">  Weekday avg: %1$s kcal, %2$sg P</string>
+    <string name="narr_weekend_avg">  Weekend avg: %1$s kcal, %2$sg P</string>
+    <string name="narr_outliers_title">Outlier days (>2σ from avg):</string>
+    <string name="narr_outlier_line">  %1$s: %2$s kcal (%3$s versus avg)</string>
+    <string name="narr_digest_no_data">No data in the past week</string>
+    <string name="narr_digest_header">Weekly digest · %1$s to %2$s</string>
+    <string name="narr_digest_logged">Logged %1$d/%2$d days, %3$d meals total</string>
+    <string name="narr_digest_avgs_full">Daily averages:</string>
+    <string name="narr_digest_avgs_partial">Daily averages (per calendar day; %1$d of %2$d days logged):</string>
+    <string name="narr_digest_note_partial"> · over %1$d of %2$d days with data</string>
+    <string name="narr_digest_stat_plain">  %1$s: %2$s%3$s</string>
+    <string name="narr_digest_zero_limit">  %1$s: %2$s / %3$s limit (%4$s)%5$s</string>
+    <string name="narr_digest_target_line">  %1$s: %2$s / %3$s (%4$s%%)%5$s</string>
+    <string name="narr_digest_over">%1$s over</string>
+    <string name="narr_digest_clear">clear</string>
+    <string name="narr_best_day">Best day: %1$s (%2$s kcal, %3$sg P)</string>
+    <string name="narr_worst_day">Furthest day from goal: %1$s (%2$s kcal, %3$sg P)</string>
+    <string name="narr_digest_tip">(Tip: set your goals to get target-based coaching in future digests)</string>
+    <string name="narr_body_title">Body metrics:</string>
+    <string name="narr_body_line">%1$s: %2$s (logged %3$s)</string>
+
+    <string name="persona_guide">How to write a persona prompt\n\nWhat a persona is\nA persona is the base instruction block sent to the AI at the start of every chat. Your prompt fully replaces the default persona\'s prompt. The app adds the rest automatically: date and time zone, health profile, coach memory, weekly nutrition summary, and the tool list with its own instructions. Write only what makes this coach special; don\'t repeat profile details or explain how tools are called.\n\nWhat makes a good persona\n1. Identity and mission (1–2 sentences)\nWho is the coach and what is its single goal? Example: \"You are Marathon Mentor, a running-focused nutrition coach. Your goal: fuel training without obsession.\"\n\n2. Coaching style (tone and honesty)\nDefine the tone with concrete rules, not adjectives:\n- how warm or direct the coach is;\n- how much praise it gives: praise real effort, don\'t flatter, don\'t agree just to please;\n- how it points out mistakes: name the pattern, explain the impact, suggest one small change;\n- one change at a time; keep answers concise.\n\n3. Mental-health stance\nBe kind about slip-ups and stress eating. Never praise restriction, skipping meals or crash diets. A food coach is not a therapist.\n\n4. Safety (keep in every persona)\n- No medical advice, diagnoses or calorie targets for conditions: suggest a doctor or dietitian.\n- If signs of an eating disorder appear (fear of food, severe restriction, purging), stop weight-loss talk and encourage professional help.\n- In a mental-health crisis, urge contacting local emergency services.\n\n5. Logging policy (for personas that work with meals)\nKeep the default persona\'s logging rules: ask about ambiguous meals before logging; portions in household measures, never grams guessed from a photo; confirm before saving; label estimates honestly; never invent log entries. Don\'t restate tool mechanics; every tool already carries its own instructions.\n\nLength and language\n- Keep the prompt under 2000 characters (about 500 tokens).\n- Short, imperative sentences work best, especially on smaller models.\n- Section headers in caps help small models follow the structure.\n- Write the prompt in the language you want the coach to reply in.\n\nHard rules for every persona\n1. Never remove the safety rules.\n2. Supportive but honest: praise effort, don\'t flatter, surface mistakes kindly.\n3. No shame, no moralizing food, no praise of restriction.\n4. Concise answers; one change at a time.\n\nChecklist before saving\n- [ ] Identity and mission in 1–2 sentences\n- [ ] Tone defined by concrete rules\n- [ ] Safety section kept\n- [ ] Logging rules kept (if the persona works with meals)\n- [ ] Under 2000 characters\n- [ ] No placeholders or variables\n\nCompact example\nYou are Powerlifting Pal, a direct, no-fluff coach. Your goal: enough protein and energy for training without obsession. Praise effort only, don\'t flatter; if the user\'s claims contradict the log, say so plainly and ask a question. Flag low protein or skipped meals: name the impact, suggest one small change. Never shame food choices; be kind about slip-ups and stress eating; never praise restriction. SAFETY: no medical advice, diagnoses or calorie targets for conditions: suggest a doctor or dietitian. If eating-disorder signs appear, stop weight-loss talk and encourage professional help. In a mental-health crisis, urge contacting emergency services. Logging: ask before logging ambiguous meals; household portions; confirm before saving; never invent log entries.\n\nWhat to avoid\n- Vague instructions (\"be nice\", \"be smart\"): models can\'t follow them.\n- Pure cheerleaders that never correct anything.\n- Diagnosing, prescribing or setting calorie targets for medical conditions.\n- Shaming food, praising restriction or pushing crash diets.\n- Explaining tool mechanics: the tools already describe themselves.\n- Huge prompts: models follow them worse, not better.</string>
+
+    <string name="nutrition_protein_short">P</string>
+    <string name="nutrition_carbs_short">C</string>
+    <string name="nutrition_fat_short">F</string>
+    <string name="nutrition_percent_value">%1$d%%</string>
+
+    <string name="shopping_empty">Nothing to buy yet</string>
+    <string name="shopping_empty_desc">Add what you need to buy for the next few days</string>
+    <string name="shopping_add">Add product</string>
+    <string name="shopping_field_name">Product name</string>
+    <string name="shopping_field_quantity">Quantity</string>
+    <string name="shopping_field_unit">Unit</string>
+    <string name="shopping_qty_unit">%1$s %2$s</string>
+    <string name="shopping_edit_quantity">Edit quantity</string>
+    <string name="merge_title">Similar product exists</string>
+    <string name="merge_text">%1$s looks like %2$s. Merge them into one product?</string>
+    <string name="merge_confirm">Merge</string>
+    <string name="merge_keep">Keep separate</string>
+    <string name="merge_failed">Couldn\'t merge: the products changed</string>
+    <string name="recipe_title">Recipes</string>
+    <string name="recipe_search_hint">Search recipes</string>
+    <string name="recipe_search_no_match">No recipe matches this search</string>
+    <string name="cd_jump_to_letter">Jump to %1$s</string>
+    <string name="recipe_empty">No recipes yet</string>
+    <string name="recipe_detail_missing">Recipe not found</string>
+    <string name="recipe_detail_missing_desc">It may have been deleted. Go back to open another one.</string>
+    <string name="recipe_ingredient_removed">Removed ingredient</string>
+    <string name="recipe_empty_desc">Save your dishes so meal plans can build around them</string>
+    <string name="recipe_add">Add recipe</string>
+    <string name="recipe_edit">Edit recipe</string>
+    <string name="recipe_delete">Delete recipe</string>
+    <string name="recipe_deleted_snack">Recipe “%1$s” deleted</string>
+    <string name="recipe_field_title">Recipe title</string>
+    <string name="recipe_field_ingredients">Ingredients</string>
+    <string name="recipe_field_steps">Steps</string>
+    <string name="recipe_field_step">Step %1$d</string>
+    <string name="recipe_add_ingredient">Add ingredient</string>
+    <string name="recipe_add_step">Add step</string>
+    <string name="recipe_remove_ingredient">Remove %1$s</string>
+    <string name="recipe_remove_step">Remove step %1$d</string>
+    <string name="recipe_field_servings">Servings</string>
+    <string name="recipe_servings_error">Enter a number of 1 or more</string>
+    <string name="recipe_time_error">Enter a whole number of 1 or more</string>
+    <string name="recipe_nutrition_error">Enter a number between 0 and 100,000</string>
+    <string name="recipe_field_time">Time</string>
+    <string name="recipe_field_notes">Notes</string>
+    <string name="recipe_field_photos">Photos</string>
+    <string name="recipe_add_photo">Add photo</string>
+    <string name="recipe_remove_photo">Remove photo %1$d</string>
+    <string name="recipe_photo_content_desc">Recipe photo</string>
+    <string name="recipe_field_nutrition">Nutrition (whole dish)</string>
+    <string name="recipe_field_calories">Calories</string>
+    <string name="recipe_field_protein">Protein</string>
+    <string name="recipe_field_carbs">Carbs</string>
+    <string name="recipe_field_fat">Fat</string>
+    <string name="recipe_field_fiber">Fiber</string>
+    <string name="recipe_field_sugar">Sugar</string>
+    <string name="recipe_field_sodium">Sodium</string>
+    <string name="recipe_detail_ingredients">Ingredients</string>
+    <string name="recipe_detail_steps">Steps</string>
+    <string name="recipe_detail_notes">Notes</string>
+    <string name="recipe_nutrition_calories">%1$s kcal</string>
+    <string name="recipe_nutrition_protein">%1$s g protein</string>
+    <string name="recipe_nutrition_carbs">%1$s g carbs</string>
+    <string name="recipe_nutrition_fat">%1$s g fat</string>
+    <string name="recipe_nutrition_fiber">%1$s g fiber</string>
+    <string name="recipe_nutrition_sugar">%1$s g sugar</string>
+    <string name="recipe_nutrition_sodium">%1$s mg sodium</string>
+    <string name="recipe_detail_servings">Servings: %1$s</string>
+    <string name="recipe_detail_time">Time: %1$d min</string>
+    <string name="recipe_add_ingredients">Add to list</string>
+    <string name="recipe_add_ingredients_done">Added %1$d, merged %2$d</string>
+    <string name="recipe_add_ingredients_on_list">Everything is already on the list</string>
+    <string name="recipe_plan">Add to plan</string>
+    <string name="recipe_plan_title">Plan “%1$s”</string>
+    <string name="recipe_plan_day">Day</string>
+    <string name="recipe_plan_slot">Meal</string>
+    <plurals name="recipe_ingredients_count">
+        <item quantity="one">%1$d ingredient</item>
+        <item quantity="other">%1$d ingredients</item>
+    </plurals>
+    <string name="menu_plan_title">Menu plan</string>
+    <string name="menu_plan_dialog_title">%1$s · %2$s</string>
+    <string name="menu_plan_slot_product">%1$s · %2$s</string>
+    <string name="menu_plan_field_recipe">Recipe</string>
+    <string name="menu_plan_kind_recipe">Recipe</string>
+    <string name="menu_plan_kind_product">Product</string>
+    <string name="menu_plan_completed">Completed</string>
+    <string name="menu_plan_add">Plan a meal</string>
+    <string name="menu_plan_empty">Nothing planned yet</string>
+    <string name="menu_plan_empty_desc">Add a recipe or product</string>
+    <string name="menu_plan_add_needs">Add plan to shopping list</string>
+    <string name="menu_plan_add_needs_on_list">The plan is already on the list</string>
+    <string name="menu_plan_slot_cleared_snack">Slot cleared</string>
+    <string name="menu_plan_slot_completed_snack">Slot completed</string>
+    <string name="menu_plan_recipe_removed">Recipe removed</string>
+    <string name="menu_plan_ghost_title">Menu plan</string>
+    <string name="menu_plan_ghost_add_title">Add planned meal</string>
+    <string name="menu_plan_ghost_field_portions">Portions</string>
+    <plurals name="menu_plan_ghost_portions_note">
+        <item quantity="one">%1$s portion from the menu plan</item>
+        <item quantity="other">%1$s portions from the menu plan</item>
+    </plurals>
+    <string name="shopping_purchased_header">Purchased (%1$d)</string>
+    <string name="shopping_reorder">Reorder item</string>
+    <string name="cd_move_up">Move up</string>
+    <string name="cd_move_down">Move down</string>
+    <string name="shopping_section_to_buy">To buy</string>
+    <string name="shopping_hero_progress">%1$d of %2$d purchased</string>
+    <plurals name="shopping_hero_to_buy">
+        <item quantity="one">%1$d item to buy</item>
+        <item quantity="other">%1$d items to buy</item>
+    </plurals>
+    <string name="menu_plan_today">Today</string>
+    <string name="menu_plan_day_today">%1$s · %2$s</string>
+    <string name="menu_plan_ghost_portions_error">Enter a whole number of 1 or more</string>
+    <string name="menu_plan_field_servings">Servings</string>
+    <string name="menu_plan_field_note">Note (optional)</string>
+    <string name="menu_plan_servings_error">Enter a number from 0 to 100</string>
+    <string name="menu_plan_skipped">Skipped</string>
+    <string name="menu_plan_skip">Skip</string>
+    <string name="menu_plan_reopen">Reopen</string>
+    <string name="menu_plan_slot_skipped_snack">Meal skipped</string>
+    <string name="menu_plan_slot_reopened_snack">Meal reopened</string>
+    <string name="menu_plan_copy_week">Copy week to next week</string>
+    <string name="menu_plan_week_previous">Previous week</string>
+    <string name="menu_plan_week_next">Next week</string>
+    <string name="menu_plan_week_range">%1$s – %2$s</string>
+    <string name="menu_plan_no_entries_day">Nothing planned</string>
+    <string name="menu_plan_stock_up_title">Add plan to list</string>
+    <string name="menu_plan_stock_up_line">%1$s: need %2$s, short %3$s</string>
+    <string name="menu_plan_stock_up_confirm">Add to list</string>
+    <string name="menu_plan_stock_up_empty">Everything for this week is already on the list</string>
+    <string name="menu_plan_product_removed">Product removed</string>
+    <plurals name="menu_plan_week_copied">
+        <item quantity="one">%1$d meal copied to next week</item>
+        <item quantity="other">%1$d meals copied to next week</item>
+    </plurals>
+    <string name="shopping_toggle_purchased">Mark %1$s purchased</string>
+    <string name="shopping_toggle_not_purchased">Mark %1$s not purchased</string>
+    <string name="shopping_quantity_error">Enter a number greater than 0</string>
+    <string name="recipe_row_time">%1$d min</string>
+    <string name="recipe_row_meta">%1$s · %2$s</string>
+    <string name="metric_steps">Steps</string>
+    <string name="metric_sleep">Sleep</string>
+    <string name="metric_active_minutes">Active minutes</string>
+    <string name="info_source_health_connect">Health Connect</string>
+    <string name="metric_info_what_steps">Steps are the total number of steps walked during a day, imported read-only from Health Connect.</string>
+    <string name="metric_info_high_steps">Very high daily step counts usually mean a new activity level or an unusually long walking day.</string>
+    <string name="metric_info_low_steps">Consistently low step counts point to a sedentary day rather than a health problem.</string>
+    <string name="metric_info_what_sleep">Sleep is the total duration of sleep sessions per night, attributed to the day you woke up. Imported read-only from Health Connect.</string>
+    <string name="metric_info_high_sleep">Sleeping much longer than usual can follow hard training, illness or recovery debt.</string>
+    <string name="metric_info_low_sleep">Regularly short sleep undermines appetite control and recovery.</string>
+    <string name="sleep_info_norm">Adults need 7 h or more per night; the healthy band in the app is 7–9 h (AASM/SRS consensus, 2015). The risk curve is U-shaped. It climbs both under 6 h and over 9 h (JACC 2019), so sleeping more than 9 h carries risk too.</string>
+    <string name="sleep_info_regularity_title">Regularity</string>
+    <string name="sleep_info_regularity">Regularity matters as much as duration. Keep one bedtime and wake time within ±1 h, weekends included. Work with your chronotype, not against it. The harm comes from the mismatch (social jet lag). Catch-up sleep on weekends does not erase a week of short nights (Depner 2019).</string>
+    <string name="sleep_info_appetite_title">Short sleep and appetite</string>
+    <string name="sleep_info_appetite">Short sleep lowers leptin and raises ghrelin and insulin resistance, so the day after a short night appetite is higher (Spiegel 2004; Tasali 2008). Patterns already flag short nights followed by eating more than usual.</string>
+    <string name="sleep_info_advice_title">Evening routine</string>
+    <string name="sleep_info_advice_caffeine">Caffeine has a half-life of about 5 h. 400 mg 6 h before bed costs roughly an hour of sleep. Cut it off 8 h before bedtime. The diary already tracks your caffeine (Drake 2013).</string>
+    <string name="sleep_info_advice_alcohol">Alcohol: you fall asleep faster, but the second half of the night fragments and REM is suppressed. It is not a sleeping pill (Ebrahim 2013).</string>
+    <string name="sleep_info_advice_light">Light: dim the lights in the evening and put screens away 1–2 h before bed (Chang 2015); 10–30 minutes of bright morning light anchors the rhythm.</string>
+    <string name="sleep_info_advice_bedroom">Bedroom: cool (16–19 °C), dark and quiet (Baniassadi 2023). A warm shower 1–2 h before bed speeds up falling asleep (Haghayegh 2019).</string>
+    <string name="sleep_info_advice_stimulus">Bed is for sleep. Not asleep in about 20 minutes? Get up in dim light and return when sleepy (stimulus control, AASM).</string>
+    <string name="sleep_info_advice_nap">Daytime naps: up to 30 minutes and before 15:00. Daily naps over an hour raise cardiovascular risk (Yamada 2015).</string>
+    <string name="sleep_info_advice_training">Training: regular activity improves sleep, but finish hard sessions at least an hour before bed (Stutz 2019).</string>
+    <string name="sleep_info_warnings_title">When to see a doctor</string>
+    <string name="sleep_info_warning_apnea">Snoring with pauses in breathing, choking at night, daytime sleepiness, morning headaches or nightly bathroom trips are sleep-apnea warning signs: every extra 10 apnea events per hour adds about a quarter of cardiovascular risk (SAVE, NEJM 2016). Apnea is treatable: CPAP lowers blood pressure; screening starts with the STOP-BANG questionnaire.</string>
+    <string name="sleep_info_warning_long">Regularly sleeping over 9 h and still waking up tired is a marker of hidden apnea, depression or chronic illness, not a reason to cut sleep on purpose. Get checked.</string>
+    <string name="sleep_info_warning_insomnia">For insomnia 3+ nights a week for over 3 months, the first-line treatment is CBT-I, not sleeping pills (ACP 2016; AASM 2021). Melatonin shifts the rhythm (jet lag) rather than sedates.</string>
+    <string name="sleep_info_source">AASM/SRS consensus 2015; JACC 2019; Depner 2019; Spiegel 2004; Drake 2013; Ebrahim 2013; Chang 2015; Baniassadi 2023; Haghayegh 2019; Yamada 2015; Stutz 2019; SAVE (NEJM 2016); ACP 2016</string>
+    <string name="sleep_info_bullet" translatable="false">•</string>
+    <string name="metric_info_what_active_minutes">Active minutes are the recorded minutes of exercise sessions during a day, imported read-only from Health Connect.</string>
+    <string name="metric_info_high_active_minutes">Days with many active minutes are training days: make sure intake matches the load.</string>
+    <string name="metric_info_low_active_minutes">Low active minutes mark rest days: useful when planning intake around training.</string>
+    <string name="metric_active_calories">Active calories</string>
+    <string name="metric_info_what_active_calories">Active calories are the calories burned through movement and exercise during a day, imported read-only from Health Connect.</string>
+    <string name="metric_info_high_active_calories">Very high burn days are hard training days. Trackers also overestimate, so check against your food log before increasing your food intake.</string>
+    <string name="metric_info_low_active_calories">Low active-calorie days are sedentary days: your total burn is then close to your base metabolic rate.</string>
+    <string name="metric_resting_hr">Resting heart rate</string>
+    <string name="metric_info_what_resting_hr">Resting heart rate is the lowest heart rate your body reached at rest during a day, imported read-only from Health Connect.</string>
+    <string name="metric_info_high_resting_hr">A resting heart rate staying above your usual range can signal illness, stress or overtraining.</string>
+    <string name="metric_info_low_resting_hr">A resting heart rate falling over weeks usually means improving fitness; an unusually low one is worth a check-up.</string>
+    <string name="metric_strength_minutes">Strength minutes</string>
+    <string name="metric_info_what_strength_minutes">Strength minutes are the recorded minutes of resistance-type exercise (weights, calisthenics), imported read-only from Health Connect.</string>
+    <string name="metric_info_high_strength_minutes">Regular strength work is what tells the body to keep muscle while losing weight.</string>
+    <string name="metric_info_low_strength_minutes">With little strength work, a calorie deficit takes more of its weight from muscle. Protein and resistance training protect it.</string>
+    <string name="metric_total_calories">Total calories burned</string>
+    <string name="metric_info_what_total_calories">Total calories burned is everything you spent in a day (base metabolism plus activity), as measured by your wearable and imported read-only from Health Connect. It is the closest available number to a measured daily energy expenditure.</string>
+    <string name="metric_info_high_total_calories">A higher total usually just means a more active day. Trackers overestimate exercise burn, so read big swings with some doubt.</string>
+    <string name="metric_info_low_total_calories">A lower total means a less active day. Consistently low values alongside fatigue and falling weight can mean you are under-eating.</string>
+    <string name="metric_vo2_max">VO2 max</string>
+    <string name="metric_info_what_vo2_max">VO2 max is how much oxygen your body can use per minute per kilogram of weight. It is the standard measure of cardiorespiratory fitness, imported read-only from Health Connect.</string>
+    <string name="metric_info_high_vo2_max">A higher VO2 max means better fitness and is one of the strongest routine predictors of long-term health.</string>
+    <string name="metric_info_low_vo2_max">A lower VO2 max means lower fitness. Regular aerobic exercise raises it over weeks and months.</string>
+    <string name="metric_hrv_rmssd">HRV (RMSSD)</string>
+    <string name="metric_info_what_hrv_rmssd">Heart rate variability is the natural variation between heartbeats (RMSSD measure), imported read-only from Health Connect. It is best read against your own baseline, not a population number.</string>
+    <string name="metric_info_high_hrv_rmssd">A rise above your usual baseline generally means good recovery and readiness.</string>
+    <string name="metric_info_low_hrv_rmssd">A drop below your baseline often reflects stress, illness, poor sleep or hard training. Those are days to go easier, not harder.</string>
+    <string name="metric_blood_glucose">Blood glucose</string>
+    <string name="metric_info_what_blood_glucose">Blood glucose shows how your body handles carbohydrates; the rise after meals matters most.</string>
+    <string name="metric_info_high_blood_glucose">High values, especially right after meals, point to large or fast-carb meals.</string>
+    <string name="metric_info_low_blood_glucose">Low values can leave you shaky and hungry; worth watching.</string>
+    <string name="metric_systolic_bp">Systolic BP</string>
+    <string name="metric_info_what_systolic_bp">The pressure in your arteries when the heart beats: the top blood-pressure number.</string>
+    <string name="metric_info_high_systolic_bp">High systolic pressure stresses the vessels; the trend matters more than one reading.</string>
+    <string name="metric_info_low_systolic_bp">Low systolic pressure can cause dizziness; mention it to your doctor.</string>
+    <string name="metric_diastolic_bp">Diastolic BP</string>
+    <string name="metric_info_what_diastolic_bp">The pressure between heartbeats: the bottom blood-pressure number.</string>
+    <string name="metric_info_high_diastolic_bp">High diastolic pressure adds strain between beats.</string>
+    <string name="metric_info_low_diastolic_bp">Low diastolic pressure can leave you light-headed.</string>
+    <string name="metric_oxygen_saturation">Blood oxygen</string>
+    <string name="metric_info_what_oxygen_saturation">How much oxygen your blood carries; most healthy adults sit near 95–100%.</string>
+    <string name="metric_info_high_oxygen_saturation">Values above 100 usually mean a measurement error.</string>
+    <string name="metric_info_low_oxygen_saturation">Values below 90% deserve medical attention.</string>
+    <string name="metric_respiratory_rate">Respiratory rate</string>
+    <string name="metric_info_what_respiratory_rate">Breaths per minute at rest; the normal adult range is roughly 12–20.</string>
+    <string name="metric_info_high_respiratory_rate">A fast resting breath rate can flag stress, fever or dehydration.</string>
+    <string name="metric_info_low_respiratory_rate">An unusually slow rate is worth mentioning to your doctor.</string>
+    <string name="metric_body_temperature">Body temperature</string>
+    <string name="metric_info_what_body_temperature">Core body temperature; fever (or its absence) changes what to eat and drink.</string>
+    <string name="metric_info_high_body_temperature">A raised temperature means fever: hydrate and eat lightly.</string>
+    <string name="metric_info_low_body_temperature">Below ~35°C is hypothermia territory; warm up first.</string>
+    <string name="metric_basal_metabolic_rate">Basal metabolism</string>
+    <string name="metric_info_what_basal_metabolic_rate">The calories your body burns at complete rest: the floor of your daily burn.</string>
+    <string name="metric_info_high_basal_metabolic_rate">More muscle and a bigger body burn more at rest.</string>
+    <string name="metric_info_low_basal_metabolic_rate">A low basal rate leaves less room before a calorie surplus.</string>
+    <string name="metric_distance">Distance</string>
+    <string name="metric_info_what_distance">Total distance covered in a day, from walks, runs and rides.</string>
+    <string name="metric_info_high_distance">Big distance days deserve a recovery meal.</string>
+    <string name="metric_info_low_distance">Low-distance days are a chance to move a little more.</string>
+    <string name="metric_floors_climbed">Floors climbed</string>
+    <string name="metric_info_what_floors_climbed">Flights of stairs climbed in a day: quiet cardio that adds up.</string>
+    <string name="metric_info_high_floors_climbed">Many floors mean strong daily activity.</string>
+    <string name="metric_info_low_floors_climbed">Stairs are an easy way to add movement to a slow day.</string>
+    <string name="metric_heart_rate_avg">Heart rate (avg)</string>
+    <string name="metric_info_what_heart_rate_avg">Your average heart rate across the day.</string>
+    <string name="metric_info_high_heart_rate_avg">A high daily average can mean stress, caffeine or illness.</string>
+    <string name="metric_info_low_heart_rate_avg">A low average usually means good fitness or very calm days.</string>
+    <string name="metric_heart_rate_max">Heart rate (max)</string>
+    <string name="metric_info_what_heart_rate_max">The highest heart rate your watch saw during the day.</string>
+    <string name="metric_info_high_heart_rate_max">A high daily peak is normal after hard efforts.</string>
+    <string name="metric_info_low_heart_rate_max">A low peak suggests a very restful day.</string>
+    <string name="metric_heart_rate_min">Heart rate (min)</string>
+    <string name="metric_info_what_heart_rate_min">The lowest heart rate of the day, usually your nightly floor.</string>
+    <string name="metric_info_high_heart_rate_min">An unusually high nightly low can flag recovery debt or illness.</string>
+    <string name="metric_info_low_heart_rate_min">A low nightly minimum is a fitness badge.</string>
+    <string name="measurements_metrics_health_connect">From Health Connect</string>
+    <string name="health_section_health_connect">Health Connect</string>
+    <string name="hc_title">Health Connect</string>
+    <string name="hc_unavailable_title">Health Connect unavailable</string>
+    <string name="hc_unavailable_desc">This device has no Health Connect. Install it to read steps, sleep, activity and body data from your wearable apps. Imported data stays on this device unless you ask the coach to use it.</string>
+    <string name="hc_install">Get Health Connect</string>
+    <string name="hc_update_title">Update Health Connect</string>
+    <string name="hc_update_desc">Update the Health Connect app to read steps, sleep, activity and body data</string>
+    <string name="hc_update">Update</string>
+    <string name="hc_permission_title">Access to your health data</string>
+    <string name="hc_permission_desc">Frank reads steps, sleep, activity, heart rate and body measurements from Health Connect on this device. They leave the device only when an enabled context block or a coach tool you ask for includes them in a prompt to your model provider.</string>
+    <string name="hc_allow">Allow access</string>
+    <string name="hc_param_no_data">No data yet</string>
+    <string name="hc_param_avg_7d">7-day avg: %1$s</string>
+    <string name="hc_param_last_date">Last: %1$s</string>
+    <string name="hc_sync_last">Last synced %1$s</string>
+    <string name="hc_sync_never">Never synced</string>
+    <string name="hc_sync_now">Sync now</string>
+    <string name="hc_sync_done">Synced: imported %1$d, updated %2$d, removed %3$d, exported %4$d</string>
+    <string name="hc_sync_uptodate">Everything is up to date</string>
+    <string name="hc_sync_failed">Sync failed. Try again.</string>
+    <string name="hc_sync_failed_permission">Health Connect access was revoked. Allow access again.</string>
+    <string name="hc_manage_perms">Allow more data types</string>
+    <string name="hc_param_needs_access">Needs access</string>
+    <string name="hc_auto_sync">Sync automatically</string>
+    <string name="hc_export">Export to Health Connect</string>
+    <string name="hc_cycle">Cycle context</string>
+    <string name="hc_cycle_desc">Period dates for water shifts</string>
+    <string name="hc_export_denied">Export needs write access. Turn it back on.</string>
+    <string name="hc_cycle_denied">Cycle context needs read access. Turn it back on.</string>
+    <string name="hc_remove_data">Delete imported data</string>
+    <string name="hc_remove_data_desc">Also turns off auto-sync</string>
+    <string name="hc_remove_data_dialog">Deletes every entry imported from Health Connect. Your own entries stay, and auto-sync turns off so the import stays gone</string>
+    <string name="hc_data_removed">Imported data deleted; auto-sync off</string>
+    <string name="hc_status_connected">Connected</string>
+    <string name="hc_section_activity">Activity</string>
+    <string name="hc_section_vitals">Vitals</string>
+    <string name="hc_section_body">Body</string>
+    <string name="hc_section_settings">Settings</string>
+    <string name="startup_failed_title">Frank failed to start</string>
+    <string name="startup_failed_body">App data could not be loaded, so Frank cannot continue. Resetting clears this app\'s data on this device and starts over from onboarding.</string>
+    <string name="startup_reset_data">Reset app data</string>
+    <string name="startup_reset_confirm_title">Reset app data?</string>
+    <string name="startup_reset_confirm_text">Your diary, measurements, recipes, chats, photos and settings are cleared, the app starts over from onboarding, and the database file is kept for diagnosis. This cannot be undone.</string>
+    <string name="startup_reset_confirm_action">Reset</string>
+    <string name="startup_restart_app">Restart app</string>
+    <string name="startup_copy_details">Copy details</string>
+    <string name="device_unsupported_title">Device not supported</string>
+    <string name="device_unsupported_body">Frank ships only 64-bit code, and this device cannot run it. Use a 64-bit device instead.</string>
+    <string name="secure_drop_notice_title">A saved secret was removed</string>
+    <string name="secure_drop_notice_body">A saved secret could no longer be decrypted on this device, so it was removed. Enter the provider API key again in AI connections, or set the automatic-backup password again.</string>
+    <string name="chat_continue_generation">Continue generation</string>
+    <string name="chat_retry_title">Retry from here?</string>
+    <string name="chat_retry_older_text">This retries the failed reply and removes everything that came after it</string>
+    <string name="chat_run_finished">Reply finished</string>
+    <string name="chat_run_tool_status">%1$s: %2$s</string>
+    <string name="chat_run_tool_pending">Calling a tool&#8230;</string>
+    <string name="chat_run_tool_pending_named">Calling %1$s&#8230;</string>
+    <string name="chat_continue_on">Continue on %1$s</string>
+    <string name="chat_process_done">Thought for %1$s</string>
+    <string name="chat_process_error">Finished with an error in %1$s</string>
+    <string name="chat_process_stopped">Stopped after %1$s</string>
+    <string name="chat_duration_seconds">%1$ds</string>
+    <string name="chat_duration_minutes">%1$dm %2$02ds</string>
+    <string name="chat_duration_hours">%1$dh %2$02dm</string>
+    <string name="cd_show_process">Show process details</string>
+    <string name="cd_hide_process">Hide process details</string>
+    <string name="error_rate_limited">AI rate limit reached. Wait a moment and retry.</string>
+    <string name="setting_temperature">Temperature</string>
+    <string name="setting_temperature_sub">Answer creativity</string>
+    <string name="setting_max_tokens">Max tokens</string>
+    <string name="setting_max_tokens_sub">Response length cap</string>
+    <string name="prov_connect_failed">Couldn\'t check the connection. Try again.</string>
+
+    <string name="persona_save_failed">Couldn\'t save the persona. Try again.</string>
+    <string name="settings_number_invalid">Enter a number</string>
+    <string name="settings_number_range_between">Enter a number between %1$s and %2$s</string>
+    <string name="settings_number_positive">Enter a whole number greater than 0</string>
+    <string name="settings_field_default">Default</string>
+    <string name="settings_field_value">Value</string>
+    <string name="settings_field_unlimited">Unlimited</string>
+    <string name="settings_token_budget_title">Token budget per turn</string>
+    <string name="recipe_discard_text">The recipe has unsaved changes.</string>
+    <plurals name="backup_confirm_meals">
+        <item quantity="one">%1$d meal</item>
+        <item quantity="other">%1$d meals</item>
+    </plurals>
+    <plurals name="export_truncated_photos">
+        <item quantity="one">Backup incomplete: %1$d photo exceeded the 1 GB photo limit and was left out of the file.</item>
+        <item quantity="other">Backup incomplete: %1$d photos exceeded the 1 GB photo limit and were left out of the file.</item>
+    </plurals>
+    <plurals name="backup_confirm_water">
+        <item quantity="one">%1$d water entry</item>
+        <item quantity="other">%1$d water entries</item>
+    </plurals>
+    <plurals name="backup_confirm_measurements">
+        <item quantity="one">%1$d measurement</item>
+        <item quantity="other">%1$d measurements</item>
+    </plurals>
+    <plurals name="backup_confirm_chats">
+        <item quantity="one">%1$d chat</item>
+        <item quantity="other">%1$d chats</item>
+    </plurals>
+    <plurals name="backup_confirm_recipes">
+        <item quantity="one">%1$d recipe</item>
+        <item quantity="other">%1$d recipes</item>
+    </plurals>
+    <plurals name="backup_confirm_personas">
+        <item quantity="one">%1$d persona</item>
+        <item quantity="other">%1$d personas</item>
+    </plurals>
+    <plurals name="backup_confirm_products">
+        <item quantity="one">%1$d product</item>
+        <item quantity="other">%1$d products</item>
+    </plurals>
+    <plurals name="backup_confirm_shopping">
+        <item quantity="one">%1$d shopping item</item>
+        <item quantity="other">%1$d shopping items</item>
+    </plurals>
+    <plurals name="backup_confirm_menu_plan">
+        <item quantity="one">%1$d menu-plan slot</item>
+        <item quantity="other">%1$d menu-plan slots</item>
+    </plurals>
+    <plurals name="backup_confirm_photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="backup_confirm_progress_photos">
+        <item quantity="one">%1$d progress photo</item>
+        <item quantity="other">%1$d progress photos</item>
+    </plurals>
+    <string name="household_write_failed_text">Some changes couldn\'t be saved</string>
+    <string name="shopping_clear_purchased">Clear purchased</string>
+    <plurals name="shopping_clear_purchased_confirm">
+        <item quantity="one">Remove %1$d purchased item?</item>
+        <item quantity="other">Remove %1$d purchased items?</item>
+    </plurals>
+    <string name="shopping_clear_purchased_done" tools:ignore="PluralsCandidate">%1$d removed</string>
+    <string name="shopping_item_removed_snack">Item removed</string>
+    <string name="widget_cd_meal_logged">Logged meal card</string>
+    <string name="widget_cd_summary">Nutrition summary card</string>
+    <string name="widget_cd_goal_progress">Goal progress card</string>
+    <string name="widget_cd_nutrition_hero">Today\'s nutrition card</string>
+    <string name="widget_cd_trends">Trends chart card</string>
+    <string name="widget_cd_weight_trends">Weight trends card</string>
+    <string name="zone_strip_info_click">Show value analysis</string>
+
+    <string name="setting_privacy_policy">Privacy policy</string>
+    <string name="setting_terms">Terms of use</string>
+    <string name="legal_privacy_title">Privacy policy</string>
+    <string name="legal_terms_title">Terms of use</string>
+    <string name="legal_privacy_body">Frank is a local-first nutrition and health app. This policy explains what data the app handles and where it goes.
+
+Data stored on your device
+Frank stores the data you enter and import: profile (name, date of birth, sex, height, weight, activity level, goals, allergies, conditions, dietary preferences), meals, water, body measurements, progress photos, recipes, shopping list, menu plan, coach memory, chats and chat photos, reminders and settings. This data stays in the app\'s private storage. Frank operates no accounts, no servers, no analytics and no advertising.
+
+When data leaves your device
+Frank sends data only when you use a feature that needs it:
+• Coach chat: the current conversation, the context you enabled (profile, goals, coach memory, weekly summary) and any photos you attach are sent to the model provider you configured. Coach tools can also retrieve imported Health Connect metrics you granted access to (for example steps, sleep, heart rate, HRV, VO2 max, calories and cycle phase) when the coach uses them. That provider\'s own privacy policy applies; Frank does not control it.
+• Barcode and product search: the scanned barcode or the product or brand name you type is sent to Open Food Facts (world.openfoodfacts.org) to fetch product information. No profile or chat data is sent.
+• Voice input: audio is handled by Android\'s speech-recognition service. Frank requests the on-device recognizer when one is available; otherwise that system service may use the network.
+Apart from these features, Frank makes no network requests. Frank does not sell data.
+
+Health Connect
+With your permission, Frank reads the Health Connect types shown in the app: steps, sleep, exercise (including strength minutes), active and total calories, resting and all-day heart rate (average, maximum and minimum), weight, body fat, blood glucose, blood pressure, oxygen saturation, respiratory rate, body temperature, height, VO2 max, heart-rate variability, basal metabolic rate, distance, floors climbed, hydration and, when you opt in to cycle tracking, menstruation. Frank writes weight, hydration, body fat and nutrition. With the optional history permission, it can also read Health Connect data older than 30 days for the one-time import. Health Connect data stays on the device, except when an enabled context block or a coach tool you ask for includes it in a prompt as described above. You can revoke access in Health Connect or Android settings at any time.
+
+Export and backup
+You can export your data as an encrypted backup file. Manual-export passwords are not stored. Automatic-backup passwords are stored encrypted in Android Keystore so scheduled exports can run. Anyone with the file and the password can read the data, so keep both safe. The export includes your health profile, chats, chat photos, progress photos and settings. Model-provider API keys and provider connection records are not included.
+
+Your choices
+You can edit or delete data in the app, export it, or uninstall the app to remove local data. Frank disables Android backup by default.
+
+Children
+Frank is not intended for children under 13, or the minimum age required in your country.
+
+Medical disclaimer
+Frank provides general nutrition and lifestyle information, not medical advice, diagnosis or treatment. Consult a qualified professional for medical decisions.
+
+Changes
+This policy may be updated when the app changes. The current version is always available in the app and at https://github.com/Vijorich/frank/blob/main/PRIVACY.md.
+
+Contact
+Open an issue at https://github.com/Vijorich/frank/issues or use the app\'s store listing.</string>
+    <string name="legal_terms_body">By using Frank you agree to these terms.
+
+1. License
+Frank is free software released under the GNU General Public License, version 3 or later (see the LICENSE file in the source repository). You may run, study, share and modify it, including redistributing the app, under that license. The app is provided as is, without warranty. These terms cover your use of the distributed build; the GNU GPL governs the app and its source code.
+
+2. Your content
+You keep ownership of the data you enter. You allow Frank to process that data on your device and to send it to the model provider you configure when you use the coach. You are responsible for having the right to use the content you enter.
+
+3. Acceptable use
+Do not use Frank for unlawful purposes, to harm others, or to break the rules of a service you connect. Do not attempt to extract other users\' data, because the app has no accounts or shared servers.
+
+4. AI output and health information
+Coach replies, calorie and nutrient estimates, trends and suggestions are generated automatically and may be wrong or incomplete. Check important values before relying on them. Frank is not a medical device and does not provide medical advice, diagnosis or treatment. Seek professional help for medical decisions, eating disorders or emergencies.
+
+5. Third-party services
+If you connect an LLM provider, use Open Food Facts barcode or product search, or use Android speech recognition, their terms and privacy policies apply. You are responsible for the provider you choose and for the data you send to it.
+
+6. Backups and passwords
+Manual-export passwords are not stored, and Frank cannot recover them. Automatic-backup passwords are stored encrypted in Android Keystore so scheduled exports can run. If you lose a password and cannot recover it from this device, the backup cannot be restored. You are responsible for keeping the file and password safe and for sharing the file only with people you trust.
+
+7. Availability and changes
+The app is provided as is. Features may change or be removed. Frank may update these terms; continued use after an update means you accept the new version.
+
+8. Liability
+To the extent permitted by law, the developer is not liable for indirect or consequential loss, lost data, or loss caused by relying on an estimate or an AI reply. Nothing in these terms limits rights that cannot be limited by law.
+
+9. Contact
+Contact the developer through the app\'s store listing.</string>
+</resources>
