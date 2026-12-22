@@ -70,6 +70,11 @@ jobs:
           robolectric-cache: 'false'
 
       - name: Build with Gradle
+        id: build
+        # The Kotlin extractor rejects Kotlin 2.5.0 during compilation until
+        # CodeQL supports it; let analyze/report decide whether the failure is
+        # only that known diagnostic.
+        continue-on-error: true
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Perform CodeQL Analysis
@@ -81,9 +86,10 @@ jobs:
           output: ${{ runner.temp }}/codeql-sarif
 
       - name: Check CodeQL report for unsupported Kotlin only
-        if: always() && (steps.codeql-init.outcome == 'failure' || steps.codeql-analyze.outcome == 'failure' || steps.codeql-analyze.outcome == 'success')
+        if: always() && (steps.build.outcome == 'failure' || steps.codeql-init.outcome == 'failure' || steps.codeql-analyze.outcome == 'failure' || steps.codeql-analyze.outcome == 'success')
         shell: bash
         env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
           INIT_OUTCOME: ${{ steps.codeql-init.outcome }}
           ANALYZE_OUTCOME: ${{ steps.codeql-analyze.outcome }}
           SARIF_DIR: ${{ runner.temp }}/codeql-sarif
@@ -114,8 +120,8 @@ jobs:
           ' "${sarif_files[@]}")"
           if [ -n "$kotlin_too_new" ]; then
             echo "::warning::$kotlin_too_new"
-          elif [ "$INIT_OUTCOME" != "success" ] || [ "$ANALYZE_OUTCOME" != "success" ]; then
-            echo "::error::CodeQL failed without the unsupported-Kotlin notification (init=${INIT_OUTCOME}, analyze=${ANALYZE_OUTCOME})"
+          elif [ "$BUILD_OUTCOME" != "success" ] || [ "$INIT_OUTCOME" != "success" ] || [ "$ANALYZE_OUTCOME" != "success" ]; then
+            echo "::error::CodeQL failed without the unsupported-Kotlin notification (build=${BUILD_OUTCOME}, init=${INIT_OUTCOME}, analyze=${ANALYZE_OUTCOME})"
             exit 1
           else
             echo "CodeQL analysis completed."

@@ -80,11 +80,17 @@ class ModelPickerTest {
         awaitConnected(registry, id)
 
         registry.toggleFavorite(id, "fav-1")
-        val afterAdd = registry.connections.first().first { (c, _) -> c.id == id }.first
+        val afterAdd = registry.connections
+            .first { list -> list.any { (c, _) -> c.id == id && "fav-1" in c.favoriteModels } }
+            .first { (c, _) -> c.id == id }
+            .first
         assertTrue("fav-1" in afterAdd.favoriteModels)
 
         registry.toggleFavorite(id, "fav-1")
-        val afterRemove = registry.connections.first().first { (c, _) -> c.id == id }.first
+        val afterRemove = registry.connections
+            .first { list -> list.any { (c, _) -> c.id == id && "fav-1" !in c.favoriteModels } }
+            .first { (c, _) -> c.id == id }
+            .first
         assertTrue("fav-1" !in afterRemove.favoriteModels)
     }
 }

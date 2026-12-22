@@ -221,7 +221,10 @@ class ConnectionRegistryTest {
         }
 
         assertEquals(afterAdd + 1, calls.get())
-        val status = registry.connections.first().first { it.first.id == id }.second
+        val status = registry.connections
+            .first { list -> list.any { it.first.id == id && it.second is ConnectionStatus.Connected } }
+            .first { it.first.id == id }
+            .second
         assertTrue(status is ConnectionStatus.Connected)
     }
 
@@ -289,7 +292,14 @@ class ConnectionRegistryTest {
         registry.updateConnection(id, "Renamed", null)
 
         assertEquals(afterAdd, calls.get())
-        val (conn, status) = registry.connections.first().first { it.first.id == id }
+        val (conn, status) = registry.connections
+            .first { list ->
+                list.any {
+                    it.first.id == id && it.first.displayName == "Renamed" &&
+                        it.second is ConnectionStatus.Connected
+                }
+            }
+            .first { it.first.id == id }
         assertEquals("Renamed", conn.displayName)
         assertTrue(status is ConnectionStatus.Connected)
     }
