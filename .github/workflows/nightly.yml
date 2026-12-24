@@ -6,10 +6,11 @@ name: Nightly
 # count, so nightlies are monotonic and idempotent per commit. Builds publish as
 # one rolling GitHub pre-release with tag `nightly` (replaced on each build).
 # Skipped: stale tips of main, commits carrying a stable X.Y.Z tag, and the
-# release commit itself (baseVersionCode == commit count). The first commit after
-# a stable release must bump baseVersionName so nightlies sort above the released
-# version. Nightly runs in parallel with CI and may publish before CI finishes
-# (deliberate: see docs/releasing.md); keep main protected.
+# release commit itself (baseVersionCode == commit count). Non-skipped builds
+# then run scripts/check.sh --version-only before signing. The first commit
+# after a stable release must bump baseVersionName so nightlies sort above the
+# released version. Nightly runs in parallel with CI and may publish before CI
+# finishes (deliberate: see docs/releasing.md); keep main protected.
 # Requires the RELEASE_* secrets in the `nightly` environment (same keystore
 # as stable releases; Settings -> Environments -> nightly).
 
@@ -131,6 +132,10 @@ jobs:
           echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "nightly ${VERSION} (versionCode ${VERSION_CODE})"
+
+      - name: Version policy guard
+        if: steps.version.outputs.skip != 'true'
+        run: bash scripts/check.sh --version-only
 
       - name: Decode release keystore
         if: steps.version.outputs.skip != 'true'

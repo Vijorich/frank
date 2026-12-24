@@ -15,8 +15,8 @@ calls are the LLM provider APIs you configure, Open Food Facts barcode and produ
 lookups, and Android speech recognition when you use voice input. Frank requests an
 on-device speech recognizer when the device provides one.
 
-> Status: an early public build. Expect rough edges, and use the built-in
-> backup before reinstalling or updating.
+> Status: an early public build (SemVer `0.y.z`, public contract not frozen yet).
+> Expect rough edges, and use the built-in backup before reinstalling or updating.
 
 ## What it does
 
@@ -95,16 +95,25 @@ is still the fuller option.
 minSdk 29, 64-bit only (`arm64-v8a` and `x86_64`). CI runs `assembleRelease` as an
 unsigned R8/keep-rules gate, and a tag push (`X.Y.Z`, the exact SemVer string
 without a `v` prefix) builds the signed APK and publishes the GitHub Release that
-Obtainium consumes. F-Droid builds the same tagged source itself. Versioning uses
-[Semantic Versioning](https://semver.org/) for the user-visible `versionName`
-(`baseVersionName` in `app/build.gradle.kts`; stable tags match it). Android
-`versionCode` is an independent monotonic counter: `baseVersionCode` on a release
-commit equals that commit's git commit count, and pre-releases publish through the
-Nightly workflow on pushes to `main` as
+Obtainium consumes. F-Droid builds the same tagged source itself.
+
+Versioning follows [Semantic Versioning 2.0.0](https://semver.org/): stable
+versions are `MAJOR.MINOR.PATCH` tags matching `baseVersionName` in
+`app/build.gradle.kts`. `0.y.z` is initial development (`0.0.1` is the first
+public release), with `MINOR` for new functionality or intentional
+backwards-incompatible contract changes and `PATCH` for backwards-compatible
+bug fixes; from `1.0.0` the standard rules apply. The public contract covers
+Android entry points and deep links, user-data migration, backup/CSV and Health
+Connect interoperability, and the documented privacy guarantees; see
+[CONTRIBUTING.md](CONTRIBUTING.md) for the full policy and branch/PR workflow.
+
+Android `versionCode` is an independent monotonic counter: `baseVersionCode` on
+a release commit equals that commit's git commit count, and pre-releases publish
+through the Nightly workflow on pushes to `main` as
 `MAJOR.MINOR.PATCH-nightly.<commit count>` (rolling pre-release tag `nightly`)
 with the same commit count as their `versionCode`. After a stable tag,
-`baseVersionName` is bumped to the next planned version so following pre-releases
-sort above the release. Do not rewrite `main` history after publishing. Release
+`baseVersionName` is bumped (never downwards) so following pre-releases sort
+above the release. Do not rewrite `main` history after publishing. Release
 signing uses only `RELEASE_*` environment variables; no keystore is committed.
 
 ## Your data
