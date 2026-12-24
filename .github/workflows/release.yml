@@ -4,7 +4,8 @@ name: Release
 # prefix):
 #   1. verifies the tag matches baseVersionName, baseVersionCode equals the
 #      release commit's commit count, the F-Droid changelog exists for that
-#      versionCode, and the commit was not already published as a nightly,
+#      versionCode, the commit was not already published as a nightly, and runs
+#      scripts/check.sh --version-only (SemVer ordering/parent guards),
 #   2. builds the signed release APK (RELEASE_* secrets),
 #   3. verifies the signature, the pinned certificate (when the repository
 #      variable RELEASE_CERT_SHA256 is set) and the APK's actual version metadata,
@@ -99,6 +100,9 @@ jobs:
               fi
             fi
           done < <(git tag --list)
+          # Reuse the CI version guard for SemVer ordering, the parent-commit
+          # guard and the other version-policy invariants.
+          bash scripts/check.sh --version-only
           echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
           echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
 

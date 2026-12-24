@@ -26,13 +26,15 @@ fun Test.applySuiteJvmTuning(maxForks: Int = 2, classesPerFork: Long = 15) {
     systemProperty("kotlinx.coroutines.stacktrace.recovery", "false")
 }
 
-// Version policy: SemVer for the user-visible versionName, and a separate
-// monotonic integer versionCode derived from the git commit count.
+// Version policy (see CONTRIBUTING.md): Semantic Versioning 2.0.0 for the
+// user-visible versionName, and a separate monotonic integer versionCode derived
+// from the git commit count.
 //
-// `baseVersionName` is the next/released MAJOR.MINOR.PATCH; stable releases tag
-// the SemVer string itself (`X.Y.Z`, no v prefix). After a stable release, bump it to the next planned version in the
-// first commit on `main` so following nightlies order above the release by SemVer
-// as well as by versionCode.
+// `baseVersionName` is the next planned or released MAJOR.MINOR.PATCH; stable
+// releases tag the SemVer string itself (`X.Y.Z`, no v prefix). After a stable
+// release, bump it to the next planned version in the first commit on `main`
+// (never downwards) so following nightlies order above the release by SemVer as
+// well as by versionCode.
 //
 // `baseVersionCode` is the stable release's Android versionCode and MUST equal the
 // git commit count of the release commit (`git rev-list --count HEAD`); the Release
@@ -45,7 +47,7 @@ fun Test.applySuiteJvmTuning(maxForks: Int = 2, classesPerFork: Long = 15) {
 // commits are strictly newer, and the next stable release is strictly newer than
 // every nightly before it. Never rewrite `main` history after publishing: the
 // commit count is the shared monotonic sequence.
-val baseVersionName = "0.0.1"
+val baseVersionName = "0.0.2"
 val baseVersionCode = 1
 require(
     Regex("""^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$""").matches(baseVersionName)
