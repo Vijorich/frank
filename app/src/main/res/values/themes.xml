@@ -12,4 +12,21 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowBackground">@color/window_background</item>
     </style>
+
+    <!-- Cold-start theme only, selected by the manifest on API 29-30 (minSdk 29):
+         the starting window and the core-splashscreen compat splash show Frank's
+         real adaptive launcher icon on the deep-forest ground until the first
+         Compose frame draws, then hand straight to Theme.Frank. Its icon
+         background is the same #17330C, so the masked icon blends into the field.
+         API 31+ use the values-v31 override, where windowSplashScreenAnimatedIcon
+         is left unset so the platform draws the manifest launcher icon. -->
+    <style name="Theme.Frank.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Frank</item>
+        <!-- Always-dark splash field: transient light-inverse bars for the
+             starting window only; Theme.Frank restores the app theme's icons. -->
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
 </resources>

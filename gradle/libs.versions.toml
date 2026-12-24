@@ -14,6 +14,7 @@ adaptiveNavigation3 = "1.3.0"
 
 activityCompose = "1.13.1"
 coreKtx = "1.20.0"
+coreSplashscreen = "1.2.0"
 
 appcompat = "1.8.0"
 lifecycle = "2.11.1"
@@ -70,6 +71,7 @@ navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref =
 adaptive-navigation3 = { module = "androidx.compose.material3.adaptive:adaptive-navigation3", version.ref = "adaptiveNavigation3" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
 lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }

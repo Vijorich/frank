@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -82,6 +83,11 @@ class MainActivity : AppCompatActivity() {
 
     @OptIn(ExperimentalCoroutinesApi::class) // flatMapLatest in the readiness gate below
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Starting theme is Theme.Frank.Splash: the platform splash (and the
+        // core-splashscreen compat splash on API 29-30) shows the real launcher
+        // mark on the deep-forest ground until the first Compose frame draws.
+        // Install before super so the helper resolves the theme to Theme.Frank.
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         WindowCompat.enableEdgeToEdge(window)
         // The root overlay suite's bottom bar colors the navigation-bar

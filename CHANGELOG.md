@@ -14,6 +14,11 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   (search and barcode scan both share it); auto-generated meal descriptions
   fold repeated food names into one counted entry. SemVer impact: MINOR (new
   user-visible functionality).
+- **Cold-start splash** - the system starting window now shows Frank's real
+  launcher mark on the deep-forest ground (`Theme.Frank.Splash`, backported to
+  API 29-30 through `core-splashscreen`), then hands straight to the app as
+  soon as the first frame is ready. SemVer impact: MINOR (new user-visible
+  startup appearance).
 
 ### Changed
 
