@@ -36,8 +36,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history + tags: scripts/check.sh compares baseVersionCode
-          # against git rev-list --count HEAD and checks whether baseVersionName
-          # was already tagged.
+          # against git rev-list --count HEAD, checks baseVersionName ordering
+          # against HEAD^/origin/main and reachable stable tags, and checks
+          # whether baseVersionName was already tagged.
           fetch-depth: 0
           fetch-tags: true
 

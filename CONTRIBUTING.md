@@ -80,28 +80,101 @@ bash scripts/check.sh --version-only  # version policy + fastlane changelog guar
   gates and a new one would flag hundreds of historical lines. New code is
   expected to match the file it lives in.
 
+## Development workflow
+
+Frank uses trunk-based development. `main` is the only long-lived branch and is
+always releasable; every push to `main` publishes a signed nightly build. Never
+commit directly to `main`, rewrite published `main` history, or force-push it.
+
+1. Branch from up-to-date `main` using `<type>/<topic>`, where `<type>` is a
+   Conventional Commit type (`feat`, `fix`, `docs`, `refactor`, `test`, `perf`,
+   `chore`, `ci`, `build`, `revert`), or `release/x.y.z` for release
+   preparation.
+2. Keep one logical change per PR. Branch commits can be reorganized while
+   reviewing; they are squashed on merge, so one PR adds exactly one commit and
+   advances the Android `versionCode` by exactly one.
+3. Give the PR a Conventional Commits title (`type(scope): imperative summary`;
+   for example `fix(nutrition): keep meal totals after timezone change`). The PR
+   title becomes the squash commit subject and the description supplies the
+   squash commit body by default, so keep both to a proper commit message in
+   English.
+4. Fill in the PR template: what/why, SemVer impact, how it was tested, and the
+   checklist. User-visible changes go under `## [Unreleased]` in
+   [CHANGELOG.md](CHANGELOG.md) in the same PR.
+5. Require a green `build-and-test` CI run, an up-to-date branch, resolved
+   conversations and review before merging. Merge only with squash and delete
+   the head branch afterward.
+
 ## Pull requests
 
-1. Keep the change scoped: one area per PR.
+1. Keep the change scoped: one area per PR, split unrelated themes.
 2. Review the full diff, run the full verification, and stage only the
    intended files.
 3. Run the hand-off minimum and paste the commands with their exit statuses.
-4. Fill in the PR template (what, why, how tested).
+4. Fill in the PR template (what, why, SemVer impact, how tested).
+5. Never put `docs/`, `AGENTS.md`, `REVIEW.md`, local agent files, keystores,
+   generated build output or unrelated screenshots into a public commit.
 
 ## Releases and versioning
 
-Frank uses [Semantic Versioning](https://semver.org/) for the user-visible
-`versionName` and an independent, monotonically increasing `versionCode` based on
-the git commit count. Both live in `app/build.gradle.kts`:
+Frank uses [Semantic Versioning 2.0.0](https://semver.org/) as the basis for
+planning and releasing `versionName`. Android `versionCode` is an independent,
+monotonically increasing counter based on the git commit count. Both live in
+`app/build.gradle.kts`:
 
-- `baseVersionName` is the SemVer string (`MAJOR.MINOR.PATCH`); stable tags are
-  the exact SemVer string `MAJOR.MINOR.PATCH` (no `v` prefix) and must match it.
+- `baseVersionName` is the next planned or released stable version;
 - `baseVersionCode` is the stable release's Android `versionCode` and must equal
-  the release commit's git commit count (`git rev-list --count HEAD`). The
-  `Release` workflow verifies both before building and publishing the signed APK
-  with its R8 mapping (Obtainium and direct download). F-Droid builds the same
-  tagged source itself from the metadata in `fastlane/metadata/android/` and
-  repeats the same `versionCode`.
+  the release commit's git commit count (`git rev-list --count HEAD`); it never
+  decreases or reuses a published value.
+
+### Public contract
+
+Frank is an app, not a library. Its public contract is what users and other
+apps can rely on:
+
+- Android entry points: package `app.frank`, the launcher activity,
+  `frank://app/...` deep links, the `log_weight` launcher shortcut and the
+  exported Health Connect rationale actions.
+- User data: opening and migrating the Room database from every released
+  version without data loss, the encrypted full backup/restore format and
+  `full-backup.json`, documented CSV import/export compatibility, and Health
+  Connect read/write data types.
+- Explicit privacy and product guarantees documented in
+  [README.md](README.md) and [PRIVACY.md](PRIVACY.md) (local-first storage, no
+  accounts, no servers, no analytics, no advertising).
+
+Kotlin packages and classes, Compose layout/copy, DataStore keys and diagnostic
+formats are implementation details, not public API.
+
+### Choosing the next version
+
+Stable versions are exact `MAJOR.MINOR.PATCH` SemVer strings; stable git tags
+use the same string without a `v` prefix and are immutable once released.
+Nightly pre-releases are `MAJOR.MINOR.PATCH-nightly.<commit count>` and sort
+below the associated stable version. Build metadata (`+...`) is not used.
+
+While `MAJOR` is `0` (`0.y.z` is initial development; `0.0.1` is the first
+public release and the public contract is not frozen yet), Frank uses a stricter
+policy than SemVer's minimum:
+
+- `PATCH`: backwards-compatible bug fixes, internal/docs/CI changes with no
+  new user-facing behavior, and cosmetic/asset-only changes with no behavior
+  change (call user-visible ones out in the CHANGELOG).
+- `MINOR`: new backwards-compatible functionality, or a deliberate
+  backwards-incompatible public-contract change; reset `PATCH` to `0` and call
+  breaking changes out explicitly in the CHANGELOG.
+- `MAJOR` stays `0` until `1.0.0` declares the public contract stable.
+
+From `1.0.0` onward, standard SemVer applies: `MAJOR` for backwards-incompatible
+public-contract changes (resetting `MINOR` and `PATCH` to `0`), `MINOR` for
+backwards-compatible functionality or deprecations (resetting `PATCH` to `0`),
+and `PATCH` for backwards-compatible bug fixes. Keep deprecated public-contract
+behavior working through at least one `MINOR` before removal in a `MAJOR`, and
+never remove a migration/restore path for user data. Released versions are never
+modified; ship a new version instead.
+
+### Releasing
+
 - Every push to `main` triggers the `Nightly` workflow, which builds and publishes
   a signed GitHub pre-release as `MAJOR.MINOR.PATCH-nightly.<commit count>` under
   the single rolling tag `nightly` (the previous nightly release is replaced).
@@ -110,16 +183,26 @@ the git commit count. Both live in `app/build.gradle.kts`:
   (`versionCode == baseVersionCode`), and stale refs are skipped. It uses the
   `RELEASE_*` secrets in the `nightly` environment. Nightly runs in parallel with
   CI, so keep `main` CI-green through protected PRs.
-
-Because commit count is the `versionCode` sequence, never rewrite `main` history
-(force-push/amend) after publishing. When cutting a stable release, bump
-`baseVersionName` per SemVer, set `baseVersionCode` to the commit count of the new
-release commit, and add
-`fastlane/metadata/android/{en-US,ru-RU}/changelogs/<versionCode>.txt`. Push
-`main` and the tag together (or push `main` first, wait for CI, then the tag;
-Nightly skips the release commit either way). Immediately after tagging, bump
-`baseVersionName` to the next planned version in the first commit on `main` so
-nightlies sort above the released version.
+- When cutting a stable release, open a release PR from up-to-date `main`:
+  classify changes since the last tag with the table above, set
+  `baseVersionName` to the exact target `X.Y.Z`, set `baseVersionCode` to the
+  commit count that the squash-merged release commit will have (`N + 1`), update
+  [CHANGELOG.md](CHANGELOG.md), and add
+  `fastlane/metadata/android/{en-US,ru-RU}/changelogs/<versionCode>.txt`. Merge
+  the release PR, freeze `main`, wait for green CI, then push the exact `X.Y.Z`
+  tag. The `Release` workflow verifies tag/baseVersionName/baseVersionCode,
+  changelogs and main ancestry, then builds and publishes the signed APK with
+  its R8 mapping (Obtainium and direct download). F-Droid builds the same tagged
+  source itself and repeats the same `versionCode`.
+- Immediately after tagging, the first commit on `main` must bump
+  `baseVersionName` to at least the next `PATCH` (for example `0.0.1` ->
+  `0.0.2`) so following nightlies sort above the release; never lower it. If the
+  next release is known to require `MINOR`/`MAJOR`, the release PR raises it at
+  release time. Keep `baseVersionCode` at the released value until the next
+  release.
+- Because commit count is the `versionCode` sequence, never rewrite `main` history
+  (force-push/amend/rebase) after publishing. A hotfix is a new fix/revert PR on
+  `main`, followed by a patch release; there are no long-lived release branches.
 
 Store metadata (title, descriptions, changelogs, icons, screenshots) lives in
 `fastlane/metadata/android/` for `en-US` and `ru-RU`; changelog files are named
