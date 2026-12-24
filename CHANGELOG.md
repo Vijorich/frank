@@ -6,6 +6,13 @@ release tags and follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Launcher icon** - refined the three-leaf Frank icon with cleaner geometry,
+  a deeper forest ground and a lime, chartreuse and warm ivory leaf ramp;
+  themed icons use the positive leaf silhouette. SemVer impact: PATCH
+  (cosmetic asset change, no behavior change).
+
 ## [0.0.1] - 2026-12-22
 
 First public release.
