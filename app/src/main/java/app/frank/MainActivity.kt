@@ -2,7 +2,7 @@ package app.frank
 
 import android.content.ClipData
 import android.content.Intent
-import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.style.TextAlign
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
@@ -53,11 +52,9 @@ import app.frank.ui.ChatKeepAwake
 import app.frank.ui.ClearFocusOnDismiss
 import app.frank.ui.ConfirmDialog
 import app.frank.ui.Dimens
-import app.frank.ui.FrankSplash
 import app.frank.ui.FrankTheme
 import app.frank.ui.KeepScreenOnEffect
 import app.frank.ui.InfoDialog
-import app.frank.ui.SplashPalette
 import app.frank.settings.LocalDateFormat
 import app.frank.settings.KeepScreenOnMode
 import app.frank.settings.ThemeMode
@@ -87,10 +84,14 @@ class MainActivity : AppCompatActivity() {
 
     @OptIn(ExperimentalCoroutinesApi::class) // flatMapLatest in the readiness gate below
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Starting theme is Theme.Frank.Splash: the platform splash (and the
-        // core-splashscreen backport on API 29-30) paints only the deep-forest
-        // ground. Install before super so the helper resolves it to Theme.Frank;
-        // the in-app FrankSplash draws the leaf unfurl on that same ground.
+        // Starting theme is Theme.Frank.Splash: the platform splash shows the
+        // real launcher mark on the deep-forest ground until the first Compose
+        // frame draws. API 29-30 use the compat splash view, which needs the
+        // library icon attribute from the Legacy overlay (never applied on 31+,
+        // where it would stop the platform drawing the manifest icon).
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            setTheme(R.style.Theme_Frank_Splash_Legacy)
+        }
         installSplashScreen()
         super.onCreate(savedInstanceState)
         WindowCompat.enableEdgeToEdge(window)
@@ -108,15 +109,6 @@ class MainActivity : AppCompatActivity() {
         // crash: the theme falls back to its defaults and the gate reports the seed
         // failure, which is the one startup failure that a retry can heal.
         val uiPrefs = runCatching { appGraph.uiPrefs }.getOrNull()
-        // Cold start = a fresh activity over a process whose startup has not
-        // resolved yet. Warm recreations (rotation, deep-link intent while the
-        // task lives) skip the in-app splash: the ready content is already there.
-        val coldStart = savedInstanceState == null && !appGraph.appStartup.dataReady.value
-        if (coldStart) {
-            // Behind the first Compose frame and outside rounded window corners:
-            // the forest ground, never the post-splash theme's light surface.
-            window.setBackgroundDrawable(ColorDrawable(SplashPalette.ground.toArgb()))
-        }
         setContent {
             // AppStartup's IO loader constructs uiPrefs as its very first action,
             // ahead of the file sweeps and the database open, so these are
@@ -139,17 +131,6 @@ class MainActivity : AppCompatActivity() {
             val secureDropped by SecureKvDrops.dropped.collectAsStateWithLifecycle()
             val secureDropNoticeShown by SecureDropNoticePrefs.shown.collectAsStateWithLifecycle()
             val onboardingDone by app.frank.onboarding.OnboardingPrefs.isDone.collectAsStateWithLifecycle()
-            // Cold-start splash overlay: true once it has finished (or on a warm
-            // recreation, which skips it). Saved so rotation mid-splash restores the
-            // stage instead of restarting startup.
-            var splashDone by rememberSaveable { mutableStateOf(!coldStart) }
-            // First frame the user can actually see and act on: the ready content,
-            // once a cold-start splash has finished its exit. The macrobenchmark
-            // StartupTimingMetric ends its timeToFullDrawnMs here, not under the
-            // overlay.
-            LaunchedEffect(dataReady, splashDone) {
-                if (dataReady && splashDone) reportFullyDrawn()
-            }
             // The wizard's completion is not an onResume: sync once here so the new
             // home can show Health Connect data immediately, after the wizard has
             // finished writing the first body values. The coordinator coalesces this
@@ -180,7 +161,6 @@ class MainActivity : AppCompatActivity() {
                 useDynamicColor = useDynamicColor,
                 palette = palette,
                 amoledDark = amoledDark,
-                windowBackgroundOverride = if (!splashDone) SplashPalette.ground else null,
             ) {
                 CompositionLocalProvider(
                     LocalWidthClass provides currentWidthClass(),
@@ -194,6 +174,11 @@ class MainActivity : AppCompatActivity() {
                             unsupportedDevice -> DeviceUnsupportedContent()
 
                             dataReady -> {
+                                // First render of the real (post-dataReady) content: the
+                                // macrobenchmark StartupTimingMetric ends its
+                                // timeToFullDrawnMs here, so it measures launch-to-useful
+                                // content instead of the loading-spinner frame.
+                                LaunchedEffect(Unit) { reportFullyDrawn() }
                                 // One deps instance for this composition: the default
                                 // would rebuild the graph seam on every recomposition.
                                 val navDeps = remember { AppNavDeps.fromGraph() }
@@ -245,14 +230,6 @@ class MainActivity : AppCompatActivity() {
                                 // indicator, not a flat spinner.
                                 AppLoadingIndicator()
                             }
-                        }
-                        if (!splashDone) {
-                            // Cold-start leaf unfurl over the startup gate; exits
-                            // once dataReady or a startup failure resolves.
-                            FrankSplash(
-                                ready = dataReady || startupError != null,
-                                onDismissed = { splashDone = true },
-                            )
                         }
                     }
                 }

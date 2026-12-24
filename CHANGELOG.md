@@ -8,13 +8,11 @@ release tags and follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- **Cold-start splash ("Forest unfurl")** - the app now opens on the deep-forest
-  field: the three leaves of the Frank mark sweep clockwise into place one after
-  another (green, lime, cream), each sharpening from blur and fading its own
-  glow out after landing, then a surface-coloured bloom opens from the mark
-  into the ready screen. The system starting window keeps the forest ground;
-  reduced motion shows the settled mark and cuts. SemVer impact: MINOR (new
-  user-visible startup behaviour).
+- **Cold-start splash** - the system starting window now shows Frank's real
+  launcher mark on the deep-forest ground (`Theme.Frank.Splash`, backported to
+  API 29-30 through `core-splashscreen`), then hands straight to the app as
+  soon as the first frame is ready. SemVer impact: MINOR (new user-visible
+  startup appearance).
 
 ### Changed
 
