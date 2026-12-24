@@ -1097,3 +1097,37 @@ private class FieldLabelMotionScheme(private val delegate: MotionScheme) : Motio
 private val EmphasizedCubic = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 private val FieldLabelTweenSpec: FiniteAnimationSpec<Float> = emphasizedTweenSpec()
+
+/**
+ * Cold-start splash ("Forest unfurl") — a user-specified surface (2026-12-24),
+ * not an M3 token; values mirror the approved Stageshow demo
+ * (`examples/frank-forest-unfurl`). Each leaf waits [LeafAngleDegrees] before
+ * its seat, sweeps clockwise into place over [LeafMs], turning opaque and
+ * sharpening; its private glow peaks at landing ([LeafLandFraction]) and fades
+ * completely by the end of its lifecycle. Right (green) leaf first, then lime,
+ * then cream. After [EntryTotalMs] the splash may exit with a surface-coloured
+ * bloom from the mark's centre ([ExitTotalMs]); reduced motion shows the
+ * settled mark and cuts.
+ */
+internal object SplashMotion {
+    const val LeafMs = 1300f
+    const val LeafLandFraction = 0.56f
+    const val LeafAngleDegrees = 120f
+    const val LeafMaxBlurUnits = 6f
+    const val LeafFirstDelayMs = 40f
+    const val LeafStaggerMs = 100f
+    const val LeafCount = 3
+    val LeafEase = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+    val GlowDecayEase = CubicBezierEasing(0f, 0f, 0.58f, 1f)
+
+    /** Last leaf (cream) delay + its full lifecycle; the mark is fully still. */
+    const val EntryTotalMs = LeafMs + LeafFirstDelayMs + LeafStaggerMs * (LeafCount - 1)
+
+    const val MarkFadeOutMs = 140f
+    const val BloomDelayMs = 20f
+    const val BloomMs = 320f
+    const val FadeMs = 160f
+    const val ExitFadeStartMs = BloomDelayMs + BloomMs
+    const val ExitTotalMs = ExitFadeStartMs + FadeMs
+    val BloomEase = CubicBezierEasing(0.3f, 0f, 0.2f, 1f)
+}

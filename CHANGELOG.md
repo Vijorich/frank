@@ -6,6 +6,16 @@ release tags and follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Cold-start splash ("Forest unfurl")** - the app now opens on the deep-forest
+  field: the three leaves of the Frank mark sweep clockwise into place one after
+  another (green, lime, cream), each sharpening from blur and fading its own
+  glow out after landing, then a surface-coloured bloom opens from the mark
+  into the ready screen. The system starting window keeps the forest ground;
+  reduced motion shows the settled mark and cuts. SemVer impact: MINOR (new
+  user-visible startup behaviour).
+
 ### Changed
 
 - **Launcher icon** - refined the three-leaf Frank icon with cleaner geometry,

@@ -162,6 +162,19 @@ fun resolveTheme(mode: ThemeMode, systemDark: Boolean): Boolean = when (mode) {
 fun shouldUseDynamicColor(sdkInt: Int, useDynamicColor: Boolean): Boolean =
     sdkInt >= Build.VERSION_CODES.S && useDynamicColor
 
+/** Brand tokens for the cold-start splash ("Forest unfurl"): the v6 leaf mark
+ *  on the deep-forest field from the launcher icon, intentionally fixed across
+ *  app themes (and matched by `windowSplashScreenBackground`). Not semantic
+ *  roles: only [FrankSplash] draws them. */
+internal object SplashPalette {
+    val groundCenter = Color(0xFF1E4312)
+    val ground = Color(0xFF17330C)
+    val groundEdge = Color(0xFF0F2308)
+    val leafGreen = Color(0xFF7DB845)
+    val leafLime = Color(0xFFB1D74F)
+    val leafCream = Color(0xFFF8EFDD)
+}
+
 // Forest (default): lime-leaning brand palette. HCT seed hue 124, TonalSpot-style
 // chromas (primary 56, secondary 16, tertiary 28 at hue 80), neutral 6, neutral
 // variant 8. Hand-checked into the role tables below; contrast is pinned by
@@ -867,6 +880,10 @@ fun FrankTheme(
     /** Opt-in AMOLED base: pure black root surfaces in resolved dark mode, layered
      *  over fixed palettes or wallpaper colors; raised containers stay tonal. */
     amoledDark: Boolean = false,
+    /** Window background behind the Compose root; defaults to the active scheme's
+     *  background. The cold-start splash passes [SplashPalette.ground] so the fill
+     *  outside rounded window corners matches the forest field until it exits. */
+    windowBackgroundOverride: Color? = null,
     content: @Composable () -> Unit,
 ) {
     val dark = resolveTheme(mode, isSystemInDarkTheme())
@@ -897,12 +914,13 @@ fun FrankTheme(
     // keeps an open dialog's tint over the theme's.
     val view = LocalView.current
     val window = view.hostingWindow()
+    val windowBackground = windowBackgroundOverride ?: colorScheme.background
     SideEffect {
         window?.applyThemeSystemBarAppearance(themeLightIcons = dark)
         // Before the first Compose frame paints (and after every scheme change),
         // keep the window background on the active scheme's root colour so an
         // opt-in AMOLED launch does not flash the static tonal XML background.
-        window?.setBackgroundDrawable(ColorDrawable(colorScheme.background.toArgb()))
+        window?.setBackgroundDrawable(ColorDrawable(windowBackground.toArgb()))
     }
 
     val reducedMotion = rememberSystemAnimationsDisabled()

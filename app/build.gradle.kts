@@ -298,6 +298,7 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling.preview)
     implementation(libs.activity.compose)
     implementation(libs.core.ktx)
+    implementation(libs.core.splashscreen)
     implementation(libs.appcompat)
     implementation(libs.bundles.lifecycle)
     implementation(libs.bundles.navigation3)
