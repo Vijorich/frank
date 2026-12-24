@@ -323,8 +323,10 @@ class MeasurementsViewModel(
             ?: today
         val wDaily = dailyWeightAverages(raw.weight, startDate, today, zone)
         val wLatest = raw.weight.maxByLoggedAt { it.loggedAtIso }
+        // An average over one logged day is just that day's weight, not a 7-day
+        // average: the summary already shows it as the hero figure.
         val wAvg7 = dailyWeightAverages(raw.weight, shiftLocalDate(today, -6L), today, zone)
-            .takeIf { it.isNotEmpty() }
+            .takeIf { it.size >= 2 }
             ?.let { days -> days.sumOf { it.second } / days.size }
         val wChange = if (wDaily.size >= 2) wDaily.last().second - wDaily.first().second else null
         val wStats = WeightStats.summary(

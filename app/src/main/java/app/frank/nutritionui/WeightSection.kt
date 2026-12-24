@@ -25,6 +25,8 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import app.frank.R
 import app.frank.nutrition.DisplayUnits
+import app.frank.nutrition.GRAMS_PER_KG
+import app.frank.nutrition.GRAMS_PER_LB
 import app.frank.nutrition.WeightEntry
 import app.frank.nutrition.WeightStats
 import app.frank.nutrition.ZoneStrip
@@ -33,6 +35,7 @@ import app.frank.nutrition.formatQuantity
 import app.frank.nutrition.formatWeight
 import app.frank.nutrition.fromGrams
 import app.frank.nutrition.unitLabels
+import app.frank.nutrition.weightRulerStep
 import app.frank.nutrition.weightUnitLabel
 import app.frank.ui.AppFilledTonalButton
 import app.frank.ui.CalloutInline
@@ -181,11 +184,11 @@ internal fun ChartZonePanel(
     chart: (@Composable () -> Unit)? = null,
 ) {
     if (chart == null && strip == null) return
-    DataPanel(modifier) {
-        if (chart != null) {
-            chart()
-            if (strip != null) Spacer(Modifier.height(Dimens.space16))
-        }
+    DataPanel(modifier.testTag("zone-panel-$tag")) {
+        // The chart slot owns its trailing gap before the strip: it can animate
+        // out (weight two records → one), and a spacer here would remain alone
+        // above the strip once the slot is empty.
+        chart?.invoke()
         strip?.let { ZoneStripRow(it, units = units, tag = tag, onClick = onZoneTap) }
     }
 }
@@ -196,7 +199,9 @@ internal fun ChartZonePanel(
 internal fun ChartNeedsMoreHint(modifier: Modifier = Modifier) {
     CalloutInline(
         message = stringResource(R.string.chart_need_more_entries),
-        modifier = modifier.padding(horizontal = Dimens.space16),
+        modifier = modifier
+            .testTag("chart-needs-more-hint")
+            .padding(horizontal = Dimens.space16),
     )
 }
 
@@ -215,8 +220,40 @@ internal fun StatsBlock(
     locale: Locale,
     weightPrecision: Double? = null,
 ) {
+    // Statistics compare logged days: a single weigh-in has nothing to compare,
+    // so the panel waits for a second day instead of restating the hero value.
+    if (stats.loggedDays < 2) return
     val labels = unitLabels()
     fun fmtWeight(g: Double): String = formatWeight(g, unit, locale, labels, weightPrecision)
+
+    // One display step in grams: a forecast or pace smaller than the precision
+    // the user reads would round to the value already displayed.
+    val stepGrams = weightRulerStep(weightPrecision) *
+        if (unit == "kg") GRAMS_PER_KG else GRAMS_PER_LB
+    val latestText = stats.latestGrams?.let { fmtWeight(it) }
+    val avg14Text = stats.avg14Grams?.let { fmtWeight(it) }
+    val avg30Text = stats.avg30Grams?.let { fmtWeight(it) }
+        ?.takeIf { it != avg14Text }
+    val slopePerDay = stats.trendSlopeGramsPerDay
+    val weekText = stats.forecastWeekGrams?.let { fmtWeight(it) }
+        ?.takeIf {
+            slopePerDay != null &&
+                abs(slopePerDay) * 7.0 >= stepGrams &&
+                it != latestText
+        }
+    val monthText = stats.forecastMonthGrams?.let { fmtWeight(it) }
+        ?.takeIf {
+            slopePerDay != null &&
+                abs(slopePerDay) * 30.0 >= stepGrams &&
+                it != latestText && it != weekText
+        }
+    val paceGrams = stats.paceGramsWeek?.takeIf { abs(it) >= stepGrams }
+    // Two days whose values round to the same printed weight are not a range:
+    // compare the formatted text so Min and Max can never show the same number.
+    val lowPoint = stats.min
+    val highPoint = stats.max
+    val lowText = lowPoint?.let { fmtWeight(it.value) }
+    val highText = highPoint?.let { fmtWeight(it.value) }
 
     val tiles = buildList {
         stats.deltaWeekGrams?.let {
@@ -246,109 +283,37 @@ internal fun StatsBlock(
                 )
             )
         }
-        stats.medianGrams?.let {
+        // Goal progress first: the gap to the target is the decision the user
+        // opens Statistics for; the ETA follows the last recorded trend from the
+        // same latest-reading gap, so the value and caption cannot disagree.
+        stats.remainingToTargetGrams?.let { remaining ->
+            val weeks = stats.weeksToTarget
             add(
                 StatsTileSpec(
-                    "median",
-                    stringResource(R.string.weight_stats_median),
-                    fmtWeight(it)
-                )
+                    "left_to_target",
+                    stringResource(R.string.weight_stats_left_to_target),
+                    if (remaining == 0.0) {
+                        stringResource(R.string.weight_stats_at_target)
+                    } else {
+                        fmtWeight(remaining)
+                    },
+                    if (weeks != null && weeks > 0) {
+                        pluralStringResource(R.plurals.weight_stats_weeks, weeks, weeks)
+                    } else {
+                        null
+                    },
+                ),
             )
-        }
-        stats.avg14Grams?.let {
-            add(
-                StatsTileSpec(
-                    "avg_14",
-                    stringResource(R.string.weight_stats_avg_14),
-                    fmtWeight(it)
-                )
-            )
-        }
-        stats.avg30Grams?.let {
-            add(
-                StatsTileSpec(
-                    "avg_30",
-                    stringResource(R.string.weight_stats_avg_30),
-                    fmtWeight(it)
-                )
-            )
-        }
-        stats.min?.let {
-            add(
-                StatsTileSpec(
-                    "min",
-                    stringResource(R.string.weight_stats_min),
-                    fmtWeight(it.value),
-                    formatEpochDay(it.day, dateFormat, locale)
-                )
-            )
-        }
-        stats.max?.let {
-            add(
-                StatsTileSpec(
-                    "max",
-                    stringResource(R.string.weight_stats_max),
-                    fmtWeight(it.value),
-                    formatEpochDay(it.day, dateFormat, locale)
-                )
-            )
-        }
-        stats.forecastTodayGrams?.let {
-            add(
-                StatsTileSpec(
-                    "forecast_today",
-                    stringResource(R.string.weight_stats_forecast_today),
-                    fmtWeight(it)
-                )
-            )
-        }
-        stats.forecastWeekGrams?.let {
-            add(
-                StatsTileSpec(
-                    "forecast_week",
-                    stringResource(R.string.weight_stats_forecast_week),
-                    fmtWeight(it)
-                )
-            )
-        }
-        stats.forecastMonthGrams?.let {
-            add(
-                StatsTileSpec(
-                    "forecast_month",
-                    stringResource(R.string.weight_stats_forecast_month),
-                    fmtWeight(it)
-                )
-            )
-        }
-        stats.weeksToTarget?.let { weeks ->
-            stats.remainingToTargetGrams?.let { remaining ->
-                add(
-                    StatsTileSpec(
-                        "left_to_target",
-                        stringResource(R.string.weight_stats_left_to_target),
-                        if (weeks == 0 || remaining == 0.0) {
-                            stringResource(R.string.weight_stats_at_target)
-                        } else {
-                            fmtWeight(remaining)
-                        },
-                        if (weeks > 0) {
-                            pluralStringResource(R.plurals.weight_stats_weeks, weeks, weeks)
-                        } else {
-                            null
-                        },
-                    ),
-                )
-            }
         }
         val kcal = stats.kcalPerDay
-        if (stats.paceGramsWeek != null && kcal != null && kcal != 0) {
+        if (paceGrams != null && kcal != null && kcal != 0) {
             add(
                 StatsTileSpec(
                     "pace",
                     stringResource(R.string.weight_stats_pace),
                     stringResource(
                         R.string.weight_stats_per_week,
-                        formatSignedWeight(stats.paceGramsWeek, unit, locale)
+                        formatSignedWeight(paceGrams, unit, locale)
                     ),
                 ),
             )
@@ -364,23 +329,99 @@ internal fun StatsBlock(
                 ),
             )
         }
-        add(
-            StatsTileSpec(
-                "streak",
-                stringResource(R.string.weight_stats_streak),
-                pluralStringResource(
-                    R.plurals.stats_days,
-                    stats.currentStreak,
-                    stats.currentStreak
+        stats.medianGrams?.let {
+            add(
+                StatsTileSpec(
+                    "median",
+                    stringResource(R.string.weight_stats_median),
+                    fmtWeight(it)
+                )
+            )
+        }
+        avg14Text?.let {
+            add(
+                StatsTileSpec(
+                    "avg_14",
+                    stringResource(R.string.weight_stats_avg_14),
+                    it
+                )
+            )
+        }
+        avg30Text?.let {
+            add(
+                StatsTileSpec(
+                    "avg_30",
+                    stringResource(R.string.weight_stats_avg_30),
+                    it
+                )
+            )
+        }
+        if (lowPoint != null && highPoint != null &&
+            lowText != null && highText != null && lowText != highText
+        ) {
+            add(
+                StatsTileSpec(
+                    "min",
+                    stringResource(R.string.weight_stats_min),
+                    lowText,
+                    formatEpochDay(lowPoint.day, dateFormat, locale)
+                )
+            )
+            add(
+                StatsTileSpec(
+                    "max",
+                    stringResource(R.string.weight_stats_max),
+                    highText,
+                    formatEpochDay(highPoint.day, dateFormat, locale)
+                )
+            )
+        }
+        weekText?.let {
+            add(
+                StatsTileSpec(
+                    "forecast_week",
+                    stringResource(R.string.weight_stats_forecast_week),
+                    it
+                )
+            )
+        }
+        monthText?.let {
+            add(
+                StatsTileSpec(
+                    "forecast_month",
+                    stringResource(R.string.weight_stats_forecast_month),
+                    it
+                )
+            )
+        }
+        val bestStreak = stats.bestStreak
+        // A one-day streak in a 2-day-old history is not a series worth a tile.
+        if (stats.currentStreak > 0 || bestStreak >= 2) {
+            add(
+                StatsTileSpec(
+                    "streak",
+                    stringResource(R.string.weight_stats_streak),
+                    pluralStringResource(
+                        R.plurals.stats_days,
+                        stats.currentStreak,
+                        stats.currentStreak
+                    ),
+                    // The best run adds something only when it exceeds the current one.
+                    if (bestStreak > stats.currentStreak) {
+                        pluralStringResource(
+                            R.plurals.stats_streak_best,
+                            bestStreak,
+                            bestStreak
+                        )
+                    } else {
+                        null
+                    },
                 ),
-                pluralStringResource(
-                    R.plurals.stats_streak_best,
-                    stats.bestStreak,
-                    stats.bestStreak
-                ),
-            ),
-        )
+            )
+        }
     }
+    if (tiles.isEmpty()) return
+    Spacer(Modifier.height(Dimens.space16))
     StatsGrid(
         tiles = tiles.toImmutableList(),
         title = stringResource(R.string.weight_stats_section),
@@ -395,8 +436,10 @@ private const val StatsPrimaryTiles = 4
 
 @Composable
 internal fun StatsGrid(tiles: ImmutableList<StatsTileSpec>, title: String, tag: String) {
+    if (tiles.isEmpty()) return
     var expanded by rememberSaveable(tag) { mutableStateOf(false) }
-    DataPanel {
+    val columns = if (LocalWidthClass.current == WidthClass.COMPACT) 2 else 3
+    DataPanel(Modifier.testTag(tag)) {
         // The block's 8dp cadence is spelled out per pair instead of a spacedBy:
         // the expander's disclosure stays a composed child while it collapses,
         // and a parent-arranged gap would survive the whole animation and snap
@@ -404,11 +447,14 @@ internal fun StatsGrid(tiles: ImmutableList<StatsTileSpec>, title: String, tag: 
         // button↔rows gap rides inside the disclosure's clipped bounds.
         Column(Modifier.fillMaxWidth()) {
             SectionTitle(title)
-            if (tiles.isEmpty()) return@Column
             Spacer(Modifier.height(Dimens.space8))
-            StatsTileRows(tiles.take(StatsPrimaryTiles))
-            val extra = tiles.drop(StatsPrimaryTiles)
-            if (extra.isNotEmpty()) {
+            // A folded tail that fits one row shows immediately: a "Show all"
+            // tap to reveal a single row costs more than the row itself.
+            if (tiles.size <= StatsPrimaryTiles + columns) {
+                StatsTileRows(tiles)
+            } else {
+                StatsTileRows(tiles.take(StatsPrimaryTiles))
+                val extra = tiles.drop(StatsPrimaryTiles)
                 Spacer(Modifier.height(Dimens.space8))
                 AppFilledTonalButton(
                     onClick = { expanded = !expanded },

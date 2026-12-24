@@ -197,10 +197,10 @@ internal fun BodyMetricBodySection(
                             )
                         }
                     }
+                    if (zoneStrip != null) Spacer(Modifier.height(Dimens.space16))
                 }
             },
         )
-        Spacer(Modifier.height(Dimens.space16))
         BodyStatsBlock(
             spec = spec,
             stats = stats,

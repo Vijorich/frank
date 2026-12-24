@@ -19,6 +19,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.frank.awaitTag
+import app.frank.awaitText
 import app.frank.db.TestDb
 import app.frank.db.TestStores
 import app.frank.health.HealthProfileRepository
@@ -70,6 +72,82 @@ class WeightStatsScreenTest {
     }
 
     @Test
+    fun `a single weigh-in hides statistics and the redundant 7-day average`() {
+        val f = Fixture()
+        f.profileRepo.update { it.copy(heightCm = 175f) }
+        f.repo.setGoals { it.copy(targetWeightG = 75_000.0) }
+        val zone = f.repo.zone()
+        val todayIso = LocalDate.now(zone).atTime(8, 0).atZone(zone).toInstant().toString()
+        f.repo.logWeight(90_000.0, todayIso)
+        rule.setContent { MeasurementsScreen(onBack = {}, deps = f.deps) }
+
+        rule.awaitTag("weight-summary")
+        rule.awaitTag("zone-strip-WEIGHT")
+        rule.awaitText("Log one more entry to see the trend")
+        rule.onNodeWithText("7-day average").assertDoesNotExist()
+        rule.onNodeWithText("Statistics").assertDoesNotExist()
+        rule.onNodeWithTag("stats-tile-median").assertDoesNotExist()
+        rule.onNodeWithText("Target", substring = true).assertExists()
+    }
+
+    @Test
+    fun `two weigh-ins keep only the statistics a second day supports`() {
+        val f = Fixture()
+        f.profileRepo.update { it.copy(heightCm = 175f) }
+        f.repo.setGoals { it.copy(targetWeightG = 75_000.0) }
+        val zone = f.repo.zone()
+        val today = LocalDate.now(zone)
+        f.repo.logWeight(92_000.0, today.minusDays(10).atTime(8, 0).atZone(zone).toInstant().toString())
+        f.repo.logWeight(90_000.0, today.atTime(8, 0).atZone(zone).toInstant().toString())
+        rule.setContent { MeasurementsScreen(onBack = {}, deps = f.deps) }
+
+        rule.awaitTag("weight-stats")
+        expandStats("weight-stats")
+        // Two logged days have no median, no 30-day window past 14 days and no
+        // month projection yet; the supported tiles are present.
+        rule.onNodeWithTag("stats-tile-median").assertDoesNotExist()
+        rule.onNodeWithTag("stats-tile-avg_30").assertDoesNotExist()
+        rule.onNodeWithTag("stats-tile-forecast_month").assertDoesNotExist()
+        rule.onNodeWithTag("stats-tile-avg_14").assertExists()
+        rule.onNodeWithTag("stats-tile-min").assertExists()
+        rule.onNodeWithTag("stats-tile-max").assertExists()
+        rule.onNodeWithTag("stats-tile-left_to_target").assertExists()
+        rule.onNodeWithTag("stats-tile-forecast_week").assertExists()
+        assertTile("streak", "1 day")
+        rule.onNodeWithTag("stats-tile-streak").onChildren()
+            .filter(hasText("Best", substring = true))
+            .assertCountEquals(0)
+    }
+
+    @Test
+    fun `sub-step drift keeps min, max, pace and forecasts off the grid`() {
+        val f = Fixture()
+        val zone = f.repo.zone()
+        val today = LocalDate.now(zone)
+        fun iso(daysAgo: Long) =
+            today.minusDays(daysAgo).atTime(8, 0).atZone(zone).toInstant().toString()
+        f.repo.logWeight(89_950.0, iso(8))
+        f.repo.logWeight(90_000.0, iso(0))
+        rule.setContent { MeasurementsScreen(onBack = {}, deps = f.deps) }
+
+        rule.awaitTag("weight-stats")
+        // 50 g over 8 days: both extremes print "90 kg", so Min/Max are suppressed.
+        rule.onNodeWithTag("stats-tile-min").assertDoesNotExist()
+        rule.onNodeWithTag("stats-tile-max").assertDoesNotExist()
+        // Weekly drift below one display step would print "0.0 kg / week" and a
+        // forecast equal to the hero; pace, calories and forecasts stay hidden.
+        rule.onNodeWithTag("stats-tile-pace").assertDoesNotExist()
+        rule.onNodeWithTag("stats-tile-calorie").assertDoesNotExist()
+        rule.onNodeWithTag("stats-tile-forecast_week").assertDoesNotExist()
+        rule.onNodeWithTag("stats-tile-forecast_month").assertDoesNotExist()
+        // The remaining three tiles fit without the Show all expander.
+        rule.onNodeWithTag("stats-tile-delta_week").assertExists()
+        rule.onNodeWithTag("stats-tile-avg_14").assertExists()
+        rule.onNodeWithTag("stats-tile-streak").assertExists()
+        rule.onNodeWithTag("weight-stats-stats-toggle").assertDoesNotExist()
+    }
+
+    @Test
     fun `tiles show extremes, averages, forecast, pace, calorie equivalent, goal gap and streaks`() {
         val f = Fixture()
         seedDescendingMonth(f)
@@ -90,7 +168,6 @@ class WeightStatsScreenTest {
         assertTile("delta_week", "\u22120.7 kg")
         assertTile("delta_month", "\u22123.0 kg")
         rule.onNodeWithTag("stats-tile-delta_year").assertDoesNotExist()
-        assertTile("forecast_today", "76.2 kg")
         assertTile("forecast_week", "75.5 kg")
         assertTile("forecast_month", "73.2 kg")
         assertTile("pace", "\u22120.7 kg / week")
@@ -98,7 +175,10 @@ class WeightStatsScreenTest {
         assertTile("left_to_target", "9 weeks")
         assertTile("calorie", "\u2212770 kcal/day")
         assertTile("streak", "39 days")
-        assertTile("streak", "Best: 39 days")
+        // The best run equals the current run, so the caption adds nothing.
+        rule.onNodeWithTag("stats-tile-streak").onChildren()
+            .filter(hasText("Best", substring = true))
+            .assertCountEquals(0)
     }
 
     @Test
@@ -139,7 +219,7 @@ class WeightStatsScreenTest {
 
     @Test
     fun `the statistics disclosure grows through an intermediate frame`() {
-        val tiles = (1..6).map {
+        val tiles = (1..8).map {
             StatsTileSpec("k$it", "Label $it", "Value $it")
         }.toImmutableList()
         rule.setContent {

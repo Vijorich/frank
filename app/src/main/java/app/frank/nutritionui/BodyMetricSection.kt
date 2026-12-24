@@ -162,11 +162,19 @@ internal fun BodyStatsBlock(
     dateFormat: String?,
     locale: java.util.Locale,
 ) {
+    // Statistics compare logged days: a single reading has nothing to compare.
+    if (stats.loggedDays < 2) return
     val labels = unitLabels()
     fun fmt(canonical: Double): String =
         MeasurementFormat.format(spec, canonical, units, locale, labels)
     fun fmtSigned(canonical: Double): String =
         formatSignedMeasurement(spec, canonical, units, locale, labels)
+    // Min and Max compare the formatted values: two readings that print the same
+    // figure are not a visible range.
+    val lowPoint = stats.min
+    val highPoint = stats.max
+    val lowText = lowPoint?.let { fmt(it.value) }
+    val highText = highPoint?.let { fmt(it.value) }
 
     val tiles = buildList {
         stats.deltaWeek?.let {
@@ -205,43 +213,53 @@ internal fun BodyStatsBlock(
                 )
             )
         }
-        stats.min?.let {
+        if (lowPoint != null && highPoint != null &&
+            lowText != null && highText != null && lowText != highText
+        ) {
             add(
                 StatsTileSpec(
                     "min",
                     stringResource(R.string.measurement_stats_min),
-                    fmt(it.value),
-                    formatEpochDay(it.day, dateFormat, locale)
+                    lowText,
+                    formatEpochDay(lowPoint.day, dateFormat, locale)
                 )
             )
-        }
-        stats.max?.let {
             add(
                 StatsTileSpec(
                     "max",
                     stringResource(R.string.measurement_stats_max),
-                    fmt(it.value),
-                    formatEpochDay(it.day, dateFormat, locale)
+                    highText,
+                    formatEpochDay(highPoint.day, dateFormat, locale)
                 )
             )
         }
-        add(
-            StatsTileSpec(
-                "streak",
-                stringResource(R.string.measurement_stats_streak),
-                pluralStringResource(
-                    R.plurals.stats_days,
-                    stats.currentStreak,
-                    stats.currentStreak
+        val bestStreak = stats.bestStreak
+        if (stats.currentStreak > 0 || bestStreak >= 2) {
+            add(
+                StatsTileSpec(
+                    "streak",
+                    stringResource(R.string.measurement_stats_streak),
+                    pluralStringResource(
+                        R.plurals.stats_days,
+                        stats.currentStreak,
+                        stats.currentStreak
+                    ),
+                    // The best run adds something only when it exceeds the current one.
+                    if (bestStreak > stats.currentStreak) {
+                        pluralStringResource(
+                            R.plurals.stats_streak_best,
+                            bestStreak,
+                            bestStreak
+                        )
+                    } else {
+                        null
+                    },
                 ),
-                pluralStringResource(
-                    R.plurals.stats_streak_best,
-                    stats.bestStreak,
-                    stats.bestStreak
-                ),
-            ),
-        )
+            )
+        }
     }
+    if (tiles.isEmpty()) return
+    Spacer(Modifier.height(Dimens.space16))
     StatsGrid(
         tiles = tiles.toImmutableList(),
         title = stringResource(R.string.measurement_stats_section),

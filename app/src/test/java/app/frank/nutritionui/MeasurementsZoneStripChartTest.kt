@@ -15,6 +15,7 @@ import app.frank.health.Sex
 import app.frank.nutrition.MetricKind
 import app.frank.nutrition.TestRepos
 import app.frank.openMetricPane
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -134,6 +135,28 @@ class MeasurementsZoneStripChartTest {
         // The hint settles with the same recomposition that drops the chart.
         rule.awaitText("Log one more entry to see the trend")
         rule.onNodeWithTag("weight-chart").assertDoesNotExist()
+    }
+
+    @Test
+    fun `one weigh-in centres the BMI strip and keeps the hint gap`() {
+        val f = Fixture()
+        f.repo.logWeight(90_000.0, f.iso(1))
+        f.profileRepo.update { it.copy(heightCm = 175f) }
+        rule.setContent { MeasurementsScreen(onBack = {}, deps = f.deps) }
+
+        rule.awaitTag("zone-strip-WEIGHT")
+        rule.awaitText("Log one more entry to see the trend")
+        val panel = rule.onNodeWithTag("zone-panel-WEIGHT").fetchSemanticsNode().boundsInRoot
+        val strip = rule.onNodeWithTag("zone-strip-WEIGHT").fetchSemanticsNode().boundsInRoot
+        val hint = rule.onNodeWithTag("chart-needs-more-hint").fetchSemanticsNode().boundsInRoot
+        val density = rule.density.density
+        // The strip-only card has the DataPanel's 24dp padding on both sides:
+        // no phantom slot above the strip where the chart would have been.
+        assertEquals(24f * density, strip.top - panel.top, 1f)
+        assertEquals(panel.bottom - strip.bottom, strip.top - panel.top, 1f)
+        // The callout's trailing gap is real layout, not a Spacer stacked under
+        // the callout inside the Crossfade's Box.
+        assertEquals(16f * density, panel.top - hint.bottom, 1f)
     }
 
     @Test

@@ -38,6 +38,13 @@ class WeightStatsTest {
     }
 
     @Test
+    fun `period delta is null when the window covers the whole record span`() {
+        // The "past week" would just restate the summary's change since the first entry.
+        val points = listOf(DailyValue(10, 80_000.0), DailyValue(17, 78_000.0))
+        assertNull(WeightStats.periodDelta(points, TrendSmoothStrength.NONE, 17, 7))
+    }
+
+    @Test
     fun `a stale log ends the delta window at the last measurement, not today`() {
         val points = listOf(DailyValue(0, 80_000.0), DailyValue(10, 78_000.0))
         val delta = WeightStats.periodDelta(points, TrendSmoothStrength.NONE, 20, 7)!!
@@ -93,12 +100,10 @@ class WeightStatsTest {
         assertEquals(78_000.0, summary.avg14Grams!!, 1e-6)
         // 30 days back from day 21 is day -8: every record is inside.
         assertEquals(78_500.0, summary.avg30Grams!!, 1e-6)
-        assertNull(WeightStats.trailingAverageGrams(points, 100, 14))
-        assertNull(WeightStats.trailingAverageGrams(emptyList(), 21, 14))
     }
 
     @Test
-    fun `remaining to target is the gap between today's trend and the goal`() {
+    fun `remaining to target and its weeks use the latest weight against the recorded trend`() {
         val entries = listOf(entry(0, 80_000.0), entry(1, 79_000.0))
         val points = TrendSmoothing.weightDailyAverages(entries, zone)
         val today = LocalDate.of(2026, 1, 2).toEpochDay()
@@ -114,6 +119,54 @@ class WeightStatsTest {
         assertEquals(9_000.0, summaryFor(70_000.0).remainingToTargetGrams!!, 1e-6)
         assertEquals(0.0, summaryFor(79_000.0).remainingToTargetGrams!!, 1e-6)
         assertNull(summaryFor(null).remainingToTargetGrams)
+
+        // Three days past the last weigh-in the extrapolated trend is 77 000 g
+        // while the hero still shows 79 000 g. The gap and its ETA both start
+        // from the latest weight (9 000 g → 9 days → 2 weeks), so the value and
+        // caption cannot contradict each other.
+        val staleToday = LocalDate.of(2026, 1, 4).toEpochDay()
+        val stale = WeightStats.summary(
+            points = points,
+            strength = TrendSmoothStrength.NONE,
+            todayEpochDay = staleToday,
+            latest = entries.last(),
+            targetGrams = 70_000.0,
+            heightCm = null,
+            zone = zone,
+        )
+        assertEquals(
+            77_000.0,
+            TrendSmoothing.pointAt(points, TrendSmoothStrength.NONE, staleToday.toDouble())!!.value,
+            1e-6,
+        )
+        assertEquals(9_000.0, stale.remainingToTargetGrams!!, 1e-6)
+        assertEquals(2, stale.weeksToTarget)
+    }
+
+    @Test
+    fun `a stale short log keeps pace and target eta while forecasts wait for a trend`() {
+        // Three entries ending two days ago under the default smoothing: the
+        // extrapolation past the last record is bridged flat (so forecasts have
+        // no projection), while the last recorded slope still drives pace,
+        // calorie equivalent and the target ETA.
+        val entries = listOf(entry(0, 80_400.0), entry(4, 80_000.0), entry(8, 79_600.0))
+        val points = TrendSmoothing.weightDailyAverages(entries, zone)
+        val summary = WeightStats.summary(
+            points = points,
+            strength = TrendSmoothStrength.MEDIUM,
+            todayEpochDay = LocalDate.of(2026, 1, 11).toEpochDay(),
+            latest = entries.last(),
+            targetGrams = 78_000.0,
+            heightCm = null,
+            zone = zone,
+        )
+        assertEquals(0.0, summary.trendSlopeGramsPerDay!!, 1e-9)
+        assertNull(summary.forecastWeekGrams)
+        assertNull(summary.forecastMonthGrams)
+        assertEquals(-700.0, summary.paceGramsWeek!!, 1e-6)
+        assertEquals(-770, summary.kcalPerDay)
+        assertEquals(1_600.0, summary.remainingToTargetGrams!!, 1e-6)
+        assertEquals(3, summary.weeksToTarget)
     }
 
     @Test
@@ -249,9 +302,11 @@ class WeightStatsTest {
             heightCm = 175.0,
             zone = zone,
         )
-        assertEquals(80_000.0, summary.medianGrams!!, 1e-9)
+        // Two logged days have no middle (the median would equal their mean).
+        assertNull(summary.medianGrams)
         assertEquals(79_000.0, summary.min!!.value, 1e-9)
         assertEquals(LocalDate.of(2026, 1, 2).toEpochDay(), summary.min.day)
+        assertEquals(2, summary.loggedDays)
         assertEquals(81_000.0, summary.max!!.value, 1e-9)
         assertEquals(2, summary.currentStreak)
         assertEquals(2, summary.bestStreak)
@@ -270,6 +325,67 @@ class WeightStatsTest {
                 zone
             ).medianGrams
         )
+    }
+
+    @Test
+    fun `a single logged day yields no comparative weight statistics`() {
+        val latest = entry(0, 80_000.0)
+        val points = TrendSmoothing.weightDailyAverages(listOf(latest), zone)
+        val summary = WeightStats.summary(
+            points = points,
+            strength = TrendSmoothStrength.MEDIUM,
+            todayEpochDay = LocalDate.of(2026, 1, 1).toEpochDay(),
+            latest = latest,
+            targetGrams = 70_000.0,
+            heightCm = 175.0,
+            zone = zone,
+        )
+        assertEquals(1, summary.loggedDays)
+        assertNull(summary.deltaWeekGrams)
+        assertNull(summary.deltaMonthGrams)
+        assertNull(summary.deltaYearGrams)
+        assertNull(summary.medianGrams)
+        assertNull(summary.avg14Grams)
+        assertNull(summary.avg30Grams)
+        assertNull(summary.min)
+        assertNull(summary.max)
+        assertNull(summary.forecastWeekGrams)
+        assertNull(summary.forecastMonthGrams)
+        assertNull(summary.paceGramsWeek)
+        assertNull(summary.kcalPerDay)
+        assertNull(summary.weeksToTarget)
+        assertNull(summary.trendSlopeGramsPerDay)
+        // The raw gap to the target and the single-day streak are still facts.
+        assertEquals(10_000.0, summary.remainingToTargetGrams!!, 1e-9)
+        assertEquals(1, summary.currentStreak)
+        assertEquals(1, summary.bestStreak)
+    }
+
+    @Test
+    fun `statistics stay hidden until the windows add distinct days or a real range`() {
+        val entries = listOf(entry(0, 80_000.0), entry(1, 80_000.0), entry(2, 80_000.0))
+        val points = TrendSmoothing.weightDailyAverages(entries, zone)
+        val summary = WeightStats.summary(
+            points = points,
+            strength = TrendSmoothStrength.NONE,
+            todayEpochDay = LocalDate.of(2026, 1, 3).toEpochDay(),
+            latest = entries.last(),
+            targetGrams = null,
+            heightCm = null,
+            zone = zone,
+        )
+        // Three equal days have a median, but no range and no window older than 7 days.
+        assertEquals(80_000.0, summary.medianGrams!!, 1e-9)
+        assertNull(summary.min)
+        assertNull(summary.max)
+        assertNull(summary.avg14Grams)
+        assertNull(summary.avg30Grams)
+        assertNull(summary.forecastWeekGrams)
+        assertNull(summary.forecastMonthGrams)
+        assertNull(summary.paceGramsWeek)
+        assertNull(summary.kcalPerDay)
+        assertNull(summary.weeksToTarget)
+        assertEquals(0.0, summary.trendSlopeGramsPerDay!!, 1e-9)
     }
 
     @Test

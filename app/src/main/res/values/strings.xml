@@ -839,7 +839,6 @@
     <string name="weight_stats_avg_30">30-day average</string>
     <string name="weight_stats_min">Min</string>
     <string name="weight_stats_max">Max</string>
-    <string name="weight_stats_forecast_today">Forecast today</string>
     <string name="weight_stats_forecast_week">Forecast in a week</string>
     <string name="weight_stats_forecast_month">Forecast in a month</string>
     <string name="weight_stats_pace">Pace</string>
