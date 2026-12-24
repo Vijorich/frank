@@ -52,6 +52,22 @@ class MealItemsTest {
     }
 
     @Test
+    fun `blank description folds repeated item names`() {
+        val repo = repo()
+        val meal = repo.logMeal(
+            fields(
+                MealItemInput("Onigiri", grams = 100.0, calories = 120.0),
+                MealItemInput("Onigiri", grams = 100.0, calories = 120.0),
+            ),
+            "2026-08-20T12:00:00Z",
+            "",
+        ).meal
+
+        assertEquals("Onigiri ×2", meal.description)
+        assertEquals(240.0, meal.calories!!, 0.001)
+    }
+
+    @Test
     fun `fifty items keep every row and round the summed totals once`() {
         val repo = repo()
         val items = (0 until 50).map {

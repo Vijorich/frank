@@ -104,7 +104,7 @@ internal class MealsOps(
             items.totals()
         }
         val description = fields.description.trim().ifBlank {
-            items.joinToString(", ") { it.name }.ifBlank { "Meal" }
+            generatedMealDescription(items).ifBlank { "Meal" }
         }
         var deduplicated = false
         var result: Meal? = null
@@ -238,7 +238,7 @@ internal class MealsOps(
             return current
         }
         val totals = items.totals()
-        val generated = items.joinToString(", ") { it.name }
+        val generated = generatedMealDescription(items)
         val description = if (current.description.isBlank() && generated.isNotBlank()) {
             generated
         } else {

@@ -212,7 +212,7 @@ class ThemeSystemBarIconsTest {
                 SideEffect { activityWindow = view.context.findActivity()?.window }
                 FoodSearchScreen(
                     onDismiss = {},
-                    onPick = { _, _ -> },
+                    onPick = { _, _, _ -> },
                     lookup = BarcodeLookup(
                         client = HttpClient(MockEngine { respond("""{"hits":[]}""") }),
                         searchLangs = { "en" },

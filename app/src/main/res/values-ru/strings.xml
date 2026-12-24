@@ -138,7 +138,12 @@
     <string name="cd_favorite">В избранное</string>
     <string name="cd_jump_to_bottom">К последнему сообщению</string>
 
-    <string name="food_portion_grams">Вес, г</string>
+    <string name="food_portion_grams">Вес порции, г</string>
+    <string name="food_portion_count">Порций</string>
+    <string name="food_portion_count_error">Введите число от %1$d до %2$d</string>
+    <string name="food_portion_count_decrease">Уменьшить количество порций</string>
+    <string name="food_portion_count_increase">Увеличить количество порций</string>
+    <string name="food_portion_total_grams">Итого: %1$s г</string>
     <string name="food_portion_preset_label">Порция</string>
     <string name="food_portion_custom">Своё</string>
     <string name="food_portion_grams_preset">%1$s г</string>
