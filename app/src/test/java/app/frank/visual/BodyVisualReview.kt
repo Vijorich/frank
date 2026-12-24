@@ -199,6 +199,27 @@ class BodyVisualReview {
     }
 
     @Test
+    fun `measurements weight single entry`() {
+        val repo = nutritionRepo()
+        val profiles = profileRepo()
+        repo.setGoals { it.copy(targetWeightG = 75_000.0) }
+        repo.logWeight(90_000.0, daysAgoIso(repo.zone(), 0, 8))
+        profiles.update {
+            it.copy(
+                heightCm = 175f,
+                birthDateIso = LocalDate.now().minusYears(32).toString(),
+                sex = Sex.MALE,
+            )
+        }
+        rule.setContent {
+            ReviewChrome {
+                MeasurementsScreen(onBack = {}, deps = MeasurementsScreenDeps(repo, profiles))
+            }
+        }
+        rule.snap("measurements_weight_single")
+    }
+
+    @Test
     fun `measurements weight dialog no photos`() {
         val repo = nutritionRepo()
         val profiles = profileRepo()

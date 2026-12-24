@@ -17,8 +17,11 @@ object WeightStats {
         days: Int,
     ): Double? {
         if (points.isEmpty()) return null
+        val firstDay = points.minOf { it.day }
         val endDay = minOf(todayEpochDay, points.maxOf { it.day })
-        if (endDay - days < points.minOf { it.day }) return null
+        // The window must start strictly inside the recorded span: when it reaches
+        // the first record, the delta just restates the whole-history change.
+        if (endDay - days <= firstDay) return null
         val now = TrendSmoothing.pointAt(points, strength, endDay.toDouble()) ?: return null
         val then =
             TrendSmoothing.pointAt(points, strength, (endDay - days).toDouble()) ?: return null
@@ -37,18 +40,6 @@ object WeightStats {
     ): Double? {
         val point = TrendSmoothing.pointAt(points, strength, todayEpochDay.toDouble()) ?: return null
         return (point.value + point.slopePerDay * daysAhead).takeIf { it.isFinite() }
-    }
-
-    /** Mean of the daily values from [todayEpochDay] back [days] - 1 days — the
-     *  trailing window behind the trend narrative's moving-average lines. */
-    fun trailingAverageGrams(
-        points: List<DailyValue>,
-        todayEpochDay: Long,
-        days: Int,
-    ): Double? {
-        val firstDay = todayEpochDay - (days - 1)
-        val values = points.filter { it.day in firstDay..todayEpochDay }.map { it.value }
-        return if (values.isEmpty()) null else mean(values)
     }
 
     fun minPoint(points: List<DailyValue>): DailyValue? = points.minByOrNull { it.value }
@@ -136,7 +127,6 @@ object WeightStats {
         val min: DailyValue?,
         val max: DailyValue?,
         val medianGrams: Double?,
-        val forecastTodayGrams: Double?,
         val forecastWeekGrams: Double?,
         val forecastMonthGrams: Double?,
         val avg14Grams: Double?,
@@ -149,6 +139,10 @@ object WeightStats {
         val bmiCategory: BmiCategory?,
         val currentStreak: Int,
         val bestStreak: Int,
+        /** Distinct days with a weigh-in; statistics need comparisons between days. */
+        val loggedDays: Int,
+        /** Slope of the trend at today (g/day), or null with fewer than two days. */
+        val trendSlopeGramsPerDay: Double?,
     )
 
     fun summary(
@@ -160,14 +154,65 @@ object WeightStats {
         heightCm: Double?,
         zone: ZoneId,
     ): Summary {
+        // One value per logged day, matching the trend's own daily deduplication:
+        // every statistic below compares days, not raw taps.
+        val days = points.groupBy { it.day }
+            .toSortedMap()
+            .map { (day, values) -> DailyValue(day, mean(values.map { it.value })) }
         val trendToday = TrendSmoothing.pointAt(points, strength, todayEpochDay.toDouble())
-        val slope = TrendSmoothing.slopeAtLast(points, strength)
-        val paceKgWeek = weeklyPaceKg(slope)
+        val trendSlopeToday = trendToday?.slopePerDay
+            ?.takeIf { days.size >= 2 && it.isFinite() }
+        // Forecasts project today's trend: a bridged series has no direction past
+        // its last record (the smooth curve returns slope 0 there), so a flat slope
+        // suppresses them instead of printing the current weight under a future label.
+        val forecastSlope = trendSlopeToday?.takeIf { abs(it) >= MIN_SLOPE_G_PER_DAY }
+        // Pace, calorie equivalent and target ETA describe the last recorded trend:
+        // a stale log keeps its real last-segment slope rather than losing it to
+        // the flat outside-range bridge.
+        val paceSlope = if (days.size >= 2) {
+            TrendSmoothing.slopeAtLast(points, strength)
+                ?.takeIf { it.isFinite() && abs(it) >= MIN_SLOPE_G_PER_DAY }
+        } else {
+            null
+        }
+        val spanDays = if (days.size >= 2) days.last().day - days.first().day else 0L
+        val paceKgWeek = weeklyPaceKg(paceSlope)
+        val currentGrams = latest?.weightG ?: trendToday?.value
         val daysToTarget = targetGrams?.let {
-            daysToTarget(trendToday?.value ?: latest?.weightG ?: Double.NaN, it, slope)
+            daysToTarget(currentGrams ?: Double.NaN, it, paceSlope)
         }
         val bmiValue = latest?.let { bmi(it.weightG, heightCm) }
-        val loggedDays = points.map { it.day }
+        val loggedDays = days.map { it.day }
+        val window14Start = todayEpochDay - 13
+        val window30Start = todayEpochDay - 29
+        val days14 = days.filter { it.day in window14Start..todayEpochDay }
+        val days30 = days.filter { it.day in window30Start..todayEpochDay }
+        // An average is a comparison over several logged days, and the 14-day one
+        // only adds something once it reaches past the summary's 7-day window.
+        val avg14 = days14.takeIf {
+            it.size >= 2 && it.any { p -> p.day < todayEpochDay - 6 }
+        }?.let { window -> mean(window.map { it.value }) }
+        // Without a record older than the 14-day window the 30-day average is the
+        // same number under a second label: show it only when its window differs.
+        val avg30 = days30.takeIf { it.size >= 2 && it.any { p -> p.day < window14Start } }
+            ?.let { window -> mean(window.map { it.value }) }
+        val lowPoint = if (days.size >= 2) minPoint(days) else null
+        val highPoint = if (days.size >= 2) maxPoint(days) else null
+        // A flat range repeats the hero value twice; show Min and Max only when
+        // they actually bracket a range.
+        val hasRange = lowPoint != null && highPoint != null && lowPoint.value != highPoint.value
+        // A forecast needs a real span and a directional slope; anything else just
+        // prints the current weight under a future label.
+        val forecastWeek = if (spanDays >= 7L && forecastSlope != null) {
+            forecastGrams(points, strength, todayEpochDay, 7.0)
+        } else {
+            null
+        }
+        val forecastMonth = if (spanDays >= 21L && forecastSlope != null) {
+            forecastGrams(points, strength, todayEpochDay, 30.0)
+        } else {
+            null
+        }
         return Summary(
             latestGrams = latest?.weightG,
             latestDay = latest?.let {
@@ -176,24 +221,28 @@ object WeightStats {
             deltaWeekGrams = periodDelta(points, strength, todayEpochDay, 7),
             deltaMonthGrams = periodDelta(points, strength, todayEpochDay, 30),
             deltaYearGrams = periodDelta(points, strength, todayEpochDay, 365),
-            min = minPoint(points),
-            max = maxPoint(points),
-            medianGrams = medianValue(points.map { it.value }),
-            forecastTodayGrams = trendToday?.value,
-            forecastWeekGrams = forecastGrams(points, strength, todayEpochDay, 7.0),
-            forecastMonthGrams = forecastGrams(points, strength, todayEpochDay, 30.0),
-            avg14Grams = trailingAverageGrams(points, todayEpochDay, 14),
-            avg30Grams = trailingAverageGrams(points, todayEpochDay, 30),
+            min = lowPoint.takeIf { hasRange },
+            max = highPoint.takeIf { hasRange },
+            // Two days' median is just their mean, which the trailing averages
+            // already state when both fall in a window; the middle needs a third.
+            medianGrams = days.takeIf { it.size >= 3 }
+                ?.let { medianValue(it.map { p -> p.value }) },
+            forecastWeekGrams = forecastWeek,
+            forecastMonthGrams = forecastMonth,
+            avg14Grams = avg14,
+            avg30Grams = avg30,
             remainingToTargetGrams = targetGrams?.let { target ->
-                trendToday?.value?.let { abs(target - it).takeIf(Double::isFinite) }
+                latest?.weightG?.let { abs(target - it).takeIf(Double::isFinite) }
             },
-            paceGramsWeek = slope?.let { it * 7.0 },
+            paceGramsWeek = paceSlope?.let { it * 7.0 },
             weeksToTarget = daysToTarget?.let { weeksFromDays(it) },
             kcalPerDay = paceKgWeek?.let { WeightPace.calorieDeltaPerDay(it).roundToInt() },
             bmi = bmiValue,
             bmiCategory = bmiValue?.let { bmiCategory(it) },
             currentStreak = currentStreakDays(loggedDays, todayEpochDay),
             bestStreak = bestStreakDays(loggedDays),
+            loggedDays = days.size,
+            trendSlopeGramsPerDay = trendSlopeToday,
         )
     }
 }

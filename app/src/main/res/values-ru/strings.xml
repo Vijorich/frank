@@ -881,7 +881,6 @@
     <string name="weight_stats_avg_30">Среднее за 30 дней</string>
     <string name="weight_stats_min">Минимум</string>
     <string name="weight_stats_max">Максимум</string>
-    <string name="weight_stats_forecast_today">Прогноз сегодня</string>
     <string name="weight_stats_forecast_week">Прогноз через неделю</string>
     <string name="weight_stats_forecast_month">Прогноз через месяц</string>
     <string name="weight_stats_pace">Темп</string>
