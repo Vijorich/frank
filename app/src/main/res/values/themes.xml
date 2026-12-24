@@ -13,26 +13,20 @@
         <item name="android:windowBackground">@color/window_background</item>
     </style>
 
-    <!-- Cold-start theme only: the platform splash (API 31+) shows Frank's real
-         adaptive launcher icon on the deep-forest ground until the first Compose
-         frame draws, then hands straight to Theme.Frank. Its icon background is
-         the same #17330C, so the masked icon blends into the field.
-         windowSplashScreenAnimatedIcon is deliberately not set here: the
-         platform drawing the manifest launcher icon is what renders the mark in
-         the platform splash (setting the attribute rendered it blank, and a
-         value in a lower resource config leaked into API 31+). -->
+    <!-- Cold-start theme only, selected by the manifest on API 29-30 (minSdk 29):
+         the starting window and the core-splashscreen compat splash show Frank's
+         real adaptive launcher icon on the deep-forest ground until the first
+         Compose frame draws, then hand straight to Theme.Frank. Its icon
+         background is the same #17330C, so the masked icon blends into the field.
+         API 31+ use the values-v31 override, where windowSplashScreenAnimatedIcon
+         is left unset so the platform draws the manifest launcher icon. -->
     <style name="Theme.Frank.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/Theme.Frank</item>
         <!-- Always-dark splash field: transient light-inverse bars for the
              starting window only; Theme.Frank restores the app theme's icons. -->
         <item name="android:windowLightStatusBar">false</item>
-    </style>
-
-    <!-- Applied programmatically by MainActivity only on API 29-30, where the
-         core-splashscreen compat splash view reads the library icon attribute
-         directly. Never selected by resource config on API 31+. -->
-    <style name="Theme.Frank.Splash.Legacy" parent="Theme.Frank.Splash">
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 </resources>

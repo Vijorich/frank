@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API 31+ cold-start theme: same as the default Theme.Frank.Splash (used by
+         API 29-30) except windowSplashScreenAnimatedIcon is deliberately left
+         unset, so the platform draws the manifest adaptive launcher icon itself.
+         Setting the attribute explicitly rendered the icon blank in the platform
+         splash on API 37. The icon attribute must not be inherited from the
+         default resource either, hence this full override rather than an overlay. -->
+    <style name="Theme.Frank.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="postSplashScreenTheme">@style/Theme.Frank</item>
+        <!-- Always-dark splash field: transient light-inverse bars for the
+             starting window only; Theme.Frank restores the app theme's icons. -->
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
