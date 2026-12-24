@@ -56,6 +56,21 @@ class FoodPortionScalingTest {
     }
 
     @Test
+    fun `several portions become one row each at the per-portion weight`() {
+        val items = scaledFoodItems(oats, 100.0, 3)
+
+        assertEquals(3, items.size)
+        for (item in items) {
+            assertEquals("Oats · Farm", item.name)
+            assertEquals(100.0, item.grams!!, 0.0)
+            assertEquals(380.0, item.calories!!, 0.0)
+            assertEquals(13.0, item.proteinG!!, 0.0)
+            assertEquals("barcode", item.source)
+            assertEquals("12345678", item.sourceId)
+        }
+    }
+
+    @Test
     fun `a per-serving basis scales by its own serving weight`() {
         // Open Food Facts can express the values per serving instead of per 100 g.
         val item = scaledFoodItem(oats.copy(basisGrams = 34.0), 68.0)

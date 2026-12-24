@@ -38,6 +38,7 @@ class PortionDialogTest {
     @Test
     fun `portion errors explain the range and recover after correction`() {
         var added: Double? = null
+        var addedCount: Int? = null
         rule.setContent {
             PortionDialog(
                 facts = PortionFacts(
@@ -48,7 +49,10 @@ class PortionDialogTest {
                     fatG = 5.0,
                 ),
                 onDismiss = {},
-                onAdd = { added = it },
+                onAdd = { grams, count ->
+                    added = grams
+                    addedCount = count
+                },
             )
         }
 
@@ -69,6 +73,7 @@ class PortionDialogTest {
         )
         rule.onNodeWithTag("portionAdd").assertIsEnabled().performClick()
         assertEquals(250.0, added!!, 0.0)
+        assertEquals(1, addedCount)
     }
 
     @Test
@@ -84,11 +89,12 @@ class PortionDialogTest {
                     basisGrams = 34.0,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
         // One basis unit is the offered default, so the preview starts unscaled.
+        rule.onNodeWithTag("portionTotalGrams").assertTextContains("34 g", substring = true)
         rule.onNodeWithTag("portionKcal").assertTextContains("100 kcal", substring = true)
 
         rule.onNodeWithTag("portionGrams").performTextReplacement("68")
@@ -114,7 +120,7 @@ class PortionDialogTest {
                     caffeineMg = 8.7,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -146,7 +152,7 @@ class PortionDialogTest {
                     basisGrams = 236.588,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -171,7 +177,7 @@ class PortionDialogTest {
                     packageGrams = 500.0,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -196,7 +202,7 @@ class PortionDialogTest {
                     basisGrams = 100.0,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -222,7 +228,7 @@ class PortionDialogTest {
                     fatG = null,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -246,7 +252,7 @@ class PortionDialogTest {
                     fatG = 5.0,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -271,7 +277,7 @@ class PortionDialogTest {
                     packageGrams = 500.0,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
         rule.onNodeWithTag("portionPresets").performClick()
@@ -296,7 +302,7 @@ class PortionDialogTest {
                     packageGrams = 500.0,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -333,7 +339,7 @@ class PortionDialogTest {
                     packageGrams = 100.0,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -362,7 +368,7 @@ class PortionDialogTest {
                     servingGrams = 250.0,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -388,7 +394,7 @@ class PortionDialogTest {
                     caffeineMg = 8.7,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -414,16 +420,131 @@ class PortionDialogTest {
                     basisGrams = 100.0,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
                 stateKey = "portion-recreation",
             )
         }
 
         rule.onNodeWithTag("portionGrams").performTextReplacement("68")
+        rule.onNodeWithTag("portionCountPlus").performClick()
         tester.emulateSavedInstanceStateRestore()
 
         rule.onNodeWithTag("portionGrams").assertTextContains("68")
-        rule.onNodeWithTag("portionKcal").assertTextContains("68 kcal", substring = true)
+        rule.onNodeWithTag("portionCount").assertTextContains("2")
+        rule.onNodeWithTag("portionTotalGrams").assertTextContains("136 g", substring = true)
+        rule.onNodeWithTag("portionKcal").assertTextContains("136 kcal", substring = true)
         rule.onNodeWithTag("portionAdd").assertIsEnabled()
+    }
+
+    @Test
+    fun `portion count multiplies the preview and hands back one portion and count`() {
+        var added: Pair<Double, Int>? = null
+        rule.setContent {
+            PortionDialog(
+                facts = PortionFacts(
+                    name = "Onigiri",
+                    kcal = 120.0,
+                    proteinG = 4.0,
+                    carbsG = 25.0,
+                    fatG = 1.0,
+                    basisGrams = 100.0,
+                    servingGrams = 100.0,
+                ),
+                onDismiss = {},
+                onAdd = { grams, count -> added = grams to count },
+            )
+        }
+
+        rule.onNodeWithTag("portionTotalGrams").assertTextContains("100 g", substring = true)
+        rule.onNodeWithTag("portionKcal").assertTextContains("120 kcal", substring = true)
+
+        rule.onNodeWithTag("portionCountPlus").performClick()
+        rule.onNodeWithTag("portionCount").assertTextContains("2")
+        rule.onNodeWithTag("portionTotalGrams").assertTextContains("200 g", substring = true)
+        rule.onNodeWithTag("portionKcal").assertTextContains("240 kcal", substring = true)
+        rule.onNodeWithTag("portionMacro-protein").assertTextContains("8 g", substring = true)
+        rule.onNodeWithTag("portionCountMinus").assertIsEnabled()
+
+        // Changing the one-portion weight keeps the chosen count.
+        rule.onNodeWithTag("portionPresets").performClick()
+        rule.onNodeWithTag("portionPreset-100.0").performClick()
+        rule.onNodeWithTag("portionCount").assertTextContains("2")
+        rule.onNodeWithTag("portionTotalGrams").assertTextContains("200 g", substring = true)
+
+        rule.onNodeWithTag("portionAdd").performClick()
+        assertEquals(100.0 to 2, added)
+    }
+
+    @Test
+    fun `portion count validates whole numbers in range and disables add`() {
+        rule.setContent {
+            PortionDialog(
+                facts = PortionFacts(
+                    name = "Oats",
+                    kcal = 100.0,
+                    proteinG = 10.0,
+                    carbsG = 20.0,
+                    fatG = 5.0,
+                ),
+                onDismiss = {},
+                onAdd = { _, _ -> },
+            )
+        }
+
+        for (input in listOf("", "0", "-1", "1.5", "100", "abc")) {
+            rule.onNodeWithTag("portionCount").performTextReplacement(input)
+            rule.onNodeWithTag("portionAdd").assertIsNotEnabled()
+            assertTrue(
+                "No error semantics for count '$input'",
+                rule.onNodeWithTag("portionCount").fetchSemanticsNode()
+                    .config.contains(SemanticsProperties.Error),
+            )
+        }
+
+        rule.onNodeWithTag("portionCount").performTextReplacement("3")
+        rule.onNodeWithTag("portionAdd").assertIsEnabled()
+        rule.onNodeWithTag("portionTotalGrams").assertTextContains("300 g", substring = true)
+        rule.onNodeWithTag("portionKcal").assertTextContains("300 kcal", substring = true)
+
+        // A valid count still moves the preview while the grams field is invalid;
+        // Add stays gated until both fields parse.
+        rule.onNodeWithTag("portionGrams").performTextReplacement("")
+        rule.onNodeWithTag("portionAdd").assertIsNotEnabled()
+        rule.onNodeWithTag("portionTotalGrams").assertTextContains("300 g", substring = true)
+
+        // Either stepper button re-seeds a valid count from an invalid draft.
+        rule.onNodeWithTag("portionCount").performTextReplacement("100")
+        rule.onNodeWithTag("portionCountPlus").assertIsEnabled().performClick()
+        rule.onNodeWithTag("portionCount").assertTextContains("1")
+        rule.onNodeWithTag("portionGrams").performTextReplacement("100")
+        rule.onNodeWithTag("portionAdd").assertIsEnabled()
+    }
+
+    @Test
+    fun `portion count stepper steps within its bounds`() {
+        rule.setContent {
+            PortionDialog(
+                facts = PortionFacts(
+                    name = "Oats",
+                    kcal = 100.0,
+                    proteinG = 10.0,
+                    carbsG = 20.0,
+                    fatG = 5.0,
+                ),
+                onDismiss = {},
+                onAdd = { _, _ -> },
+            )
+        }
+
+        rule.onNodeWithTag("portionCountMinus").assertIsNotEnabled()
+        rule.onNodeWithTag("portionCountPlus").assertIsEnabled().performClick()
+        rule.onNodeWithTag("portionCount").assertTextContains("2")
+        rule.onNodeWithTag("portionCountMinus").performClick()
+        rule.onNodeWithTag("portionCount").assertTextContains("1")
+        rule.onNodeWithTag("portionCountMinus").assertIsNotEnabled()
+
+        rule.onNodeWithTag("portionCount").performTextReplacement(MAX_PORTION_COUNT.toString())
+        rule.onNodeWithTag("portionCountPlus").assertIsNotEnabled()
+        rule.onNodeWithTag("portionCountMinus").assertIsEnabled()
     }
 }

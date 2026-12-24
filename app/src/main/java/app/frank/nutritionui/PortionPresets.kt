@@ -8,6 +8,13 @@ internal const val MIN_PORTION_GRAMS = 1.0
 internal const val MAX_PORTION_GRAMS = 10_000.0
 
 /**
+ * How many copies of the chosen portion one Add may append. The count expands
+ * into that many meal-item rows, so the bound keeps an accidental large entry
+ * from burying the draft; 99 still covers any real meal.
+ */
+internal const val MAX_PORTION_COUNT = 99
+
+/**
  * The grams offered as one-tap portions for a product, in display order: 100 g
  * first (the scale every label is usually read against), then the serving, the
  * package and half a package. De-duplicated by grams, so a 100 g package and the

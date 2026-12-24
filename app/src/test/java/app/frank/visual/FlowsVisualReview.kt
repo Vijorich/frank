@@ -270,7 +270,7 @@ class FlowsVisualReview {
                 // The sheet is a dialog window: field as the header (leading back,
                 // trailing submit) and the results list under it, so this capture
                 // shows the empty, focused surface.
-                FoodSearchScreen(onDismiss = {}, onPick = { _, _ -> })
+                FoodSearchScreen(onDismiss = {}, onPick = { _, _, _ -> })
             }
         }
         rule.snap("food_search_surface")

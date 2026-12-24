@@ -279,6 +279,56 @@ class MealDialogAcquireMenuTest {
     }
 
     @Test
+    fun `a scanned product added as two portions saves two separate rows`() {
+        val repo = repo()
+        val body = """
+            {"code":"9002490100070","status":"success","product":{
+             "product_name":"Energy drink","brands":"Red Bull",
+             "serving_size":"250 ml","serving_quantity":250,"serving_quantity_unit":"ml",
+             "nutriments":{"energy-kcal_100g":45,"proteins_100g":0,
+              "carbohydrates_100g":11,"fat_100g":0,
+              "caffeine_100g":0.032,"caffeine_unit":"g"}}}
+        """.trimIndent()
+        openDialog(
+            repo = repo,
+            lookup = lookup(
+                MockEngine {
+                    respond(
+                        content = body,
+                        headers = headersOf(
+                            HttpHeaders.ContentType,
+                            ContentType.Application.Json.toString(),
+                        ),
+                    )
+                },
+            ),
+            bytes = { barcodePng("9002490100070") },
+        )
+        openAcquireMenu()
+        rule.onNodeWithTag("mealScanBarcode").performClick()
+        rule.waitUntil(timeoutMillis = 5_000) {
+            rule.onAllNodesWithTag("portionDialog").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("portionCountPlus").performClick()
+        rule.onNodeWithTag("portionTotalGrams").assertTextContains("200 g", substring = true)
+        rule.onNodeWithTag("portionKcal").assertTextContains("90 kcal", substring = true)
+        rule.onNodeWithTag("portionAdd").performClick()
+        rule.onNodeWithTag("dirtySaveBar").performClick()
+
+        rule.waitUntil(timeoutMillis = 5_000) { repo.meals.value.size == 1 }
+        val meal = repo.meals.value.single()
+        val items = repo.mealItemsFor(meal.id)
+        assertEquals(2, items.size)
+        for (item in items) {
+            assertEquals(100.0, item.grams!!, 0.0)
+            assertEquals(45.0, item.calories!!, 0.0)
+            assertEquals(32.0, item.caffeineMg!!, 0.001)
+        }
+        assertEquals(64.0, meal.caffeineMg!!, 0.001)
+        assertEquals("Energy drink · Red Bull ×2", meal.description)
+    }
+
+    @Test
     fun `a server error reads as a temporary outage, not a bad connection`() {
         openDialog(
             lookup = lookup(MockEngine { respond(content = "", status = HttpStatusCode.InternalServerError) }),

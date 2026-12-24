@@ -44,7 +44,7 @@ class PortionDialogLayoutTest {
                     packageGrams = 400.0,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -101,7 +101,7 @@ class PortionDialogLayoutTest {
                     packageGrams = 900.0,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -151,7 +151,7 @@ class PortionDialogLayoutTest {
                     imageUrl = "not a url",
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -173,7 +173,7 @@ class PortionDialogLayoutTest {
                     modifiers = mapOf(FoodAmount.SODIUM to "<"),
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
