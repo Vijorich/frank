@@ -57,7 +57,7 @@ class FoodSearchScreenTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
             )
         }
@@ -74,7 +74,7 @@ class FoodSearchScreenTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
             )
         }
@@ -95,7 +95,7 @@ class FoodSearchScreenTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
             )
         }
@@ -119,7 +119,7 @@ class FoodSearchScreenTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = { dismissed = true },
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
             )
         }
@@ -144,7 +144,7 @@ class FoodSearchScreenTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
             )
         }
@@ -176,7 +176,7 @@ class FoodSearchScreenTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
             )
         }
@@ -201,7 +201,7 @@ class FoodSearchScreenTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
             )
         }
@@ -226,7 +226,7 @@ class FoodSearchScreenTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
             )
         }
@@ -262,7 +262,7 @@ class FoodSearchScreenTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
             )
         }
@@ -290,7 +290,7 @@ class FoodSearchScreenTest {
         tester.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
             )
         }
@@ -323,7 +323,7 @@ class FoodSearchScreenTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
                 clock = { nowMs },
             )
@@ -351,7 +351,7 @@ class FoodSearchScreenTest {
         tester.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
                 clock = { nowMs },
             )

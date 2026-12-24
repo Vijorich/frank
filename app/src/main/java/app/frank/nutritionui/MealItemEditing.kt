@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,12 +26,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -46,6 +49,7 @@ import app.frank.nutrition.modifierPrefix
 import app.frank.nutrition.parseLocalizedNumber
 import app.frank.ui.AnimatedValueText
 import app.frank.ui.AppButton
+import app.frank.ui.AppIconButton
 import app.frank.ui.AppSelectionMenu
 import app.frank.ui.AppTextButton
 import app.frank.ui.AppTextField
@@ -59,6 +63,7 @@ import app.frank.ui.RowMenuState
 import app.frank.ui.SelectorChevron
 import app.frank.ui.pressPosition
 import app.frank.ui.uiLocale
+import kotlin.math.floor
 import kotlinx.collections.immutable.toImmutableList
 
 @Composable
@@ -200,30 +205,32 @@ internal fun MealItemEditorDialog(
 }
 
 /** The product preview every acquisition flow shows before a portion is added:
- *  the portion selector, the grams the user ate, and a live preview of that
- *  portion (energy, macro grams, secondary nutrients). [facts] carries
- *  the label figures plus package geometry; the dialog writes nothing and hands
- *  the chosen grams to [onAdd]. The draft is saveable — a rotation mid-entry
- *  must not reset the portion.
+ *  the portion selector, a portion count, the weight of one portion and a live
+ *  preview of what will be added (total weight, energy, macro grams, secondary
+ *  nutrients). [facts] carries the label figures plus package geometry; the
+ *  dialog writes nothing and hands the chosen per-portion grams and portion count
+ *  to [onAdd]. A count above one becomes that many meal-item rows of the chosen
+ *  weight, never one row with a multiplied weight. The draft is saveable — a
+ *  rotation mid-entry must not reset the portion or its count.
  *
  *  Layout: the app's own dialog grammar — plain fields and plain rows on the
  *  dialog surface, no plate, no pills, no bars. "How much" is the portion
- *  selector above the grams field; "what you get" is the energy figure followed
- *  by one row per nutrient, label on the left rail and the portion's figure on
- *  the right edge. No row value carries maxLines/overflow, so a long figure
- *  wraps instead of ever showing an ellipsis (the energy figure is the odometer,
- *  single-line by its own contract).
+ *  selector, the per-portion weight field, and the count field; "what you get"
+ *  is the total weight and energy figures followed by one row per nutrient, label on the
+ *  left rail and the total's figure on the right edge. No row value carries
+ *  maxLines/overflow, so a long figure wraps instead of ever showing an ellipsis
+ *  (the energy figure is the odometer, single-line by its own contract).
  *
  *  Tag note: the two former dialogs carried duplicate tag sets; the merged
  *  dialog keeps the semantic set (portionDialog/…). This slice adds the preview
- *  tags (portionPresets, portionKcal, portionMacro-*) and retires
- *  portionPresetMenu with its dropdown — the second approved tag exception,
- *  recorded beside the first. */
+ *  tags (portionPresets, portionTotalGrams, portionKcal, portionMacro-*) and
+ *  retires portionPresetMenu with its dropdown — the second approved tag
+ *  exception, recorded beside the first. */
 @Composable
 internal fun PortionDialog(
     facts: PortionFacts,
     onDismiss: () -> Unit,
-    onAdd: (grams: Double) -> Unit,
+    onAdd: (grams: Double, count: Int) -> Unit,
     /** Saveable slot scoped to the product, not shared by every dialog. */
     stateKey: String = "portion-grams",
 ) {
@@ -243,9 +250,22 @@ internal fun PortionDialog(
     }
     val grams = parseLocalizedNumber(gramsState.text.toString())
         ?.takeIf { it in MIN_PORTION_GRAMS..MAX_PORTION_GRAMS }
-    // An invalid draft never divides by zero or blanks the preview: it holds the
-    // basis until a parseable portion is typed again.
-    val factor = (grams ?: basis) / basis
+    val countState = rememberSaveable(stateKey, saver = TextFieldState.Saver) {
+        TextFieldState(quantity(1.0, decimals = 0))
+    }
+    // A count is a whole number of copies: each one becomes its own meal-item row,
+    // so a fractional count would not name how many rows to append.
+    val count = parseLocalizedNumber(countState.text.toString())
+        ?.takeIf { it == floor(it) && it >= 1.0 && it <= MAX_PORTION_COUNT.toDouble() }
+        ?.toInt()
+    // What Add will write: every copy is scaled from the one-portion weight. A field
+    // still parsing keeps its own fallback (basis grams, one copy), so the other
+    // valid choice still moves the preview instead of blanking it.
+    val previewGrams = (grams ?: basis) * (count ?: 1)
+    val factor = previewGrams / basis
+    fun setCount(value: Int) {
+        countState.setTextAndPlaceCursorAtEnd(quantity(value.toDouble(), decimals = 0))
+    }
     // OFF's "<"/"~" prefix belongs to the label value, so it rides the scaled
     // figure into the row ("<0.1 g", "≈0.3 g") instead of being lost at ingest.
     fun portionValue(value: Double, decimals: Int = 1, field: String? = null): String {
@@ -327,12 +347,13 @@ internal fun PortionDialog(
                         )
                     }
                 }
-                // How much: the portion shortcut and the grams it writes, spaced
-                // like the meal editor's own fields. The selector is the app's
-                // read-only field plus its selection menu, composed the way
-                // ExpressiveDropdownItem composes them: DropdownSelector binds one
-                // label list to both the field and the menu, and this control needs
-                // a short name in the field and the grams under it in the menu.
+                // How much: the portion shortcut, the weight of one copy, and how
+                // many copies of that portion, spaced like the meal editor's own
+                // fields. The selector is the app's read-only field plus its
+                // selection menu, composed the way ExpressiveDropdownItem composes
+                // them: DropdownSelector binds one label list to both the field and
+                // the menu, and this control needs a short name in the field and
+                // the grams under it in the menu.
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.space12)) {
                     Box(
                         Modifier
@@ -401,9 +422,70 @@ internal fun PortionDialog(
                             .fillMaxWidth()
                             .testTag("portionGrams"),
                     )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.space4),
+                    ) {
+                        AppIconButton(
+                            onClick = {
+                                setCount(if (count == null) 1 else (count - 1).coerceAtLeast(1))
+                            },
+                            // An unparseable draft still recovers through either button
+                            // instead of leaving the stepper dead until the field is retyped.
+                            enabled = count == null || count > 1,
+                            modifier = Modifier.testTag("portionCountMinus"),
+                        ) {
+                            Icon(
+                                ImageVector.vectorResource(R.drawable.remove),
+                                contentDescription = stringResource(
+                                    R.string.food_portion_count_decrease,
+                                ),
+                            )
+                        }
+                        AppTextField(
+                            state = countState,
+                            label = stringResource(R.string.food_portion_count),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            isError = count == null,
+                            supportingText = if (count == null) {
+                                stringResource(
+                                    R.string.food_portion_count_error,
+                                    1,
+                                    MAX_PORTION_COUNT,
+                                )
+                            } else {
+                                null
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("portionCount"),
+                        )
+                        AppIconButton(
+                            onClick = {
+                                setCount(
+                                    if (count == null) {
+                                        1
+                                    } else {
+                                        (count + 1).coerceAtMost(MAX_PORTION_COUNT)
+                                    },
+                                )
+                            },
+                            enabled = count == null || count < MAX_PORTION_COUNT,
+                            modifier = Modifier.testTag("portionCountPlus"),
+                        ) {
+                            Icon(
+                                ImageVector.vectorResource(R.drawable.add),
+                                contentDescription = stringResource(
+                                    R.string.food_portion_count_increase,
+                                ),
+                            )
+                        }
+                    }
                 }
                 // What you get: plain rows on the dialog surface, label on the
-                // left rail and the portion's figure on the right edge. Nothing
+                // left rail and the total's figure on the right edge. Nothing
                 // here caps a line or ellipsizes, so a long figure wraps instead
                 // of being cut off.
                 Column(
@@ -412,6 +494,14 @@ internal fun PortionDialog(
                         .testTag("portionSummary"),
                     verticalArrangement = Arrangement.spacedBy(Dimens.space8),
                 ) {
+                    // The total weight is what Add writes, so it makes the count's
+                    // multiplication visible beside the energy it scales.
+                    Text(
+                        stringResource(R.string.food_portion_total_grams, quantity(previewGrams)),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("portionTotalGrams"),
+                    )
                     val nutrientRow: @Composable (String, String, String?) -> Unit =
                         { label, value, tag ->
                             Row(
@@ -593,8 +683,10 @@ internal fun PortionDialog(
         },
         confirmButton = {
             AppButton(
-                onClick = { grams?.let(onAdd) },
-                enabled = grams != null,
+                onClick = {
+                    if (grams != null && count != null) onAdd(grams, count)
+                },
+                enabled = grams != null && count != null,
                 modifier = Modifier.testTag("portionAdd"),
             ) { Text(stringResource(R.string.action_add)) }
         },

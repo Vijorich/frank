@@ -74,7 +74,7 @@ class FoodSearchResultsTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { food, _ -> picked = food },
+                onPick = { food, _, _ -> picked = food },
                 lookup = lookup,
             )
         }
@@ -115,7 +115,7 @@ class FoodSearchResultsTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
             )
         }
@@ -159,7 +159,7 @@ class FoodSearchResultsTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
             )
         }
@@ -197,7 +197,9 @@ class FoodSearchResultsTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { food, grams -> drafts += scaledFoodItem(food, grams) },
+                onPick = { food, grams, count ->
+                    drafts += scaledFoodItems(food, grams, count)
+                },
                 lookup = lookup,
             )
         }
@@ -230,6 +232,52 @@ class FoodSearchResultsTest {
     }
 
     @Test
+    fun `picking two portions appends two separate scaled rows`() {
+        val engine = MockEngine {
+            respond(
+                content = searchHitsBody(),
+                headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+            )
+        }
+        val lookup = BarcodeLookup(client = HttpClient(engine), searchLangs = { "en" })
+        val drafts = mutableListOf<MealItemInput>()
+        rule.setContent {
+            FoodSearchScreen(
+                onDismiss = {},
+                onPick = { food, grams, count ->
+                    drafts += scaledFoodItems(food, grams, count)
+                },
+                lookup = lookup,
+            )
+        }
+
+        rule.onNodeWithTag("foodSearchField").performTextInput("oats")
+        rule.onNodeWithTag("foodSearchSubmit").performClick()
+        rule.waitUntil(timeoutMillis = 5_000) {
+            rule.onAllNodesWithTag("foodSearchResult-3017620422003")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+
+        rule.onNodeWithTag("foodSearchResult-3017620422003").performClick()
+        rule.onNodeWithTag("portionGrams").performTextReplacement("50")
+        rule.onNodeWithTag("portionCountPlus").performClick()
+        rule.onNodeWithTag("portionTotalGrams").assertTextContains("100 g", substring = true)
+        rule.onNodeWithTag("portionKcal").assertTextContains("380 kcal", substring = true)
+        rule.onNodeWithTag("portionAdd").performClick()
+        // The hand-back runs after the surface's exit animation.
+        rule.waitUntil(timeoutMillis = 5_000) { drafts.size == 2 }
+
+        for (draft in drafts) {
+            assertEquals("Oats · Farm", draft.name)
+            assertEquals(50.0, draft.grams!!, 0.0)
+            assertEquals(190.0, draft.calories!!, 0.0)
+            assertEquals(6.5, draft.proteinG!!, 0.0)
+            assertEquals("search", draft.source)
+            assertEquals("3017620422003", draft.sourceId)
+        }
+    }
+
+    @Test
     fun `a failed search keeps the results already on screen`() {
         val requests = AtomicInteger()
         val engine = MockEngine {
@@ -246,7 +294,7 @@ class FoodSearchResultsTest {
         rule.setContent {
             FoodSearchScreen(
                 onDismiss = {},
-                onPick = { _, _ -> },
+                onPick = { _, _, _ -> },
                 lookup = lookup,
             )
         }

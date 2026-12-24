@@ -124,7 +124,9 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun FoodSearchScreen(
     onDismiss: () -> Unit,
-    onPick: (FoodResult, grams: Double) -> Unit,
+    /** Receives the picked product, the weight of one portion, and how many
+     *  identical portions to append as separate meal-item rows. */
+    onPick: (FoodResult, grams: Double, count: Int) -> Unit,
     lookup: BarcodeLookup = BarcodeLookup(),
     /** Test seam: the cooldown is an absolute timestamp, so only "now" is needed. */
     clock: () -> Long = System::currentTimeMillis,
@@ -461,11 +463,11 @@ internal fun FoodSearchScreen(
             facts = PortionFacts.from(food),
             onDismiss = { search.closePortion() },
             stateKey = "portion-${food.barcode}",
-            onAdd = { grams ->
+            onAdd = { grams, count ->
                 search.closePortion()
                 // The add is committed before the search collapses; the collapse only
                 // delays the hand-back to the editor, not the write.
-                collapseThen { onPick(food, grams) }
+                collapseThen { onPick(food, grams, count) }
             },
         )
     }
@@ -660,6 +662,17 @@ internal fun scaledFoodItem(food: FoodResult, grams: Double): MealItemInput {
         source = food.source,
         sourceId = food.barcode,
     )
+}
+
+/** [count] separate rows of the same picked product, each scaled to one
+ *  [grams] portion. A count above one is never one row with multiplied weight:
+ *  the diary keeps the physical portions the user added, so each row can be
+ *  edited or removed on its own. */
+internal fun scaledFoodItems(food: FoodResult, grams: Double, count: Int): List<MealItemInput> {
+    require(count in 1..MAX_PORTION_COUNT) {
+        "portion count must be between 1 and $MAX_PORTION_COUNT: $count"
+    }
+    return List(count) { scaledFoodItem(food, grams) }
 }
 
 /** Rows before the end at which the next page is requested. Zero: a page is a full

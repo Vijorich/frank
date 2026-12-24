@@ -6,6 +6,15 @@ release tags and follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Multiple portions when adding a food** - the product portion dialog now
+  takes a count alongside the chosen portion weight, shows the multiplied total
+  weight and nutrients, and adds that many separate food rows when confirmed
+  (search and barcode scan both share it); auto-generated meal descriptions
+  fold repeated food names into one counted entry. SemVer impact: MINOR (new
+  user-visible functionality).
+
 ### Changed
 
 - **Launcher icon** - refined the three-leaf Frank icon with cleaner geometry,
