@@ -83,9 +83,8 @@ internal fun DateGroupHeader(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** Month group label for the measurement history: the date is stated ONCE per group
- *  ("October 2026") and the rows below carry day + time only. Repeating the year on
- *  every row was pure noise — nothing else in the list changes that slowly. */
+/** Month group label for the measurement history: the year leads so a multi-year
+ *  list scans year first, then the month name ("2026 October"). */
 @Composable
 internal fun MonthGroupHeader(dateIso: String, locale: Locale, modifier: Modifier = Modifier) {
     DateGroupHeader(
@@ -150,10 +149,11 @@ internal fun <T> deltaVsPrevious(entries: List<T>, index: Int, value: (T) -> Dou
 }
 
 /**
- * One measurement-history row: trend glyph, day + time, change against the previous
- * record, value. The month and year live in the group header above — repeating the
- * whole date here was the last duplication in this list. One trailing overflow owns
- * the row's actions (Edit + Delete); tapping the row itself opens the editor.
+ * One measurement-history row: trend glyph, numeric day/month + time, change against
+ * the previous record, value. The year and month live in the group header above; the
+ * row keeps a compact numeric date so each entry is scannable without repeating the
+ * month name. One trailing overflow owns the row's actions (Edit + Delete); tapping
+ * the row itself opens the editor.
  */
 @Composable
 internal fun MeasurementHistoryRow(
@@ -185,7 +185,7 @@ internal fun MeasurementHistoryRow(
     Box(modifier.fillMaxWidth()) {
         ExpressiveListItem(
             headline = buildString {
-            append(NutritionFormats.formatDayMonth(dateIso, locale))
+            append(NutritionFormats.formatNumericDayMonth(dateIso, locale))
             instant?.let {
                 append(" · ")
                 append(NutritionFormats.formatTime(it, zone, is24Hour, locale))

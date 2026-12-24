@@ -27,6 +27,19 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   themed icons use the positive leaf silhouette. SemVer impact: PATCH
   (cosmetic asset change, no behavior change).
 
+### Fixed
+
+- **Body measurements** — a single weigh-in now centres the BMI card and keeps
+  the "log one more entry" hint separated from it; the weight summary no longer
+  repeats the single reading as a 7-day average, and the Statistics panel stays
+  hidden until a second logged day exists. Later statistics appear only when
+  their data supports them (forecasts need a real span and slope, averages need
+  multiple days, flat min/max ranges and the redundant "Best" streak caption
+  drop out; every remaining tile shows at once with no Show all step).
+  Measurement history group headers now lead with the year ("2026 December") and
+  rows use compact numeric dates in the locale's order ("12/24 · 6:00 PM",
+  "24.12 · 18:00"). SemVer impact: PATCH (UX bug fix, no data change).
+
 ## [0.0.1] - 2026-12-22
 
 First public release.

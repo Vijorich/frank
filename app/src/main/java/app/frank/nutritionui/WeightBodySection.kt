@@ -124,82 +124,98 @@ internal fun WeightBodySection(
                     modifier = Modifier.fillMaxWidth(),
                 )
             } else {
-                // The hint and the chart trade one slot: a single record is not a
-                // trend, and the swap between the two crossfades (DESIGN.md §3.5
-                // "Content swap").
+                // The hint fades out when the second day arrives; the chart itself
+                // crossfades into the panel below. Stack the hint and its trailing
+                // gap in a Column because a Crossfade lays its content siblings on
+                // top of each other — a bare Spacer beside the callout would collapse
+                // into it instead of separating the next card.
                 EffectsCrossfade(
                     targetState = hasTrend,
                     label = "weightChartHint",
                 ) { trend ->
                     if (!trend) {
-                        ChartNeedsMoreHint()
-                        Spacer(Modifier.height(Dimens.space16))
+                        Column {
+                            ChartNeedsMoreHint()
+                            Spacer(Modifier.height(Dimens.space16))
+                        }
                     }
                 }
                 // Chart first, zone strip under it, both in ONE panel: they answer the same
                 // question ("where am I, and where is this going") and two stacked cards
-                // split that story in half.
+                // split that story in half. The slot stays mounted while the strip exists
+                // so losing the trend crossfades the chart out; the chart's trailing gap
+                // rides inside the slot so a strip-only card keeps symmetric 24dp padding.
                 ChartZonePanel(
                     strip = zoneStrip,
                     tag = "WEIGHT",
                     units = DisplayUnits("cm", unit),
                     onZoneTap = onZoneClick,
-                    chart = if (hasTrend || zoneStrip != null) {
+                    chart = if (!hasTrend && zoneStrip == null) {
+                        null
+                    } else {
                         {
                             EffectsCrossfade(
                                 targetState = hasTrend,
                                 label = "weightChart",
                             ) { trend ->
                                 if (trend) {
-                                    val toDisplay: (Double) -> Double = remember(unit) {
-                                        { value: Double -> gramsToDisplay(value, unit) }
-                                    }
-                                    val firstPoint = trendPoints.first()
-                                    val lastPoint = trendPoints.last()
-                                    val latestValue = latest?.weightG ?: lastPoint.value
-                                    val chartDescription = stringResource(
-                                        R.string.chart_desc_weight,
-                                        formatDate(firstPoint.day),
-                                        formatDate(lastPoint.day),
-                                        stringResource(
-                                            trendDirectionRes(
-                                                firstPoint.value,
-                                                lastPoint.value,
-                                                WEIGHT_STEP_G / 2,
-                                            )
-                                        ),
-                                        formatWeight(latestValue, unit, locale, labels, weightPrecision),
-                                    )
-                                    TrendChart(
-                                        values = trendPoints,
-                                        records = records,
-                                        strength = strength,
-                                        toDisplay = toDisplay,
-                                        formatDisplay = {
+                                    Column {
+                                        val toDisplay: (Double) -> Double = remember(unit) {
+                                            { value: Double -> gramsToDisplay(value, unit) }
+                                        }
+                                        val firstPoint = trendPoints.first()
+                                        val lastPoint = trendPoints.last()
+                                        val latestValue = latest?.weightG ?: lastPoint.value
+                                        val chartDescription = stringResource(
+                                            R.string.chart_desc_weight,
+                                            formatDate(firstPoint.day),
+                                            formatDate(lastPoint.day),
+                                            stringResource(
+                                                trendDirectionRes(
+                                                    firstPoint.value,
+                                                    lastPoint.value,
+                                                    WEIGHT_STEP_G / 2,
+                                                )
+                                            ),
                                             formatWeight(
-                                                toGrams(it, unit),
+                                                latestValue,
                                                 unit,
                                                 locale,
                                                 labels,
                                                 weightPrecision,
-                                            )
-                                        },
-                                        formatDate = formatDate,
-                                        target = target,
-                                        ramp = ramp,
-                                        color = nutritionSeries().body,
-                                        contentDescription = chartDescription,
-                                        tag = "weight",
-                                        entryPulse = chartEntryPulse,
-                                    )
+                                            ),
+                                        )
+                                        TrendChart(
+                                            values = trendPoints,
+                                            records = records,
+                                            strength = strength,
+                                            toDisplay = toDisplay,
+                                            formatDisplay = {
+                                                formatWeight(
+                                                    toGrams(it, unit),
+                                                    unit,
+                                                    locale,
+                                                    labels,
+                                                    weightPrecision,
+                                                )
+                                            },
+                                            formatDate = formatDate,
+                                            target = target,
+                                            ramp = ramp,
+                                            color = nutritionSeries().body,
+                                            contentDescription = chartDescription,
+                                            tag = "weight",
+                                            entryPulse = chartEntryPulse,
+                                        )
+                                        if (zoneStrip != null) {
+                                            Spacer(Modifier.height(Dimens.space16))
+                                        }
+                                    }
                                 }
                             }
                         }
-                    } else {
-                        null
                     },
                 )
-                Spacer(Modifier.height(Dimens.space16))
                 StatsBlock(
                     stats = stats,
                     unit = unit,

@@ -4,12 +4,9 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.frank.db.TestDb
 import app.frank.db.TestStores
@@ -36,17 +33,14 @@ class BodyStatsScreenTest {
         val deps = MeasurementsScreenDeps(repo, profileRepo)
     }
 
-    private fun seedWaistWeek(f: Fixture) {
+    private fun seedWaistHistory(f: Fixture) {
         val zone = f.repo.zone()
         val today = LocalDate.now(zone)
-        f.repo.logMeasurement(
-            MetricKind.WAIST, 820.0,
-            today.minusDays(7).atTime(12, 0).atZone(zone).toInstant().toString(),
-        )
-        f.repo.logMeasurement(
-            MetricKind.WAIST, 800.0,
-            today.atTime(12, 0).atZone(zone).toInstant().toString(),
-        )
+        fun iso(daysAgo: Long) =
+            today.minusDays(daysAgo).atTime(12, 0).atZone(zone).toInstant().toString()
+        f.repo.logMeasurement(MetricKind.WAIST, 840.0, iso(10))
+        f.repo.logMeasurement(MetricKind.WAIST, 820.0, iso(7))
+        f.repo.logMeasurement(MetricKind.WAIST, 800.0, iso(0))
     }
 
     private fun assertTile(key: String, text: String) {
@@ -55,27 +49,17 @@ class BodyStatsScreenTest {
             .assertCountEquals(1)
     }
 
-    /** The grid shows its four headline tiles and keeps the rest behind one
-     *  expander; tests that assert on the tail open it first. */
-    private fun expandStats(tag: String) {
-        if (rule.onAllNodesWithTag("$tag-stats-toggle").fetchSemanticsNodes().isNotEmpty()) {
-            rule.onNodeWithTag("$tag-stats-toggle").performScrollTo().performClick()
-            rule.waitForIdle()
-        }
-    }
-
     @Test
     fun `tiles show the latest reading, deltas, extremes, median and streak`() {
         val f = Fixture()
         f.repo.updateSettings { it.copy(lengthUnit = "cm", trendSmoothing = "none") }
         f.repo.setMetricEnabled(MetricKind.WAIST, true)
-        seedWaistWeek(f)
+        seedWaistHistory(f)
         rule.setContent { MeasurementsScreen(onBack = {}, deps = f.deps) }
         rule.waitForIdle()
 
         rule.openMetricPane("metric-chip-WAIST")
         rule.waitForIdle()
-        expandStats("body-stats-WAIST")
 
         rule.onNodeWithText("Statistics").assertExists()
         rule.onNodeWithTag("metric-summary-WAIST").assertExists()
@@ -84,16 +68,20 @@ class BodyStatsScreenTest {
         rule.onNodeWithTag("stats-tile-delta_month").assertDoesNotExist()
         rule.onNodeWithTag("stats-tile-delta_year").assertDoesNotExist()
         assertTile("min", "80 cm")
-        assertTile("max", "82 cm")
-        assertTile("median", "81 cm")
+        assertTile("max", "84 cm")
+        assertTile("median", "82 cm")
         assertTile("streak", "1 day")
-        assertTile("streak", "Best: 1 day")
+        // Every tile shows at once; statistics has no Show all step.
+        rule.onNodeWithText("Show all").assertDoesNotExist()
+        // The best run equals the current run, so the caption adds nothing.
+        rule.onNodeWithTag("stats-tile-streak").onChildren()
+            .filter(hasText("Best", substring = true))
+            .assertCountEquals(0)
     }
 
     @Test
-    fun `metric sections without a zone strip still show their tiles`() {
+    fun `a single body reading hides statistics instead of restating it`() {
         val f = Fixture()
-        f.repo.updateSettings { it.copy(trendSmoothing = "none") }
         f.repo.setMetricEnabled(MetricKind.BODY_FAT, true)
         val zone = f.repo.zone()
         f.repo.logMeasurement(
@@ -106,10 +94,36 @@ class BodyStatsScreenTest {
         rule.openMetricPane("metric-chip-BODY_FAT")
         rule.waitForIdle()
 
+        rule.onNodeWithTag("metric-summary-BODY_FAT").assertExists()
+        rule.onNodeWithText("Statistics").assertDoesNotExist()
+        rule.onNodeWithTag("stats-tile-median").assertDoesNotExist()
+        rule.onNodeWithTag("stats-tile-streak").assertDoesNotExist()
+    }
+
+    @Test
+    fun `metric sections without a zone strip still show their tiles`() {
+        val f = Fixture()
+        f.repo.updateSettings { it.copy(trendSmoothing = "none") }
+        f.repo.setMetricEnabled(MetricKind.BODY_FAT, true)
+        val zone = f.repo.zone()
+        val today = LocalDate.now(zone)
+        fun iso(daysAgo: Long) =
+            today.minusDays(daysAgo).atTime(12, 0).atZone(zone).toInstant().toString()
+        f.repo.logMeasurement(MetricKind.BODY_FAT, 230.0, iso(10))
+        f.repo.logMeasurement(MetricKind.BODY_FAT, 215.0, iso(7))
+        f.repo.logMeasurement(MetricKind.BODY_FAT, 200.0, iso(0))
+        rule.setContent { MeasurementsScreen(onBack = {}, deps = f.deps) }
+        rule.waitForIdle()
+
+        rule.openMetricPane("metric-chip-BODY_FAT")
+        rule.waitForIdle()
+
         rule.onNodeWithTag("stats-tile-latest").assertDoesNotExist()
         rule.onNodeWithTag("metric-summary-BODY_FAT").assertExists()
-        rule.onNodeWithTag("stats-tile-delta_week").assertDoesNotExist()
-        assertTile("median", "20 %")
+        rule.onNodeWithTag("stats-tile-delta_week").assertExists()
+        assertTile("median", "21.5 %")
+        assertTile("min", "20 %")
+        assertTile("max", "23 %")
         assertTile("streak", "1 day")
     }
 }
