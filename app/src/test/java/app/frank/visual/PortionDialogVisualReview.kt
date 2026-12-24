@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import app.frank.nutritionui.PortionDialog
@@ -109,7 +110,7 @@ class PortionDialogVisualReview {
                     PortionDialog(
                         facts = facts,
                         onDismiss = {},
-                        onAdd = {},
+                        onAdd = { _, _ -> },
                         stateKey = "portion-review",
                     )
                 }
@@ -138,6 +139,14 @@ class PortionDialogVisualReview {
         // clipped mid macro row here, so this capture is the acceptance shot.
         setDialog(oats)
         rule.snap("portion_360")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp")
+    fun `two portions on a phone window`() {
+        setDialog(oats)
+        rule.onNodeWithTag("portionCountPlus").performClick()
+        rule.snap("portion_two_portions_360")
     }
 
     @Test

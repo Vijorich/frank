@@ -320,8 +320,8 @@ internal fun MealDialog(
             lookup = barcodeLookup,
             searchBarState = foodSearchBarState,
             onDismiss = { draft.foodSearchOpen = false },
-            onPick = { food, grams ->
-                draft.applyItemDrafts(draft.itemDrafts + scaledFoodItem(food, grams))
+            onPick = { food, grams, count ->
+                draft.applyItemDrafts(draft.itemDrafts + scaledFoodItems(food, grams, count))
                 draft.foodSearchOpen = false
             },
         )
@@ -331,8 +331,8 @@ internal fun MealDialog(
             facts = PortionFacts.from(food),
             onDismiss = { barcode.clearFood() },
             stateKey = "portion-${food.barcode}",
-            onAdd = { grams ->
-                draft.applyItemDrafts(draft.itemDrafts + scaledFoodItem(food, grams))
+            onAdd = { grams, count ->
+                draft.applyItemDrafts(draft.itemDrafts + scaledFoodItems(food, grams, count))
                 barcode.clearFood()
             },
         )

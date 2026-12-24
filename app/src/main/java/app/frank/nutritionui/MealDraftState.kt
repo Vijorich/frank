@@ -16,6 +16,7 @@ import app.frank.nutrition.MealItemInput
 import app.frank.nutrition.MealVariation
 import app.frank.nutrition.NutritionRepository
 import app.frank.nutrition.defaultTime
+import app.frank.nutrition.generatedMealDescription
 import app.frank.nutrition.logManualMeal
 import app.frank.nutrition.logZone
 import app.frank.ui.uiLocale
@@ -157,14 +158,17 @@ internal class MealDraftState(
     /** Replace the draft's food rows and refill the untouched nutrient fields from
      *  their sums; a description the user has not written yet follows the row names. */
     fun applyItemDrafts(next: List<MealItemInput>) {
-        val previousGenerated = itemDrafts.joinToString(", ") { it.name }.trim()
+        val previousGenerated = generatedMealDescription(itemDrafts)
+        // Meals logged before counted folding carry "A, A" auto descriptions; an
+        // item edit keeps following those instead of treating them as hand-written.
+        val previousRepeated = itemDrafts.joinToString(", ") { it.name }.trim()
         itemDrafts = next
         itemsChanged = true
         if (next.isEmpty()) return
         next.fieldSums(locale).forEach { (field, value) -> fillIfUntouched(field, value) }
         val currentDesc = descriptionText.trim()
-        if (currentDesc.isBlank() || currentDesc == previousGenerated) {
-            val generated = next.joinToString(", ") { it.name }.trim()
+        if (currentDesc.isBlank() || currentDesc == previousGenerated || currentDesc == previousRepeated) {
+            val generated = generatedMealDescription(next)
             if (generated.isNotBlank()) description.setTextAndPlaceCursorAtEnd(generated)
         }
     }

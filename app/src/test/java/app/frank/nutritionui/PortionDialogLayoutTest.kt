@@ -44,7 +44,7 @@ class PortionDialogLayoutTest {
                     packageGrams = 400.0,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -63,6 +63,33 @@ class PortionDialogLayoutTest {
                 "row bottom ${macroRow.bottom}, viewport bottom ${body.bottom}",
             macroRow.bottom <= body.bottom,
         )
+    }
+
+    @Test
+    fun `portion controls read selector, weight, count, then total`() {
+        rule.setContent {
+            PortionDialog(
+                facts = PortionFacts(
+                    name = "Onigiri",
+                    kcal = 120.0,
+                    proteinG = 4.0,
+                    carbsG = 25.0,
+                    fatG = 1.0,
+                    basisGrams = 100.0,
+                    servingGrams = 100.0,
+                ),
+                onDismiss = {},
+                onAdd = { _, _ -> },
+            )
+        }
+
+        val selector = rule.onNodeWithTag("portionPresets").fetchSemanticsNode().boundsInRoot
+        val weight = rule.onNodeWithTag("portionGrams").fetchSemanticsNode().boundsInRoot
+        val count = rule.onNodeWithTag("portionCount").fetchSemanticsNode().boundsInRoot
+        val total = rule.onNodeWithTag("portionTotalGrams").fetchSemanticsNode().boundsInRoot
+        assertTrue("weight must follow the selector", selector.bottom <= weight.top)
+        assertTrue("count must follow the weight", weight.bottom <= count.top)
+        assertTrue("total must follow the count", count.bottom <= total.top)
     }
 
     @Test
@@ -101,7 +128,7 @@ class PortionDialogLayoutTest {
                     packageGrams = 900.0,
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -151,7 +178,7 @@ class PortionDialogLayoutTest {
                     imageUrl = "not a url",
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 
@@ -173,7 +200,7 @@ class PortionDialogLayoutTest {
                     modifiers = mapOf(FoodAmount.SODIUM to "<"),
                 ),
                 onDismiss = {},
-                onAdd = {},
+                onAdd = { _, _ -> },
             )
         }
 

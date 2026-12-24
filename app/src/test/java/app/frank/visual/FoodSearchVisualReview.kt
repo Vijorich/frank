@@ -81,7 +81,7 @@ class FoodSearchVisualReview {
         val lookup = BarcodeLookup(client = HttpClient(engine), searchLangs = { "en" })
         rule.setContent {
             ReviewChrome(mode = mode) {
-                FoodSearchScreen(onDismiss = {}, onPick = { _, _ -> }, lookup = lookup)
+                FoodSearchScreen(onDismiss = {}, onPick = { _, _, _ -> }, lookup = lookup)
             }
         }
         rule.onNodeWithTag("foodSearchField").performTextInput("oats")
