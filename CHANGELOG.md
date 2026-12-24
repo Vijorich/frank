@@ -21,7 +21,8 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   hidden until a second logged day exists. Later statistics appear only when
   their data supports them (forecasts need a real span and slope, averages need
   multiple days, flat min/max ranges and the redundant "Best" streak caption
-  drop out). SemVer impact: PATCH (UX bug fix, no data change).
+  drop out; every remaining tile shows at once with no Show all step).
+  SemVer impact: PATCH (UX bug fix, no data change).
 
 ## [0.0.1] - 2026-12-22
 

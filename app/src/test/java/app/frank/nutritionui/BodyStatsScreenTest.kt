@@ -4,12 +4,9 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.frank.db.TestDb
 import app.frank.db.TestStores
@@ -52,15 +49,6 @@ class BodyStatsScreenTest {
             .assertCountEquals(1)
     }
 
-    /** The grid shows its four headline tiles and keeps the rest behind one
-     *  expander; tests that assert on the tail open it first. */
-    private fun expandStats(tag: String) {
-        if (rule.onAllNodesWithTag("$tag-stats-toggle").fetchSemanticsNodes().isNotEmpty()) {
-            rule.onNodeWithTag("$tag-stats-toggle").performScrollTo().performClick()
-            rule.waitForIdle()
-        }
-    }
-
     @Test
     fun `tiles show the latest reading, deltas, extremes, median and streak`() {
         val f = Fixture()
@@ -72,7 +60,6 @@ class BodyStatsScreenTest {
 
         rule.openMetricPane("metric-chip-WAIST")
         rule.waitForIdle()
-        expandStats("body-stats-WAIST")
 
         rule.onNodeWithText("Statistics").assertExists()
         rule.onNodeWithTag("metric-summary-WAIST").assertExists()
@@ -84,8 +71,8 @@ class BodyStatsScreenTest {
         assertTile("max", "84 cm")
         assertTile("median", "82 cm")
         assertTile("streak", "1 day")
-        // Five tiles fit the compact grid without a Show all expander.
-        rule.onNodeWithTag("body-stats-WAIST-stats-toggle").assertDoesNotExist()
+        // Every tile shows at once; statistics has no Show all step.
+        rule.onNodeWithText("Show all").assertDoesNotExist()
         // The best run equals the current run, so the caption adds nothing.
         rule.onNodeWithTag("stats-tile-streak").onChildren()
             .filter(hasText("Best", substring = true))
@@ -130,7 +117,6 @@ class BodyStatsScreenTest {
 
         rule.openMetricPane("metric-chip-BODY_FAT")
         rule.waitForIdle()
-        expandStats("body-stats-BODY_FAT")
 
         rule.onNodeWithTag("stats-tile-latest").assertDoesNotExist()
         rule.onNodeWithTag("metric-summary-BODY_FAT").assertExists()

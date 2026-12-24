@@ -10,18 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import app.frank.R
 import app.frank.nutrition.DisplayUnits
@@ -37,13 +31,11 @@ import app.frank.nutrition.fromGrams
 import app.frank.nutrition.unitLabels
 import app.frank.nutrition.weightRulerStep
 import app.frank.nutrition.weightUnitLabel
-import app.frank.ui.AppFilledTonalButton
 import app.frank.ui.CalloutInline
 import app.frank.ui.DataPanel
 import app.frank.ui.Dimens
 import app.frank.ui.FrankTextStyles
 import app.frank.ui.LocalWidthClass
-import app.frank.ui.VerticalDisclosure
 import app.frank.ui.WidthClass
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -429,48 +421,14 @@ internal fun StatsBlock(
     )
 }
 
-/** Tiles shown before the expander: the first [StatsPrimaryTiles] entries of a block's
- *  priority order carry the decision; the rest (forecasts, extremes, streaks) are one
- *  tap away instead of a wall of numbers. */
-private const val StatsPrimaryTiles = 4
-
 @Composable
 internal fun StatsGrid(tiles: ImmutableList<StatsTileSpec>, title: String, tag: String) {
     if (tiles.isEmpty()) return
-    var expanded by rememberSaveable(tag) { mutableStateOf(false) }
-    val columns = if (LocalWidthClass.current == WidthClass.COMPACT) 2 else 3
     DataPanel(Modifier.testTag(tag)) {
-        // The block's 8dp cadence is spelled out per pair instead of a spacedBy:
-        // the expander's disclosure stays a composed child while it collapses,
-        // and a parent-arranged gap would survive the whole animation and snap
-        // only at disposal (phantom padding, DESIGN.md §3.5 "Disclosures"). The
-        // button↔rows gap rides inside the disclosure's clipped bounds.
         Column(Modifier.fillMaxWidth()) {
             SectionTitle(title)
             Spacer(Modifier.height(Dimens.space8))
-            // A folded tail that fits one row shows immediately: a "Show all"
-            // tap to reveal a single row costs more than the row itself.
-            if (tiles.size <= StatsPrimaryTiles + columns) {
-                StatsTileRows(tiles)
-            } else {
-                StatsTileRows(tiles.take(StatsPrimaryTiles))
-                val extra = tiles.drop(StatsPrimaryTiles)
-                Spacer(Modifier.height(Dimens.space8))
-                AppFilledTonalButton(
-                    onClick = { expanded = !expanded },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("$tag-stats-toggle"),
-                    leadingIcon = ImageVector.vectorResource(
-                        if (expanded) R.drawable.keyboard_arrow_up else R.drawable.keyboard_arrow_down
-                    ),
-                ) {
-                    Text(stringResource(if (expanded) R.string.action_show_less else R.string.action_show_all))
-                }
-                VerticalDisclosure(visible = expanded, leadingGap = Dimens.space8) {
-                    StatsTileRows(extra)
-                }
-            }
+            StatsTileRows(tiles)
         }
     }
 }
