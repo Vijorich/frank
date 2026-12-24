@@ -215,8 +215,8 @@ internal fun MealItemEditorDialog(
  *
  *  Layout: the app's own dialog grammar — plain fields and plain rows on the
  *  dialog surface, no plate, no pills, no bars. "How much" is the portion
- *  selector and count above the per-portion weight field; "what you get" is the
- *  total weight and energy figures followed by one row per nutrient, label on the
+ *  selector, the per-portion weight field, and the count field; "what you get"
+ *  is the total weight and energy figures followed by one row per nutrient, label on the
  *  left rail and the total's figure on the right edge. No row value carries
  *  maxLines/overflow, so a long figure wraps instead of ever showing an ellipsis
  *  (the energy figure is the odometer, single-line by its own contract).
@@ -347,8 +347,8 @@ internal fun PortionDialog(
                         )
                     }
                 }
-                // How much: the portion shortcut, how many copies of that portion,
-                // and the weight of one copy, spaced like the meal editor's own
+                // How much: the portion shortcut, the weight of one copy, and how
+                // many copies of that portion, spaced like the meal editor's own
                 // fields. The selector is the app's read-only field plus its
                 // selection menu, composed the way ExpressiveDropdownItem composes
                 // them: DropdownSelector binds one label list to both the field and
@@ -398,6 +398,30 @@ internal fun PortionDialog(
                             },
                         )
                     }
+                    AppTextField(
+                        state = gramsState,
+                        label = stringResource(R.string.food_portion_grams),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        isError = grams == null,
+                        supportingText = if (grams == null) stringResource(
+                            R.string.ruler_invalid_range,
+                            quantity(MIN_PORTION_GRAMS, decimals = 0),
+                            quantity(MAX_PORTION_GRAMS, decimals = 0),
+                        ) else null,
+                        // Trailing unit like every other numeric field: M3 suffixes
+                        // collapse when the field is empty, a trailing slot does not.
+                        trailingIcon = {
+                            Text(
+                                stringResource(R.string.unit_g),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("portionGrams"),
+                    )
                     Row(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -459,30 +483,6 @@ internal fun PortionDialog(
                             )
                         }
                     }
-                    AppTextField(
-                        state = gramsState,
-                        label = stringResource(R.string.food_portion_grams),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        isError = grams == null,
-                        supportingText = if (grams == null) stringResource(
-                            R.string.ruler_invalid_range,
-                            quantity(MIN_PORTION_GRAMS, decimals = 0),
-                            quantity(MAX_PORTION_GRAMS, decimals = 0),
-                        ) else null,
-                        // Trailing unit like every other numeric field: M3 suffixes
-                        // collapse when the field is empty, a trailing slot does not.
-                        trailingIcon = {
-                            Text(
-                                stringResource(R.string.unit_g),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("portionGrams"),
-                    )
                 }
                 // What you get: plain rows on the dialog surface, label on the
                 // left rail and the total's figure on the right edge. Nothing
