@@ -45,8 +45,32 @@ class IconResourcesTest {
     @Test
     fun `launcher background color resolves`() {
         assertEquals(
-            -0xc494dc, // 0xFF3B6B24
+            0xFF17330C.toInt(),
             app().getColor(R.color.ic_launcher_background)
+        )
+    }
+
+    @Test
+    fun `monochrome silhouette matches foreground geometry`() {
+        fun paths(res: Int): List<String> {
+            val parser = app().resources.getXml(res)
+            val out = mutableListOf<String>()
+            while (parser.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                if (parser.eventType == org.xmlpull.v1.XmlPullParser.START_TAG &&
+                    parser.name == "path"
+                ) {
+                    parser.getAttributeValue(
+                        "http://schemas.android.com/apk/res/android",
+                        "pathData"
+                    )?.let(out::add)
+                }
+            }
+            return out
+        }
+
+        assertEquals(
+            paths(R.drawable.ic_launcher_foreground),
+            paths(R.drawable.ic_launcher_monochrome)
         )
     }
 

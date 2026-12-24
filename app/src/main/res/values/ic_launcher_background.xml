@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#3B6B24</color>
+    <!-- Deep forest ground for the v6 launcher mark. -->
+    <color name="ic_launcher_background">#17330C</color>
 </resources>

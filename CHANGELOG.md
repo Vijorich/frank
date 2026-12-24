@@ -4,6 +4,15 @@ All notable changes to Frank are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions match the
 release tags and follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **Launcher icon** - refined the three-leaf Frank icon with cleaner geometry,
+  a deeper forest ground and a lime, chartreuse and warm ivory leaf ramp;
+  themed icons use the positive leaf silhouette. SemVer impact: PATCH
+  (cosmetic asset change, no behavior change).
+
 ## [0.0.1] - 2026-12-22
 
 First public release.
@@ -48,4 +57,5 @@ First public release.
   signed pre-release builds for `main` pushes (release commits skipped), and
   F-Droid listing metadata.
 
+[Unreleased]: https://github.com/Vijorich/frank/compare/0.0.1...HEAD
 [0.0.1]: https://github.com/Vijorich/frank/releases/tag/0.0.1
