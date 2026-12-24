@@ -22,7 +22,9 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   their data supports them (forecasts need a real span and slope, averages need
   multiple days, flat min/max ranges and the redundant "Best" streak caption
   drop out; every remaining tile shows at once with no Show all step).
-  SemVer impact: PATCH (UX bug fix, no data change).
+  Measurement history group headers now lead with the year ("2026 December") and
+  rows use compact numeric dates in the locale's order ("12/24 · 6:00 PM",
+  "24.12 · 18:00"). SemVer impact: PATCH (UX bug fix, no data change).
 
 ## [0.0.1] - 2026-12-22
 

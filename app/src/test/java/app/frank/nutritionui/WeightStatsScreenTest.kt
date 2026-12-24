@@ -1,6 +1,7 @@
 package app.frank.nutritionui
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.hasText
@@ -66,6 +67,25 @@ class WeightStatsScreenTest {
         rule.onNodeWithText("Statistics").assertDoesNotExist()
         rule.onNodeWithTag("stats-tile-median").assertDoesNotExist()
         rule.onNodeWithText("Target", substring = true).assertExists()
+    }
+
+    @Test
+    fun `history groups by year then month and rows use numeric dates`() {
+        val f = Fixture()
+        val zone = f.repo.zone()
+        fun iso(year: Int, month: Int, day: Int, hour: Int) =
+            LocalDate.of(year, month, day).atTime(hour, 0).atZone(zone).toInstant().toString()
+        val older = f.repo.logWeight(90_000.0, iso(2025, 12, 10, 8)).entry
+        val newer = f.repo.logWeight(88_000.0, iso(2026, 12, 24, 6)).entry
+        rule.setContent { MeasurementsScreen(onBack = {}, deps = f.deps) }
+
+        rule.awaitTag("weight-summary")
+        rule.onNodeWithText("2026 December").assertExists()
+        rule.onNodeWithText("2025 December").assertExists()
+        rule.onNodeWithTag("weight-row-${newer.id}")
+            .assertTextContains("12/24", substring = true)
+        rule.onNodeWithTag("weight-row-${older.id}")
+            .assertTextContains("12/10", substring = true)
     }
 
     @Test

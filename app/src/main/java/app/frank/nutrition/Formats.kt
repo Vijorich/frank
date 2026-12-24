@@ -30,7 +30,9 @@ object NutritionFormats {
     private data class FormatterKey(val pattern: String, val locale: Locale)
 
     private val formatters = ConcurrentHashMap<FormatterKey, DateTimeFormatter>()
+    private val paddedShortPatterns = ConcurrentHashMap<Locale, String>()
     private val paddedShortDates = ConcurrentHashMap<Locale, DateTimeFormatter>()
+    private val numericDayMonths = ConcurrentHashMap<Locale, DateTimeFormatter>()
     private val dayMonths = ConcurrentHashMap<Locale, DateTimeFormatter>()
 
     private fun formatterOf(pattern: String, locale: Locale): DateTimeFormatter =
@@ -78,18 +80,22 @@ object NutritionFormats {
      * Cached per locale: this runs for every history row's date label, and the
      * pattern rewrite compiles two regexes.
      */
-    private fun paddedLocalizedShortDate(locale: Locale): DateTimeFormatter =
-        paddedShortDates.getOrPut(locale) {
+    private fun paddedLocalizedShortPattern(locale: Locale): String =
+        paddedShortPatterns.getOrPut(locale) {
             val pattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern(
                 FormatStyle.SHORT, null, IsoChronology.INSTANCE, locale,
             )
-            val padded = pattern.split("'").mapIndexed { index, chunk ->
+            pattern.split("'").mapIndexed { index, chunk ->
                 // Odd chunks are quoted literals; only pad outside them.
                 if (index % 2 == 1) chunk else chunk
                     .replace(SingleDayField, "dd")
                     .replace(SingleMonthField, "MM")
             }.joinToString("'")
-            formatterOf(padded, locale)
+        }
+
+    private fun paddedLocalizedShortDate(locale: Locale): DateTimeFormatter =
+        paddedShortDates.getOrPut(locale) {
+            formatterOf(paddedLocalizedShortPattern(locale), locale)
         }
 
     /**
@@ -182,19 +188,34 @@ object NutritionFormats {
     fun timeFormatter(locale: Locale, is24Hour: Boolean): DateTimeFormatter =
         formatterOf(if (is24Hour) "HH:mm" else "h:mm a", locale)
 
-    /** "October 2026" — the group label the history lists use, so each row can carry
-     *  day + time only instead of repeating the whole date. */
+    /** "2026 October" — the group label the history lists use. The year leads so a
+     *  multi-year history scans year first, then month; each row carries the numeric
+     *  day/month + time instead of repeating the date. */
     fun formatMonthYear(dateIso: String, locale: Locale): String {
         val date = runCatching { LocalDate.parse(dateIso) }.getOrNull() ?: return dateIso
-        return date.format(formatterOf("LLLL yyyy", locale))
+        return date.format(formatterOf("yyyy LLLL", locale))
     }
 
-    /** "15 Oct" — the day the history rows carry under a [formatMonthYear] header.
-     *  The order is the locale's own (see [localizedDayMonth]). */
+    /** "15 Oct" — the named day-month label widget chart axes use. The order is
+     *  the locale's own (see [localizedDayMonth]). */
     fun formatDayMonth(dateIso: String, locale: Locale): String {
         val date = runCatching { LocalDate.parse(dateIso) }.getOrNull() ?: return dateIso
         return date.format(localizedDayMonth(locale))
     }
+
+    /** "12/24" (en-US) or "24.12" (ru) — the numeric day-month label the measurement
+     *  history rows carry under a [formatMonthYear] header. The order and separators
+     *  come from the locale's own SHORT date pattern with the year removed, zero-padded
+     *  like the rest of the app's short dates so adjacent days keep one width. */
+    fun formatNumericDayMonth(dateIso: String, locale: Locale): String {
+        val date = runCatching { LocalDate.parse(dateIso) }.getOrNull() ?: return dateIso
+        return date.format(numericDayMonth(locale))
+    }
+
+    private fun numericDayMonth(locale: Locale): DateTimeFormatter =
+        numericDayMonths.getOrPut(locale) {
+            formatterOf(withoutYear(paddedLocalizedShortPattern(locale)), locale)
+        }
 
     /**
      * `HH:mm`, or `h:mm a` when [is24Hour] is false. [locale] supplies the

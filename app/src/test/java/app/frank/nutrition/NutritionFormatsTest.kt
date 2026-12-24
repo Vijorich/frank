@@ -178,18 +178,27 @@ class NutritionFormatsTest {
     @Test
     fun `history headers and rows format a full ISO date`() {
         val iso = "2026-10-15"
-        assertEquals("October 2026", NutritionFormats.formatMonthYear(iso, en))
-        // The day-month order is the locale's own, not a hardcoded "d MMM": en-US
-        // writes the month first, ru the day.
+        assertEquals("2026 October", NutritionFormats.formatMonthYear(iso, en))
+        val ruHeader = NutritionFormats.formatMonthYear(iso, ru)
+        assertTrue(ruHeader.startsWith("2026"))
+        assertTrue(ruHeader.contains("октябр", ignoreCase = true))
+        // Measurement rows carry a numeric, zero-padded day/month in the locale's
+        // own short-date order instead of repeating the month name.
+        assertEquals("12/24", NutritionFormats.formatNumericDayMonth("2026-12-24", en))
+        assertEquals("24.12", NutritionFormats.formatNumericDayMonth("2026-12-24", ru))
+        assertEquals("01/09", NutritionFormats.formatNumericDayMonth("2026-01-09", en))
+        assertEquals("09.01", NutritionFormats.formatNumericDayMonth("2026-01-09", ru))
+        assertEquals("09/01", NutritionFormats.formatNumericDayMonth("2026-01-09", Locale.UK))
+        // Widget chart axes keep the named day-month label.
         assertEquals("Oct 15", NutritionFormats.formatDayMonth(iso, en))
         assertEquals("15 окт.", NutritionFormats.formatDayMonth(iso, ru))
-        assertTrue(NutritionFormats.formatMonthYear(iso, ru).contains("2026"))
     }
 
     @Test
     fun `history date formatters fall back to the raw string`() {
         assertEquals("garbage", NutritionFormats.formatMonthYear("garbage", en))
         assertEquals("garbage", NutritionFormats.formatDayMonth("garbage", en))
+        assertEquals("garbage", NutritionFormats.formatNumericDayMonth("garbage", en))
     }
 
     @Test
