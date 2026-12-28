@@ -90,6 +90,9 @@ class RecipeDetailScreenDeps(
     /** Diary zone: the menu-plan week in MenuPlan uses it, so "today" in the plan
      *  dialog must not silently follow the device zone instead. */
     val zone: () -> java.time.ZoneId = { java.time.ZoneId.systemDefault() },
+    /** Today for the plan dialog's seven-day choices; tests pin a fixed date so
+     *  the picked day does not depend on when the suite runs. */
+    val today: () -> java.time.LocalDate = { java.time.LocalDate.now(zone()) },
 ) {
     companion object {
         fun fromGraph() = RecipeDetailScreenDeps(
@@ -157,7 +160,7 @@ fun RecipeDetailScreen(
         },
         onKeepTopHint = vm::keepTopHint,
         onToggleFavorite = vm::toggleFavorite,
-        zone = deps.zone(),
+        today = deps.today(),
     )
 }
 
@@ -178,8 +181,8 @@ internal fun RecipeDetailContent(
     onMergeTopHint: () -> Unit,
     onKeepTopHint: () -> Unit,
     onToggleFavorite: () -> Unit,
+    today: java.time.LocalDate,
     modifier: Modifier = Modifier,
-    zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
 ) {
     val products = state.products
     val recipe = state.recipe
@@ -474,7 +477,7 @@ internal fun RecipeDetailContent(
     if (planning && recipe != null) {
         RecipePlanDialog(
             recipeTitle = recipe.title,
-            today = remember(zone) { java.time.LocalDate.now(zone) },
+            today = today,
             onConfirm = onPlan,
             onDismiss = onDismissPlanning,
         )
