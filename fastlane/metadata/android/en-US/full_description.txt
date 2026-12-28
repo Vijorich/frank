@@ -21,10 +21,11 @@ Meal, water, evening-review, weekly-digest and measurement reminders, each on it
 BACKUP, EXPORT AND IMPORT
 Create encrypted full backups with a password, schedule automatic backups to a folder you choose, export or import CSV history from MyFitnessPal and Cronometer, and export any day as a PDF.
 
-WIDGETS, DEEP LINKS AND LOCALIZATION
-A home-screen progress widget, frank://app deep links, a weight-logging shortcut, English and Russian, light and dark themes with Material 3 Expressive styling, plus AMOLED and wallpaper-based colors.
+CHAT WIDGETS, DEEP LINKS AND LOCALIZATION
+Live data cards in coach chat, frank://app deep links, a weight-logging shortcut, English and Russian, light and dark themes with Material 3 Expressive styling, plus AMOLED and wallpaper-based colors.
 
 FREE SOFTWARE
-Frank is licensed under the GNU GPL-3.0-or-later. Source code and privacy policy: https://github.com/Vijorich/frank
+Frank is licensed under the GNU GPL-3.0-or-later. Source code: https://github.com/Vijorich/frank
+Privacy policy: https://github.com/Vijorich/frank/blob/main/PRIVACY.md
 
 Frank provides general nutrition and lifestyle information, not medical advice, diagnosis or treatment. Consult a qualified professional for medical decisions.

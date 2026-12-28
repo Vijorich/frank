@@ -39,6 +39,13 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   Measurement history group headers now lead with the year ("2026 December") and
   rows use compact numeric dates in the locale's order ("12/24 · 6:00 PM",
   "24.12 · 18:00"). SemVer impact: PATCH (UX bug fix, no data change).
+- **Store listing and license notices** — removed the nonexistent home-screen
+  widget claim from the store listing (the live data cards are chat widgets),
+  dropped trailing periods from the short descriptions, linked the privacy
+  policy directly, added the project copyright/GPL notice and MIT notices
+  for the JTokkit, SLF4J API and Checker Framework qualifier components.
+  SemVer impact: PATCH (listing, documentation and notice metadata only; no
+  behavior change).
 
 ## [0.0.1] - 2026-12-22
 

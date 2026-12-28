@@ -195,20 +195,32 @@ After restoring on a new device, re-add your key under Settings → AI and model
 - `:benchmark` — the Macrobenchmark/baseline-profile harness (Gradle-managed
   emulator, no rooted device needed); `app/src/release/generated/baselineProfiles/`
   holds the committed startup profile.
-- `fastlane/metadata/android/` holds store listing metadata, icons and screenshots
-  for en-US and ru-RU.
+- `fastlane/metadata/android/` holds store listing texts for en-US and ru-RU and
+  the icon, feature graphic and phone screenshots in en-US (F-Droid falls back to
+  en-US for other locales).
 
 ## License
 
 Frank is free software: you can redistribute it and/or modify it under the terms
 of the GNU General Public License as published by the Free Software Foundation,
 either version 3 of the License, or (at your option) any later version. See
-[LICENSE](LICENSE).
+[LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+Copyright (C) 2026 Viktor Antonov (Vijorich).
+
+The launcher icon and launcher art in `app/src/main/res/`, and the store icon,
+feature graphic and screenshots in `fastlane/`, are original project assets
+released under the same license.
 
 ## Third-party notices
 
 - **Rubik** (`app/src/main/res/font/rubik.ttf`, `rubik_italic.ttf`), Copyright
   2015 The Rubik Project Authors, is bundled under the SIL Open Font License 1.1
   (`app/src/main/assets/licenses/OFL-1.1.txt`).
+- **JTokkit** (`com.knuddels:jtokkit`), Copyright (c) 2023 Knuddels, Philip
+  Muller, **SLF4J API** (`org.slf4j:slf4j-api`), Copyright (c) 2004-2023 QOS.ch,
+  and **Checker Framework qualifiers** (`org.checkerframework:checker-qual`),
+  Copyright 2004-present by the Checker Framework developers, are MIT-licensed;
+  the notices are in `app/src/main/assets/licenses/MIT.txt`.
 - **Open Food Facts** product data is used under ODbL / CC BY-SA and attributed
   in the app (About and the food-search surfaces).
