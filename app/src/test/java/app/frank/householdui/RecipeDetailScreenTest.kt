@@ -40,8 +40,11 @@ import java.time.ZoneOffset
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
+// Phone-height viewport: the default 320x470dp Robolectric window clips the date
+// picker's last week rows (unplaced day cells), so choosing a day that landed in
+// them silently did nothing on those dates.
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "w360dp-h800dp")
 class RecipeDetailScreenTest {
 
     @get:Rule
@@ -440,14 +443,17 @@ class RecipeDetailScreenTest {
     fun `planning day and slot survive state restoration`() {
         val (r, id) = seed()
         val zone = ZoneId.of("UTC")
-        val tomorrow = LocalDate.now(zone).plusDays(1)
+        // Pinned mid-month day: the picker renders only the month it opens on, so
+        // a wall-clock "tomorrow" is unselectable on the last day of a month.
+        val today = LocalDate.of(2026, 12, 15)
+        val tomorrow = today.plusDays(1)
         val tester = StateRestorationTester(rule)
         tester.setContent {
             FrankTheme {
                 RecipeDetailScreen(
                     recipeId = id,
                     onBack = {},
-                    deps = RecipeDetailScreenDeps(r, zone = { zone }),
+                    deps = RecipeDetailScreenDeps(r, zone = { zone }, today = { today }),
                 )
             }
         }
