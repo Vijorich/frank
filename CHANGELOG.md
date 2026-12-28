@@ -26,6 +26,16 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   a deeper forest ground and a lime, chartreuse and warm ivory leaf ramp;
   themed icons use the positive leaf silhouette. SemVer impact: PATCH
   (cosmetic asset change, no behavior change).
+- **Launcher and notification icons** - adopted the v7 safe-margin macro mark:
+  the three-leaf outer radius is trimmed to 31dp for a full 2dp reserve inside
+  the adaptive safe zone while the 10.5 hole, 5.8 channels and 2.6/1.2 fillets
+  keep small-size legibility; the leaves keep their intentional 50/30/20 macro
+  sectors and a matching three-leaf notification small icon replaces the legacy
+  single leaf. Website, store icon and social share image use the same mark;
+  the store feature graphic is rebuilt in the landing-page style around the
+  mark, the "Your day, told straight." headline and the Diary, Household,
+  Coach and Health Connect tags. SemVer impact: PATCH (cosmetic asset change,
+  no behavior change).
 
 ### Fixed
 
