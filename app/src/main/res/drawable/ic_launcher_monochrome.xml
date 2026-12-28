@@ -4,16 +4,16 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Themed-icon silhouette of the v6 mark: the same three leaves in white,
-         so the channels and centre hole stay transparent. Extent r 32.5 stays
-         inside the 33dp safe zone. -->
+    <!-- Themed-icon silhouette of the v7 safe-margin macro mark: the same three
+         leaves in white, so the channels and centre hole stay transparent.
+         Outer radius 31 leaves 2.0dp inside the 33dp safe zone. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M 56.9 43.042 L 56.9 24.61 A 2.6 2.6 0 0 1 59.978 22.055 A 32.5 32.5 0 0 1 59.978 85.945 A 2.6 2.6 0 0 1 56.9 83.39 L 56.9 64.958 A 1.2 1.2 0 0 1 57.679 63.834 A 10.5 10.5 0 0 0 57.679 44.166 A 1.2 1.2 0 0 1 56.9 43.042 Z" />
+        android:pathData="M 56.9 43.042 L 56.9 26.138 A 2.6 2.6 0 0 1 60.004 23.587 A 31 31 0 0 1 60.004 84.413 A 2.6 2.6 0 0 1 56.9 81.862 L 56.9 64.958 A 1.2 1.2 0 0 1 57.679 63.834 A 10.5 10.5 0 0 0 57.679 44.166 A 1.2 1.2 0 0 1 56.9 43.042 Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M 51.1 64.958 L 51.1 83.39 A 2.6 2.6 0 0 1 48.022 85.945 A 32.5 32.5 0 0 1 21.771 49.814 A 2.6 2.6 0 0 1 25.152 47.676 L 42.682 53.372 A 1.2 1.2 0 0 1 43.51 54.46 A 10.5 10.5 0 0 0 50.321 63.834 A 1.2 1.2 0 0 1 51.1 64.958 Z" />
+        android:pathData="M 51.1 64.958 L 51.1 81.862 A 2.6 2.6 0 0 1 47.996 84.413 A 31 31 0 0 1 23.22 50.312 A 2.6 2.6 0 0 1 26.605 48.148 L 42.682 53.372 A 1.2 1.2 0 0 1 43.51 54.46 A 10.5 10.5 0 0 0 50.321 63.834 A 1.2 1.2 0 0 1 51.1 64.958 Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M 44.474 47.856 L 26.945 42.16 A 2.6 2.6 0 0 1 25.465 38.443 A 32.5 32.5 0 0 1 48.022 22.055 A 2.6 2.6 0 0 1 51.1 24.61 L 51.1 43.042 A 1.2 1.2 0 0 1 50.321 44.166 A 10.5 10.5 0 0 0 45.784 47.462 A 1.2 1.2 0 0 1 44.474 47.856 Z" />
+        android:pathData="M 44.474 47.856 L 28.397 42.632 A 2.6 2.6 0 0 1 26.931 38.892 A 31 31 0 0 1 47.996 23.587 A 2.6 2.6 0 0 1 51.1 26.138 L 51.1 43.042 A 1.2 1.2 0 0 1 50.321 44.166 A 10.5 10.5 0 0 0 45.784 47.462 A 1.2 1.2 0 0 1 44.474 47.856 Z" />
 </vector>
