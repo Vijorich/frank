@@ -66,14 +66,19 @@ class MenuPlanScreenTest {
 
     /** A day other than today inside the screen's current week. Only called for
      *  screens built with `deps()` without a nutrition repo, so the week starts on
-     *  the locale's first day (MenuPlanViewModel.week's null-setting branch);
-     *  "tomorrow" falls outside the week on its last day. */
+     *  the locale's first day (MenuPlanViewModel.week's null-setting branch).
+     *  The date picker opens on today's month and renders only that month's day
+     *  cells, so keep the target in the same month; a week that straddles a month
+     *  boundary can leave no other same-month day, and then today is the only
+     *  on-screen cell to confirm. */
     private fun otherDayInCurrentWeek(): LocalDate {
         val todayDate = LocalDate.now(zone)
         val start = todayDate.with(
             TemporalAdjusters.previousOrSame(WeekFields.of(Locale.getDefault()).firstDayOfWeek)
         )
-        return if (start == todayDate) start.plusDays(1) else start
+        return (0L..6L).map { start.plusDays(it) }
+            .firstOrNull { it != todayDate && it.month == todayDate.month }
+            ?: todayDate
     }
 
     private fun setScreen(deps: MenuPlanScreenDeps) {
