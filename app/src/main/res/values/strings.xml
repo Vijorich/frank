@@ -1156,6 +1156,7 @@
     <string name="meta_separator">%1$s · %2$s</string>
     <string name="reminders_pause_resume">Resume now</string>
     <string name="notif_channel_meal">Meal reminders</string>
+    <string name="notif_channel_chat_turn">Coach replies</string>
     <string name="health_write_failed">The app could not save your changes to device storage. It keeps retrying. While this message shows, exported backups may be outdated.</string>
     <string name="write_failed_text">Changes could not be saved to device storage. The app keeps retrying.</string>
     <string name="notif_channel_water">Water reminders</string>
@@ -1169,12 +1170,12 @@
     <string name="notif_evening_text">Log anything you missed</string>
     <string name="notif_weekly_title">Weekly summary</string>
     <string name="notif_weekly_text_generic">Time for your weekly review. Open the app to see the summary</string>
-    <string name="notif_action_log_meal">Log a meal</string>
-    <string name="notif_action_open_chat">Open chat</string>
-    <string name="notif_action_ask_coach">Ask coach</string>
-    <string name="notif_action_add_water">Add water</string>
-    <string name="notif_action_water_glass">Drink a glass (%1$s)</string>
-    <string name="notif_action_snooze">Snooze 30 min</string>
+    <string name="notif_action_log_meal">Meal</string>
+    <string name="notif_action_open_chat">Chat</string>
+    <string name="notif_action_ask_coach">Coach</string>
+    <string name="notif_action_add_water">Water</string>
+    <string name="notif_action_water_glass">Drink</string>
+    <string name="notif_action_snooze">Snooze</string>
     <string name="notif_action_log_measurement">Log check-in</string>
     <string name="notif_channel_measurement">Weekly check-in reminders</string>
     <string name="notif_channel_oneshot">One-time reminders</string>

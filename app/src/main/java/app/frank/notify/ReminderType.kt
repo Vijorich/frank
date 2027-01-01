@@ -39,7 +39,7 @@ enum class ReminderType(
     val titleRes: Int?,
     val deepLink: String?,
     val importance: Int?,
-    /** Whether the posted notification offers "snooze 30 min". */
+    /** Whether the posted notification offers a snooze action. */
     val snoozable: Boolean,
 ) {
     MEAL(

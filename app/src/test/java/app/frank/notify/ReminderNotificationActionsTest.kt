@@ -78,6 +78,16 @@ class ReminderNotificationActionsTest {
         runBlocking {
             receiver.handleReminder(context, type, requestCode, mealType, oneShotId, snoozedMessage, snooze)
         }
+        // SystemUI shows at most three actions; a fourth is silently dropped.
+        shadowOf(context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+            .allNotifications
+            .forEach { notification ->
+                assertTrue(
+                    "notification offers at most three actions: " +
+                        "${notification.actions?.map { it.title }}",
+                    (notification.actions?.size ?: 0) <= 3,
+                )
+            }
     }
 
     private fun postedNotification(): Notification? =
@@ -152,7 +162,7 @@ class ReminderNotificationActionsTest {
         )
         // The snooze action rides along on every interactive nudge.
         assertEquals(
-            listOf("Drink a glass (250 ml)", "Snooze 30 min"),
+            listOf("Drink", "Snooze"),
             notification.actions.map { it.title },
         )
         val broadcast = shadowOf(notification.actions[0].actionIntent).savedIntent
@@ -177,7 +187,7 @@ class ReminderNotificationActionsTest {
         val meal = postedNotification()
         assertNotNull(meal)
         assertEquals(
-            listOf("Log a meal", "Snooze 30 min"),
+            listOf("Meal", "Snooze"),
             meal!!.actions.map { it.title },
         )
     }
@@ -204,7 +214,7 @@ class ReminderNotificationActionsTest {
             shadowOf(notification!!.contentIntent).savedIntent.data.toString(),
         )
         assertEquals(
-            listOf("Log a meal", "Open chat", "Snooze 30 min"),
+            listOf("Meal", "Chat", "Snooze"),
             notification.actions.map { it.title },
         )
         assertEquals(
@@ -224,7 +234,7 @@ class ReminderNotificationActionsTest {
             shadowOf(notification!!.contentIntent).savedIntent.data.toString(),
         )
         assertEquals(
-            listOf("Log a meal", "Add water", "Snooze 30 min"),
+            listOf("Meal", "Water", "Snooze"),
             notification.actions.map { it.title },
         )
         assertEquals(
@@ -556,7 +566,7 @@ class ReminderNotificationActionsTest {
             post(ReminderType.MEAL, aiEnabled = false)
             val meal = postedNotification()!!
             assertEquals(
-                listOf("Log a meal", "Snooze 30 min"),
+                listOf("Meal", "Snooze"),
                 meal.actions.map { it.title },
             )
             assertNull(meal.extras.getString(Notification.EXTRA_TEXT))
@@ -647,5 +657,135 @@ class ReminderNotificationActionsTest {
         val fired = shadowOf(alarms.single().operation).savedIntent
         assertEquals("unknown_future_type", fired.getStringExtra(ReminderReceiver.EXTRA_TYPE))
         assertTrue(fired.getBooleanExtra(ReminderReceiver.EXTRA_SNOOZE, false))
+    }
+
+    @Test
+    fun `meal notification with ai and a prompt offers meal coach and snooze`() {
+        seedSettings(ReminderSettings(chatPrompt = "Ask about dinner"))
+        try {
+            post(ReminderType.MEAL, requestCode = 205)
+            val notification = postedNotification()
+            assertNotNull(notification)
+            assertEquals(
+                listOf("Meal", "Coach", "Snooze"),
+                notification!!.actions.map { it.title },
+            )
+            assertEquals(
+                "frank://app/chats?draft=Ask%20about%20dinner",
+                shadowOf(notification.actions[1].actionIntent).savedIntent.data.toString(),
+            )
+            assertEquals(
+                NotificationActionReceiver.ACTION_SNOOZE,
+                shadowOf(notification.actions[2].actionIntent).savedIntent.action,
+            )
+        } finally {
+            clearSettings()
+        }
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-rRU")
+    fun `russian notification action labels stay short and keep every action`() {
+        seedSettings(ReminderSettings(chatPrompt = "Dinner idea"))
+        try {
+            post(ReminderType.MEAL, requestCode = 205)
+            val meal = postedNotification()
+            assertNotNull(meal)
+            assertEquals(
+                listOf("Еда", "Коуч", "Позже"),
+                meal!!.actions.map { it.title },
+            )
+            clearPostedNotifications()
+
+            post(ReminderType.WATER, requestCode = 105)
+            val water = postedNotification()
+            assertNotNull(water)
+            assertEquals(
+                listOf("Выпить", "Позже"),
+                water!!.actions.map { it.title },
+            )
+            for (notification in listOf(meal, water)) {
+                notification.actions.forEach { action ->
+                    // Regression guard for the multi-action (3-button) labels,
+                    // which ellipsize when long. MEASUREMENT is intentionally
+                    // exempt: it is a single full-width action kept long.
+                    assertTrue(
+                        "action label must not truncate: ${action.title}",
+                        action.title.toString().length <= 8,
+                    )
+                }
+            }
+        } finally {
+            clearSettings()
+        }
+    }
+
+    @Test
+    fun `snooze action round trip keeps the original slot notification id`() {
+        seedSettings(ReminderSettings(mealEnabled = true, chatPrompt = "Ask about dinner"))
+        try {
+            val originalRequestCode = 205
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val expectedId = ReminderReceiver.notificationIdFor(originalRequestCode)
+            post(ReminderType.MEAL, requestCode = originalRequestCode)
+            val original = postedNotification()
+            assertNotNull(original)
+            assertNotNull(shadowOf(manager).getNotification(expectedId))
+            val snoozeAction = original!!.actions.single {
+                it.title == context.getString(R.string.notif_action_snooze)
+            }
+            val snoozeIntent = shadowOf(snoozeAction.actionIntent).savedIntent
+            assertEquals(NotificationActionReceiver.ACTION_SNOOZE, snoozeIntent.action)
+            assertEquals(
+                originalRequestCode,
+                snoozeIntent.getIntExtra(ReminderReceiver.EXTRA_REQUEST_CODE, -1),
+            )
+            assertEquals(
+                expectedId,
+                snoozeIntent.getIntExtra(ReminderReceiver.EXTRA_NOTIFICATION_ID, -1),
+            )
+
+            // Drive the real snooze action: it dismisses the notification and
+            // arms the later fire.
+            NotificationActionReceiver(
+                nutritionRepo = { error("a snooze never reads the diary") },
+                appStartup = { error("a snooze never waits for startup") },
+            ).onReceive(context, snoozeIntent)
+            assertNull(shadowOf(manager).getNotification(expectedId))
+            val snoozeAlarm = shadowOf(alarmManager).scheduledAlarms.single {
+                shadowOf(it.operation).savedIntent
+                    .getBooleanExtra(ReminderReceiver.EXTRA_SNOOZE, false)
+            }
+            assertEquals(
+                ReminderScheduler.SNOOZE_REQUEST_BASE + originalRequestCode,
+                shadowOf(snoozeAlarm.operation).requestCode,
+            )
+            val fired = shadowOf(snoozeAlarm.operation).savedIntent
+            assertEquals(
+                originalRequestCode,
+                fired.getIntExtra(ReminderReceiver.EXTRA_REQUEST_CODE, -1),
+            )
+
+            // The snoozed fire delivers the message the armed alarm carries.
+            post(
+                ReminderType.fromWire(
+                    fired.getStringExtra(ReminderReceiver.EXTRA_TYPE),
+                )!!,
+                requestCode = fired.getIntExtra(ReminderReceiver.EXTRA_REQUEST_CODE, -1),
+                mealType = fired.getStringExtra(ReminderReceiver.EXTRA_MEAL_TYPE),
+                oneShotId = fired.getStringExtra(ReminderReceiver.EXTRA_ONESHOT_ID),
+                snoozedMessage = fired.getStringExtra(ReminderReceiver.EXTRA_ONESHOT_MESSAGE),
+                snooze = fired.getBooleanExtra(ReminderReceiver.EXTRA_SNOOZE, false),
+            )
+            val snoozed = shadowOf(manager).getNotification(expectedId)
+            assertNotNull(snoozed)
+            assertEquals(
+                listOf("Meal", "Coach", "Snooze"),
+                snoozed!!.actions.map { it.title },
+            )
+        } finally {
+            clearSettings()
+        }
     }
 }

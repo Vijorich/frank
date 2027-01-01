@@ -126,8 +126,12 @@ class ReminderScheduler(private val context: Context) {
 
     /** Arms one snoozed fire for [wire], [minutes] from now. The wire is carried
      *  as given, so a snooze taken on a notification another version posted still
-     *  re-arms. No-op when a snooze of the same slot is already pending (the same
-     *  request code replaces it — the newest "later" wins). */
+     *  re-arms. The alarm PendingIntent code is stable per slot
+     *  ([SNOOZE_REQUEST_BASE] + slot) and outside [allRequestCodes], while the
+     *  fired intent carries the original slot [requestCode] back so the snoozed
+     *  fire keeps the original notification id instead of drifting upward. No-op
+     *  when a snooze of the same slot is already pending (the same request code
+     *  replaces it — the newest "later" wins). */
     fun scheduleSnooze(
         wire: String,
         mealType: String?,
@@ -146,7 +150,7 @@ class ReminderScheduler(private val context: Context) {
                 code,
                 reminderIntent(
                     wire,
-                    code,
+                    requestCode,
                     mealType = mealType,
                     oneShotId = oneShotId,
                     oneShotMessage = message,

@@ -418,69 +418,6 @@ class ReminderSettingsStoreTest {
     }
 
     @Test
-    fun `apply cadence preset is one update and leaves other reminders untouched`() {
-        var updates = 0
-        val store = ReminderSettingsStore(context) { _, _ -> updates++ }
-        store.restore(
-            ReminderSettings(
-                waterEnabled = true,
-                waterHours = listOf(9, 14, 20),
-                weeklyEnabled = true,
-                weeklyHour = 11,
-                weeklyDayOfWeek = 5,
-                measurementEnabled = true,
-                measurementHour = 8,
-                measurementMinute = 15,
-                measurementDayOfWeek = 2,
-                chatPrompt = "Keep me",
-            )
-        )
-        updates = 0
-
-        store.applyCadencePreset(
-            mealEnabled = true,
-            mealTimes = MealReminder.DEFAULTS,
-            eveningEnabled = true,
-            eveningHour = ReminderSettings.DEFAULT_EVENING_HOUR,
-            eveningMinute = ReminderSettings.DEFAULT_EVENING_MINUTE,
-        )
-        assertEquals(1, updates)
-        val on = store.settings.value
-        assertTrue(on.mealEnabled)
-        assertEquals(MealReminder.DEFAULTS, on.mealTimes)
-        assertTrue(on.eveningEnabled)
-        assertEquals(ReminderSettings.DEFAULT_EVENING_HOUR, on.eveningHour)
-        assertEquals(ReminderSettings.DEFAULT_EVENING_MINUTE, on.eveningMinute)
-        assertTrue(on.waterEnabled)
-        assertEquals(listOf(9, 14, 20), on.waterHours)
-        assertTrue(on.weeklyEnabled)
-        assertEquals(11, on.weeklyHour)
-        assertEquals(5, on.weeklyDayOfWeek)
-        assertTrue(on.measurementEnabled)
-        assertEquals(8, on.measurementHour)
-        assertEquals(15, on.measurementMinute)
-        assertEquals(2, on.measurementDayOfWeek)
-        assertEquals("Keep me", on.chatPrompt)
-
-        // Persisted through one blob.
-        val reloaded = ReminderSettingsStore(context) { _, _ -> }
-        assertEquals(on, reloaded.settings.value)
-
-        // Off turns only the two toggles off and preserves configured times.
-        store.applyCadencePreset(mealEnabled = false, eveningEnabled = false)
-        assertEquals(2, updates)
-        val off = store.settings.value
-        assertFalse(off.mealEnabled)
-        assertFalse(off.eveningEnabled)
-        assertEquals(MealReminder.DEFAULTS, off.mealTimes)
-        assertEquals(ReminderSettings.DEFAULT_EVENING_HOUR, off.eveningHour)
-        assertEquals(ReminderSettings.DEFAULT_EVENING_MINUTE, off.eveningMinute)
-        assertTrue(off.waterEnabled)
-        assertTrue(off.weeklyEnabled)
-        assertTrue(off.measurementEnabled)
-    }
-
-    @Test
     fun `pause date round trips, clears and gates isPausedAt`() {
         val store = freshStore()
         val zone = java.time.ZoneId.systemDefault()

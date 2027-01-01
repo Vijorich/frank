@@ -13,7 +13,6 @@ import app.frank.R
 import app.frank.STARTUP_READY_TIMEOUT_MS
 import app.frank.di.AppStartup
 import app.frank.nutrition.NutritionRepository
-import app.frank.nutrition.formatQuantity
 import app.frank.nutrition.parseInstantOrNull
 import app.frank.nutrition.todayInTz
 import app.frank.settings.UiPrefs
@@ -137,8 +136,8 @@ class ReminderReceiver(
             // carried message): nothing to post, but the flow continues — the
             // cleanup below still retires the slot and re-arms.
             buildNotification(
-                context, type, ready, settings, id, mealType, oneShotId, snoozedMessage,
-                aiEnabled,
+                context, type, ready, settings, id, requestCode, mealType, oneShotId,
+                snoozedMessage, aiEnabled,
             )?.let { safeNotify(context, id, it) }
         }
 
@@ -261,12 +260,15 @@ class ReminderReceiver(
         }
     }
 
+    /** [requestCode] is the slot's original request code: the snooze action carries
+     *  it so a snoozed fire reuses the same notification id instead of drifting. */
     private fun buildNotification(
         context: Context,
         type: ReminderType?,
         dataReady: Boolean,
         settings: ReminderSettings,
         notificationId: Int,
+        requestCode: Int,
         mealType: String?,
         oneShotId: String?,
         snoozedMessage: String?,
@@ -339,17 +341,15 @@ class ReminderReceiver(
         when (type) {
             ReminderType.MEAL -> {
                 // The meal reminder offers coach paths only while AI is enabled.
+                // Android shows at most three actions and ellipsizes long labels:
+                // with a configured prompt the pre-drafted ask-coach action
+                // supersedes plain open-chat, so Snooze always stays visible.
                 builder.addAction(
                     0,
                     context.getString(R.string.notif_action_log_meal),
                     linkPendingIntent(context, DEEP_LINK_MEAL, REQUEST_ACTION_LOG_MEAL),
                 )
                 if (aiEnabled) {
-                    builder.addAction(
-                        0,
-                        context.getString(R.string.notif_action_open_chat),
-                        linkPendingIntent(context, DEEP_LINK_CHATS, REQUEST_ACTION_OPEN_CHAT),
-                    )
                     if (settings.chatPrompt.isNotBlank()) {
                         builder.addAction(
                             0,
@@ -361,24 +361,20 @@ class ReminderReceiver(
                                 REQUEST_ACTION_ASK_COACH,
                             ),
                         )
+                    } else {
+                        builder.addAction(
+                            0,
+                            context.getString(R.string.notif_action_open_chat),
+                            linkPendingIntent(context, DEEP_LINK_CHATS, REQUEST_ACTION_OPEN_CHAT),
+                        )
                     }
                 }
             }
 
             ReminderType.WATER -> {
-                // The glass the quick-log action writes: the label states its size
-                // from the one constant that defines it, in the notification's locale.
-                val glassMl = formatQuantity(
-                    NutritionRepository.QUICK_WATER_ML.toDouble(),
-                    context.resources.configuration.locales[0],
-                    decimals = 0,
-                )
                 builder.addAction(
                     0,
-                    context.getString(
-                        R.string.notif_action_water_glass,
-                        context.getString(R.string.value_ml, glassMl),
-                    ),
+                    context.getString(R.string.notif_action_water_glass),
                     quickWaterPendingIntent(context, notificationId),
                 )
             }
@@ -421,7 +417,7 @@ class ReminderReceiver(
                 0,
                 context.getString(R.string.notif_action_snooze),
                 snoozePendingIntent(
-                    context, type, mealType, notificationId, oneShotId, oneShotMessage, notificationId,
+                    context, type, mealType, requestCode, oneShotId, oneShotMessage, notificationId,
                 ),
             )
         }

@@ -36,6 +36,11 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   mark, the "Your day, told straight." headline and the Diary, Household,
   Coach and Health Connect tags. SemVer impact: PATCH (cosmetic asset change,
   no behavior change).
+- **Reminder notification actions** - action labels are now single short words
+  ("Meal", "Chat", "Coach", "Water", "Drink", "Snooze") in English and Russian so
+  SystemUI no longer truncates them, and a notification never offers more than
+  three actions (a configured meal prompt replaces the plain chat button, keeping
+  Snooze visible). SemVer impact: PATCH (notification copy and action fix).
 
 ### Fixed
 
@@ -56,6 +61,12 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   for the JTokkit, SLF4J API and Checker Framework qualifier components.
   SemVer impact: PATCH (listing, documentation and notice metadata only; no
   behavior change).
+- **Reminder scheduling** — snoozing a reminder now reuses the original slot's
+  notification id instead of drifting to a new one on every snooze. SemVer
+  impact: PATCH (reminder behavior fix).
+- **Chat-turn notification** — now uses Frank's notification icon and its own
+  "Coach replies" channel name instead of the system chat icon and the in-app
+  title. SemVer impact: PATCH (notification appearance fix).
 
 ## [0.0.1] - 2026-12-22
 

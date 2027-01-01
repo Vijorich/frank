@@ -276,6 +276,28 @@ class ReminderSchedulerTest {
     }
 
     @Test
+    fun `snooze alarm uses a per-slot pending intent code and the original request code`() {
+        val scheduler = ReminderScheduler(context)
+        repeat(2) {
+            scheduler.scheduleSnooze(
+                ReminderType.MEAL.wire,
+                MealReminder.TYPE_LUNCH,
+                requestCode = 205,
+                oneShotId = null,
+                message = null,
+                minutes = 30,
+            )
+            val alarm = shadowOf(alarmManager).scheduledAlarms.single()
+            val pending = shadowOf(alarm.operation)
+            assertEquals(ReminderScheduler.SNOOZE_REQUEST_BASE + 205, pending.requestCode)
+            val fired = pending.savedIntent
+            assertEquals(205, fired.getIntExtra(ReminderReceiver.EXTRA_REQUEST_CODE, -1))
+            assertEquals(MealReminder.TYPE_LUNCH, fired.getStringExtra(ReminderReceiver.EXTRA_MEAL_TYPE))
+            assertTrue(fired.getBooleanExtra(ReminderReceiver.EXTRA_SNOOZE, false))
+        }
+    }
+
+    @Test
     fun `snoozed fires survive a settings re-arm`() {
         val scheduler = ReminderScheduler(context)
         scheduler.scheduleSnooze(

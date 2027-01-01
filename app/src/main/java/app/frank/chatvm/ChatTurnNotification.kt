@@ -16,7 +16,7 @@ object ChatTurnNotification {
     fun createChannel(context: Context) {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            context.getString(R.string.turn_notification_title),
+            context.getString(R.string.notif_channel_chat_turn),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
             setShowBadge(false)
@@ -38,7 +38,7 @@ object ChatTurnNotification {
             null
         }
         return NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_notify_chat)
+            .setSmallIcon(R.drawable.ic_stat_frank)
             .setContentTitle(context.getString(R.string.turn_notification_title))
             .setContentText(context.getString(R.string.turn_notification_text))
             .setContentIntent(contentPendingIntent)

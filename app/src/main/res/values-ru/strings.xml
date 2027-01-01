@@ -1199,6 +1199,7 @@
     <string name="meta_separator">%1$s · %2$s</string>
     <string name="reminders_pause_resume">Возобновить сейчас</string>
     <string name="notif_channel_meal">Напоминания о еде</string>
+    <string name="notif_channel_chat_turn">Ответы коуча</string>
     <string name="health_write_failed">Не удалось сохранить изменения в хранилище устройства. Приложение продолжает попытки. Пока это сообщение отображается, экспортированные копии могут быть устаревшими.</string>
     <string name="write_failed_text">Не удалось сохранить изменения в хранилище устройства. Приложение повторяет попытку.</string>
     <string name="notif_channel_water">Напоминания о воде</string>
@@ -1212,12 +1213,12 @@
     <string name="notif_evening_text">Запишите всё, что пропустили</string>
     <string name="notif_weekly_title">Недельная сводка</string>
     <string name="notif_weekly_text_generic">Время недельного обзора. Откройте приложение, чтобы увидеть сводку</string>
-    <string name="notif_action_log_meal">Записать приём пищи</string>
-    <string name="notif_action_open_chat">Открыть чат</string>
-    <string name="notif_action_ask_coach">Спросить коуча</string>
-    <string name="notif_action_add_water">Добавить воду</string>
-    <string name="notif_action_water_glass">Выпить стакан (%1$s)</string>
-    <string name="notif_action_snooze">Отложить на 30 минут</string>
+    <string name="notif_action_log_meal">Еда</string>
+    <string name="notif_action_open_chat">Чат</string>
+    <string name="notif_action_ask_coach">Коуч</string>
+    <string name="notif_action_add_water">Вода</string>
+    <string name="notif_action_water_glass">Выпить</string>
+    <string name="notif_action_snooze">Позже</string>
     <string name="notif_action_log_measurement">Записать замеры</string>
     <string name="notif_channel_measurement">Напоминания о недельных замерах</string>
     <string name="notif_channel_oneshot">Разовые напоминания</string>

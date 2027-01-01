@@ -263,29 +263,6 @@ class ReminderSettingsStore(
         update { it.copy(eveningEnabled = enabled, eveningHour = hour, eveningMinute = minute) }
     }
 
-    /**
-     * Applies a meal/evening cadence preset in one serialized [update] so the chosen
-     * cadence persists once and re-arms once through the store's [onSettingsChanged].
-     * Water, weekly, measurement and all other fields are left untouched. Null meal
-     * times / evening times keep the current values (Off turns only the two toggles off
-     * without rewriting the user's configured times).
-     */
-    fun applyCadencePreset(
-        mealEnabled: Boolean,
-        mealTimes: List<MealReminder>? = null,
-        eveningEnabled: Boolean,
-        eveningHour: Int? = null,
-        eveningMinute: Int? = null,
-    ) = update { current ->
-        current.copy(
-            mealEnabled = mealEnabled,
-            mealTimes = mealTimes ?: current.mealTimes,
-            eveningEnabled = eveningEnabled,
-            eveningHour = eveningHour ?: current.eveningHour,
-            eveningMinute = eveningMinute ?: current.eveningMinute,
-        )
-    }
-
     fun setWeekly(enabled: Boolean, hour: Int, dayOfWeek: Int = _settings.value.weeklyDayOfWeek) {
         update {
             it.copy(
