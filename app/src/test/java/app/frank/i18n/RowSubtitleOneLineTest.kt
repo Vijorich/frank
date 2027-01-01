@@ -64,7 +64,7 @@ class RowSubtitleOneLineTest {
         // Backup → restore/import rows (glyph, no trailing).
         "backup_restore_row_desc" to "list_icon",
         "backup_import_row_desc" to "list_icon",
-        // Reminders → evening review and the weekly check-in (no leading glyph).
+        // Reminders → evening reminder and the weekly check-in (no leading glyph).
         "reminders_evening_desc" to "toggle",
         "reminders_measurement_desc" to "toggle",
         // Reminders → rows with a trailing schedule glyph.

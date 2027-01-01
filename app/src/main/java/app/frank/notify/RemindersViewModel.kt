@@ -44,7 +44,7 @@ sealed interface ReminderDialog {
     /** The coach prompt sent from a meal notification. */
     data object ChatPrompt : ReminderDialog
 
-    /** The evening-review body override. */
+    /** The evening-reminder body override. */
     data object EveningPrompt : ReminderDialog
 
     data object AddOneShot : ReminderDialog
@@ -311,7 +311,7 @@ class RemindersViewModel(
 
     fun setChatPrompt(text: String) = store.setChatPrompt(text)
 
-    /** Body override for the evening-review notification. */
+    /** Body override for the evening-reminder notification. */
     fun setEveningPrompt(text: String) = store.setEveningChatPrompt(text)
 
     /** Same picker contract as the weekly toggle: ON previews immediately but

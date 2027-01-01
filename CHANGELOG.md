@@ -36,11 +36,19 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   mark, the "Your day, told straight." headline and the Diary, Household,
   Coach and Health Connect tags. SemVer impact: PATCH (cosmetic asset change,
   no behavior change).
-- **Reminder notification actions** - action labels are now single short words
-  ("Meal", "Chat", "Coach", "Water", "Drink", "Snooze") in English and Russian so
-  SystemUI no longer truncates them, and a notification never offers more than
-  three actions (a configured meal prompt replaces the plain chat button, keeping
-  Snooze visible). SemVer impact: PATCH (notification copy and action fix).
+- **Reminder notification actions** - every reminder now shows at most two
+  concise verb buttons in English and Russian: meal and evening reminders offer
+  "Log" and "Snooze" ("Записать" and "Отложить"), water offers "Drink" and
+  "Snooze" ("Выпить" and "Отложить"), and the check-in offers "Log" ("Записать").
+  The meal chat shortcut and the evening water shortcut are gone; a configured
+  meal prompt still appears in the notification body. SemVer impact: PATCH
+  (notification copy and action fix).
+- **Evening reminder copy** - the evening group is now called "Evening reminder"
+  ("Вечернее напоминание"), with the notification title "How did today go?"
+  ("Как прошёл день?"), channel "Evening reminders" ("Вечерние напоминания"),
+  and the meal and evening message fields are both "Reminder message" ("Текст
+  напоминания") with descriptions saying where each is shown. SemVer impact:
+  PATCH (copy only).
 
 ### Fixed
 
@@ -64,6 +72,9 @@ release tags and follow [Semantic Versioning](https://semver.org/).
 - **Reminder scheduling** — snoozing a reminder now reuses the original slot's
   notification id instead of drifting to a new one on every snooze. SemVer
   impact: PATCH (reminder behavior fix).
+- **Auto-backup notifications** — background backup notifications now respect
+  the app notification toggle and the Android 13+ notification permission and
+  fail safely instead of throwing. SemVer impact: PATCH (notification fix).
 - **Chat-turn notification** — now uses Frank's notification icon and its own
   "Coach replies" channel name instead of the system chat icon and the in-app
   title. SemVer impact: PATCH (notification appearance fix).

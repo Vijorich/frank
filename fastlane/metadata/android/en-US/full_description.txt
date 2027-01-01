@@ -16,7 +16,7 @@ HEALTH CONNECT
 With your permission, Frank imports health and fitness data such as steps, sleep, exercise, heart rate, weight, body composition, hydration, nutrition and vitals, and can export weight, hydration, body fat and nutrition back to Health Connect. Every data type is optional and can be revoked at any time.
 
 REMINDERS
-Meal, water, evening-review, weekly-digest and measurement reminders, each on its own notification channel, with snooze, pause-until and exact-alarm fallbacks.
+Meal, water, evening-reminder, weekly-digest and measurement reminders, each on its own notification channel, with snooze, pause-until and exact-alarm fallbacks.
 
 BACKUP, EXPORT AND IMPORT
 Create encrypted full backups with a password, schedule automatic backups to a folder you choose, export or import CSV history from MyFitnessPal and Cronometer, and export any day as a PDF.

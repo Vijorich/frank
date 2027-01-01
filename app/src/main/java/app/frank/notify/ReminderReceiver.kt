@@ -121,7 +121,7 @@ class ReminderReceiver(
         if (snooze && !snoozeStillWanted(settings, type)) return
 
         // Meal and water nudges are diary-aware: skip when the diary already says
-        // the user did the thing. Evening review and the weekly digest are about
+        // the user did the thing. Evening reminders and the weekly digest are about
         // the day as a whole and stay unconditional. A store that is not ready in
         // the bounded window lets the reminder through — a nudge the diary cannot
         // vouch for is still due.
@@ -233,7 +233,7 @@ class ReminderReceiver(
                         repo.waterOn(today).sumOf { it.amountMl } >= goal
                 }
 
-                // Evening review, the digests, one-shots and the pause expiry are
+                // Evening reminders, the digests, one-shots and the pause expiry are
                 // about the day or a promise, not a nudge; an unknown type has no
                 // diary gate to answer either.
                 ReminderType.EVENING,
@@ -297,8 +297,8 @@ class ReminderReceiver(
 
             ReminderType.WATER -> null
 
-            // The evening prompt is its own field now: one draft for the
-            // coach-facing meal path, another for the evening review text.
+            // The evening prompt is its own field: one message is shown as the
+            // meal reminder notification body, another as the evening reminder body.
             ReminderType.EVENING ->
                 settings.eveningChatPrompt.ifBlank { context.getString(R.string.notif_evening_text) }
 
@@ -340,35 +340,15 @@ class ReminderReceiver(
 
         when (type) {
             ReminderType.MEAL -> {
-                // The meal reminder offers coach paths only while AI is enabled.
-                // Android shows at most three actions and ellipsizes long labels:
-                // with a configured prompt the pre-drafted ask-coach action
-                // supersedes plain open-chat, so Snooze always stays visible.
+                // At most two concise verb actions: Log here plus the Snooze
+                // every snoozable type gets below. The optional coach prompt
+                // stays in the body text; tapping the notification also opens
+                // the meal screen.
                 builder.addAction(
                     0,
                     context.getString(R.string.notif_action_log_meal),
                     linkPendingIntent(context, DEEP_LINK_MEAL, REQUEST_ACTION_LOG_MEAL),
                 )
-                if (aiEnabled) {
-                    if (settings.chatPrompt.isNotBlank()) {
-                        builder.addAction(
-                            0,
-                            context.getString(R.string.notif_action_ask_coach),
-                            linkPendingIntent(
-                                context,
-                                DEEP_LINK_CHATS + "?draft=" +
-                                    android.net.Uri.encode(settings.chatPrompt),
-                                REQUEST_ACTION_ASK_COACH,
-                            ),
-                        )
-                    } else {
-                        builder.addAction(
-                            0,
-                            context.getString(R.string.notif_action_open_chat),
-                            linkPendingIntent(context, DEEP_LINK_CHATS, REQUEST_ACTION_OPEN_CHAT),
-                        )
-                    }
-                }
             }
 
             ReminderType.WATER -> {
@@ -380,15 +360,12 @@ class ReminderReceiver(
             }
 
             ReminderType.EVENING -> {
+                // Log plus Snooze: the reminder opens today's diary on tap,
+                // and the water shortcut was dropped to keep two actions.
                 builder.addAction(
                     0,
                     context.getString(R.string.notif_action_log_meal),
                     linkPendingIntent(context, DEEP_LINK_MEAL, REQUEST_ACTION_EVENING_MEAL),
-                )
-                builder.addAction(
-                    0,
-                    context.getString(R.string.notif_action_add_water),
-                    linkPendingIntent(context, DEEP_LINK_WATER, REQUEST_ACTION_EVENING_WATER),
                 )
             }
 
@@ -532,11 +509,8 @@ class ReminderReceiver(
 
         private const val REQUEST_CONTENT_BASE = 1_000
         private const val REQUEST_ACTION_LOG_MEAL = 2_001
-        private const val REQUEST_ACTION_OPEN_CHAT = 2_002
         private const val REQUEST_ACTION_WATER_GLASS = 2_003
         private const val REQUEST_ACTION_EVENING_MEAL = 2_004
-        private const val REQUEST_ACTION_EVENING_WATER = 2_005
-        private const val REQUEST_ACTION_ASK_COACH = 2_006
         private const val REQUEST_ACTION_LOG_MEASUREMENT = 2_007
         private const val REQUEST_ACTION_SNOOZE_BASE = 2_100
     }

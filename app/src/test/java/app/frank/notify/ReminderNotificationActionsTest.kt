@@ -78,14 +78,14 @@ class ReminderNotificationActionsTest {
         runBlocking {
             receiver.handleReminder(context, type, requestCode, mealType, oneShotId, snoozedMessage, snooze)
         }
-        // SystemUI shows at most three actions; a fourth is silently dropped.
+        // Notifications keep at most two concise verb action buttons.
         shadowOf(context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
             .allNotifications
             .forEach { notification ->
                 assertTrue(
-                    "notification offers at most three actions: " +
+                    "notification offers at most two actions: " +
                         "${notification.actions?.map { it.title }}",
-                    (notification.actions?.size ?: 0) <= 3,
+                    (notification.actions?.size ?: 0) <= 2,
                 )
             }
     }
@@ -175,21 +175,27 @@ class ReminderNotificationActionsTest {
     }
 
     @Test
-    fun `reminder ai actions fail closed when the pref cannot be read`() {
-        val receiver = ReminderReceiver(
-            nutritionRepo = { error("not used for this type") },
-            appStartup = { error("not used for this type") },
-            uiPrefs = { error("prefs unavailable") },
-        )
-        runBlocking {
-            receiver.handleReminder(context, ReminderType.MEAL)
+    fun `reminder ai prompt body fails closed when the pref cannot be read`() {
+        seedSettings(ReminderSettings(chatPrompt = "Ask about dinner"))
+        try {
+            val receiver = ReminderReceiver(
+                nutritionRepo = { error("not used for this type") },
+                appStartup = { error("not used for this type") },
+                uiPrefs = { error("prefs unavailable") },
+            )
+            runBlocking {
+                receiver.handleReminder(context, ReminderType.MEAL)
+            }
+            val meal = postedNotification()
+            assertNotNull(meal)
+            assertEquals(
+                listOf("Log", "Snooze"),
+                meal!!.actions.map { it.title },
+            )
+            assertNull(meal.extras.getString(Notification.EXTRA_TEXT))
+        } finally {
+            clearSettings()
         }
-        val meal = postedNotification()
-        assertNotNull(meal)
-        assertEquals(
-            listOf("Meal", "Snooze"),
-            meal!!.actions.map { it.title },
-        )
     }
 
     @Test
@@ -204,7 +210,7 @@ class ReminderNotificationActionsTest {
     }
 
     @Test
-    fun `meal notification opens the meal dialog and offers the chat alternative`() {
+    fun `meal notification opens the meal dialog and offers log and snooze`() {
         post(ReminderType.MEAL)
 
         val notification = postedNotification()
@@ -214,17 +220,21 @@ class ReminderNotificationActionsTest {
             shadowOf(notification!!.contentIntent).savedIntent.data.toString(),
         )
         assertEquals(
-            listOf("Meal", "Chat", "Snooze"),
+            listOf("Log", "Snooze"),
             notification.actions.map { it.title },
         )
         assertEquals(
-            DEEP_LINK_CHATS,
-            shadowOf(notification.actions[1].actionIntent).savedIntent.data.toString(),
+            DEEP_LINK_MEAL,
+            shadowOf(notification.actions[0].actionIntent).savedIntent.data.toString(),
+        )
+        assertEquals(
+            NotificationActionReceiver.ACTION_SNOOZE,
+            shadowOf(notification.actions[1].actionIntent).savedIntent.action,
         )
     }
 
     @Test
-    fun `evening review opens today's diary with meal and water actions`() {
+    fun `evening reminder opens today's diary with log and snooze actions`() {
         post(ReminderType.EVENING)
 
         val notification = postedNotification()
@@ -234,7 +244,7 @@ class ReminderNotificationActionsTest {
             shadowOf(notification!!.contentIntent).savedIntent.data.toString(),
         )
         assertEquals(
-            listOf("Meal", "Water", "Snooze"),
+            listOf("Log", "Snooze"),
             notification.actions.map { it.title },
         )
         assertEquals(
@@ -242,8 +252,8 @@ class ReminderNotificationActionsTest {
             shadowOf(notification.actions[0].actionIntent).savedIntent.data.toString(),
         )
         assertEquals(
-            DEEP_LINK_WATER,
-            shadowOf(notification.actions[1].actionIntent).savedIntent.data.toString(),
+            NotificationActionReceiver.ACTION_SNOOZE,
+            shadowOf(notification.actions[1].actionIntent).savedIntent.action,
         )
     }
 
@@ -452,7 +462,7 @@ class ReminderNotificationActionsTest {
             DEEP_LINK_MEASUREMENTS,
             shadowOf(notification!!.contentIntent).savedIntent.data.toString(),
         )
-        assertEquals(listOf("Log check-in"), notification.actions.map { it.title })
+        assertEquals(listOf("Log"), notification.actions.map { it.title })
     }
 
     @Test
@@ -553,7 +563,7 @@ class ReminderNotificationActionsTest {
     }
 
     @Test
-    fun `ai features off drops coach actions from meal and one-shot notifications`() {
+    fun `ai features off hides the meal prompt body and opens one-shots in the diary`() {
         seedSettings(
             ReminderSettings(
                 chatPrompt = "Ask about dinner",
@@ -566,7 +576,7 @@ class ReminderNotificationActionsTest {
             post(ReminderType.MEAL, aiEnabled = false)
             val meal = postedNotification()!!
             assertEquals(
-                listOf("Meal", "Snooze"),
+                listOf("Log", "Snooze"),
                 meal.actions.map { it.title },
             )
             assertNull(meal.extras.getString(Notification.EXTRA_TEXT))
@@ -583,6 +593,7 @@ class ReminderNotificationActionsTest {
                 DEEP_LINK_NUTRITION,
                 shadowOf(oneShot.contentIntent).savedIntent.data.toString(),
             )
+            assertEquals(listOf("Snooze"), oneShot.actions.map { it.title })
         } finally {
             clearSettings()
         }
@@ -660,24 +671,30 @@ class ReminderNotificationActionsTest {
     }
 
     @Test
-    fun `meal notification with ai and a prompt offers meal coach and snooze`() {
+    fun `meal notification keeps two actions regardless of ai and prompt`() {
         seedSettings(ReminderSettings(chatPrompt = "Ask about dinner"))
         try {
             post(ReminderType.MEAL, requestCode = 205)
             val notification = postedNotification()
             assertNotNull(notification)
             assertEquals(
-                listOf("Meal", "Coach", "Snooze"),
+                listOf("Log", "Snooze"),
                 notification!!.actions.map { it.title },
             )
             assertEquals(
-                "frank://app/chats?draft=Ask%20about%20dinner",
-                shadowOf(notification.actions[1].actionIntent).savedIntent.data.toString(),
+                "Ask about dinner",
+                notification.extras.getString(Notification.EXTRA_TEXT),
             )
+            clearPostedNotifications()
+
+            post(ReminderType.MEAL, requestCode = 205, aiEnabled = false)
+            val aiOff = postedNotification()
+            assertNotNull(aiOff)
             assertEquals(
-                NotificationActionReceiver.ACTION_SNOOZE,
-                shadowOf(notification.actions[2].actionIntent).savedIntent.action,
+                listOf("Log", "Snooze"),
+                aiOff!!.actions.map { it.title },
             )
+            assertNull(aiOff.extras.getString(Notification.EXTRA_TEXT))
         } finally {
             clearSettings()
         }
@@ -692,8 +709,17 @@ class ReminderNotificationActionsTest {
             val meal = postedNotification()
             assertNotNull(meal)
             assertEquals(
-                listOf("Еда", "Коуч", "Позже"),
+                listOf("Записать", "Отложить"),
                 meal!!.actions.map { it.title },
+            )
+            clearPostedNotifications()
+
+            post(ReminderType.EVENING, requestCode = 210)
+            val evening = postedNotification()
+            assertNotNull(evening)
+            assertEquals(
+                listOf("Записать", "Отложить"),
+                evening!!.actions.map { it.title },
             )
             clearPostedNotifications()
 
@@ -701,14 +727,22 @@ class ReminderNotificationActionsTest {
             val water = postedNotification()
             assertNotNull(water)
             assertEquals(
-                listOf("Выпить", "Позже"),
+                listOf("Выпить", "Отложить"),
                 water!!.actions.map { it.title },
             )
-            for (notification in listOf(meal, water)) {
+            clearPostedNotifications()
+
+            post(ReminderType.MEASUREMENT, requestCode = 211)
+            val measurement = postedNotification()
+            assertNotNull(measurement)
+            assertEquals(
+                listOf("Записать"),
+                measurement!!.actions.map { it.title },
+            )
+            for (notification in listOf(meal, evening, water, measurement)) {
                 notification.actions.forEach { action ->
-                    // Regression guard for the multi-action (3-button) labels,
-                    // which ellipsize when long. MEASUREMENT is intentionally
-                    // exempt: it is a single full-width action kept long.
+                    // Regression guard for the action buttons: every label fits
+                    // the 8-char bound, including MEASUREMENT's "Записать".
                     assertTrue(
                         "action label must not truncate: ${action.title}",
                         action.title.toString().length <= 8,
@@ -781,7 +815,7 @@ class ReminderNotificationActionsTest {
             val snoozed = shadowOf(manager).getNotification(expectedId)
             assertNotNull(snoozed)
             assertEquals(
-                listOf("Meal", "Coach", "Snooze"),
+                listOf("Log", "Snooze"),
                 snoozed!!.actions.map { it.title },
             )
         } finally {

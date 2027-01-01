@@ -92,7 +92,7 @@ class ReminderTools(
         override val def = def(
             "get_reminders",
             "Get the user's reminder configuration: which reminder groups are enabled " +
-                "(meal reminders, water reminders, evening review, weekly summary, weekly measurement " +
+                "(meal reminders, water reminders, evening reminder, weekly summary, weekly measurement " +
                 "check-in), the wall-clock times each group fires at, the smart water schedule window, " +
                 "the draft messages attached to reminder notifications, pending one-time reminders " +
                 "with their ids, and whether recurring reminders are paused.",
@@ -118,7 +118,7 @@ class ReminderTools(
         override val name = "set_reminders"
         override val def = def(
             "set_reminders",
-            "Update the user's recurring reminders by group: meal, water, evening review, weekly summary " +
+            "Update the user's recurring reminders by group: meal, water, evening reminder, weekly summary " +
                 "and weekly measurement check-in, or pause every recurring group until a date. " +
                 "Pass only the groups you want to change; an omitted group keeps its current values. " +
                 "Inside a group, an omitted field keeps its current value and an explicit null resets that " +
@@ -176,25 +176,25 @@ class ReminderTools(
                     ),
                 ),
                 "evening" to group(
-                    "Evening review reminder. Null resets the whole group to its defaults: disabled, 20:30, " +
+                    "Evening reminder. Null resets the whole group to its defaults: disabled, 20:30, " +
                         "no custom message.",
                     "enabled" to ToolSchemas.nullableBool(
-                        "Whether the evening review reminder is armed. Null resets to off.",
+                        "Whether the evening reminder is armed. Null resets to off.",
                     ),
                     "hour" to ToolSchemas.nullableInt(
-                        "Hour the evening review fires at (0-23). Null resets to 20.",
+                        "Hour the evening reminder fires at (0-23). Null resets to 20.",
                         maximum = 23,
                         exclusiveMinimum = -1,
                     ),
                     "minute" to ToolSchemas.nullableInt(
-                        "Minute the evening review fires at (0-59). Null resets to 30.",
+                        "Minute the evening reminder fires at (0-59). Null resets to 30.",
                         maximum = 59,
                         exclusiveMinimum = -1,
                     ),
                     "chat_prompt" to ToolSchemas.nullableStr(
-                        "Text shown in the evening review notification (up to " +
+                        "Text shown in the evening reminder notification (up to " +
                             ReminderSettings.MAX_CHAT_PROMPT_CHARS + " characters); empty or null resets to " +
-                            "the default review text.",
+                            "the default reminder text.",
                     ),
                 ),
                 "weekly" to group(
@@ -239,9 +239,9 @@ class ReminderTools(
                     ),
                 ),
                 "chat_prompt" to ToolSchemas.nullableStr(
-                    "Draft message the meal reminder notification opens the coach chat with " +
-                        "(up to ${ReminderSettings.MAX_CHAT_PROMPT_CHARS} characters); empty " +
-                        "means a plain reminder. Null clears it. The evening review has its own " +
+                    "Text shown in the meal reminder notification body when AI features are on " +
+                        "(up to ${ReminderSettings.MAX_CHAT_PROMPT_CHARS} characters); empty or null " +
+                        "leaves the notification title-only. The evening reminder has its own " +
                         "chat_prompt inside the evening group.",
                 ),
                 "pause_until" to ToolSchemas.nullableStr(
@@ -681,7 +681,7 @@ class ReminderTools(
             append('\n')
         }
 
-        append("Evening review: ").append(onOff(s.eveningEnabled)).append(" — ")
+        append("Evening reminder: ").append(onOff(s.eveningEnabled)).append(" — ")
             .append(clock(s.eveningHour, s.eveningMinute))
         append('\n')
 
@@ -700,13 +700,13 @@ class ReminderTools(
             append("Paused: recurring reminders resume on ").append(s.pausedUntil).append('\n')
         }
 
-        append("Meal coach prompt: ")
+        append("Meal reminder message: ")
         if (s.chatPrompt.isBlank()) append("not set.") else append('"').append(s.chatPrompt).append('"')
         append('\n')
 
-        append("Evening message: ")
+        append("Evening reminder message: ")
         if (s.eveningChatPrompt.isBlank()) {
-            append("default review text.")
+            append("default reminder text.")
         } else {
             append('"').append(s.eveningChatPrompt).append('"')
         }

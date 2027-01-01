@@ -89,7 +89,7 @@ data class ReminderSettings(
      *  armed even if the reminder toggles are on. Refreshed on every reminder
      *  write and by [ReminderSettingsStore.rememberWaterTracking]. */
     val waterTrackingOn: Boolean = false,
-    /** Body override for the evening-review notification; empty = the generic
+    /** Body override for the evening-reminder notification; empty = the generic
      *  evening text. Meal notifications keep [chatPrompt] — the two groups want
      *  different drafts, and the single shared prompt was doing both jobs
      *  badly. */
@@ -277,7 +277,7 @@ class ReminderSettingsStore(
         update { it.copy(chatPrompt = text.trim().take(ReminderSettings.MAX_CHAT_PROMPT_CHARS)) }
     }
 
-    /** Body override for the evening-review notification. */
+    /** Body override for the evening-reminder notification. */
     fun setEveningChatPrompt(text: String) {
         update { it.copy(eveningChatPrompt = text.trim().take(ReminderSettings.MAX_CHAT_PROMPT_CHARS)) }
     }

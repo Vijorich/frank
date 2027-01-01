@@ -75,11 +75,11 @@ class ReminderToolsTest {
         assertTrue(text, text.contains("Meal reminders: disabled — breakfast 08:00, lunch 13:00, dinner 19:00"))
         assertTrue(text, text.contains("Water reminders: disabled — 10:00, 14:00, 17:00, 20:00"))
         assertTrue(text, text.contains("Smart water schedule: enabled — awake 08:00, bedtime 22:00"))
-        assertTrue(text, text.contains("Evening review: disabled — 20:30"))
+        assertTrue(text, text.contains("Evening reminder: disabled — 20:30"))
         assertTrue(text, text.contains("Weekly summary: disabled — Sunday 19:00"))
         assertTrue(text, text.contains("Weekly check-in: disabled — Saturday 09:00"))
-        assertTrue(text, text.contains("Meal coach prompt: not set."))
-        assertTrue(text, text.contains("Evening message: default review text."))
+        assertTrue(text, text.contains("Meal reminder message: not set."))
+        assertTrue(text, text.contains("Evening reminder message: default reminder text."))
         assertTrue(text, text.contains("One-time reminders: none pending."))
     }
 
