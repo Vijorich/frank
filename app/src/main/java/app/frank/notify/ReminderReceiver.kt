@@ -58,15 +58,14 @@ class ReminderReceiver(
         val requestCode = intent.getIntExtra(EXTRA_REQUEST_CODE, DEFAULT_REQUEST_CODE)
         val mealType = intent.getStringExtra(EXTRA_MEAL_TYPE)
         val oneShotId = intent.getStringExtra(EXTRA_ONESHOT_ID)
-        val snoozedMessage = intent.getStringExtra(EXTRA_ONESHOT_MESSAGE)
-        val snooze = intent.getBooleanExtra(EXTRA_SNOOZE, false)
+        val carriedMessage = intent.getStringExtra(EXTRA_ONESHOT_MESSAGE)
         val appContext = context.applicationContext
         // Null when the receiver is invoked directly instead of being dispatched by
         // the framework (tests drive it that way).
         val pending = goAsync()
         App.appScope.launch {
             try {
-                handleReminder(appContext, type, requestCode, mealType, oneShotId, snoozedMessage, snooze)
+                handleReminder(appContext, type, requestCode, mealType, oneShotId, carriedMessage)
             } catch (e: Exception) {
                 Timber.e(e, "ReminderReceiver: failed to handle %s reminder", wire)
             } finally {
@@ -89,13 +88,12 @@ class ReminderReceiver(
         requestCode: Int = DEFAULT_REQUEST_CODE,
         mealType: String? = null,
         oneShotId: String? = null,
-        snoozedMessage: String? = null,
-        snooze: Boolean = false,
+        carriedMessage: String? = null,
     ) {
         // Off the main thread: the ad-hoc store construction performs a blocking
         // DataStore seed read (a StrictMode penaltyLog hit in debug on every reminder).
         val (store, aiEnabled) = withContext(Dispatchers.IO) {
-            // Fail closed: an unreadable pref must not re-enable AI actions.
+            // Fail closed: an unreadable pref must not re-enable AI features.
             val prefs = runCatching { uiPrefs().aiFeaturesEnabled.value }
                 .onFailure { Timber.w(it, "AI features pref read failed; treating as off") }
                 .getOrDefault(false)
@@ -113,13 +111,6 @@ class ReminderReceiver(
             return
         }
 
-        // A snoozed fire outlives re-arms by design (schedule() never cancels
-        // snooze codes), so it must re-check the toggle that armed it: turning a
-        // group off means "stop reminding me about this", and the snooze obeys.
-        // A pause does not stop a snooze — it suppresses the recurring schedule,
-        // not an explicit "later" the user just asked for.
-        if (snooze && !snoozeStillWanted(settings, type)) return
-
         // Meal and water nudges are diary-aware: skip when the diary already says
         // the user did the thing. Evening reminders and the weekly digest are about
         // the day as a whole and stay unconditional. A store that is not ready in
@@ -136,8 +127,7 @@ class ReminderReceiver(
             // carried message): nothing to post, but the flow continues — the
             // cleanup below still retires the slot and re-arms.
             buildNotification(
-                context, type, ready, settings, id, requestCode, mealType, oneShotId,
-                snoozedMessage, aiEnabled,
+                context, type, ready, settings, id, oneShotId, carriedMessage, aiEnabled,
             )?.let { safeNotify(context, id, it) }
         }
 
@@ -146,9 +136,8 @@ class ReminderReceiver(
         // re-arms through the store's onSettingsChanged — from the post-removal
         // value, in the diary zone — so this branch runs no explicit re-arm:
         // scheduling the stale pre-removal snapshot would arm the fired instant
-        // again (a past trigger fires immediately). A snoozed one-shot stays in
-        // the list until its snoozed fire delivers it.
-        if (type == ReminderType.ONESHOT && !snooze && oneShotId != null) {
+        // again (a past trigger fires immediately).
+        if (type == ReminderType.ONESHOT && oneShotId != null) {
             withContext(Dispatchers.IO) {
                 runCatching { store.removeOneShot(oneShotId) }
                     .onFailure { Timber.w(it, "one-shot post-fire cleanup failed") }
@@ -174,27 +163,6 @@ class ReminderReceiver(
         )
         return checkNotNull(store)
     }
-
-    /** The toggles that a snoozed fire answers to. One-shots carry their own
-     *  message and promise, so only a disable-then-snooze race can retire them —
-     *  the group toggles never governed them. A snoozed one-shot is always a
-     *  post-fire "later": the snooze action only exists on the posted
-     *  notification, and posting removes the commitment from the settings, so
-     *  while a snooze is pending there is nothing left to cancel — the carried
-     *  message is the only thing that still knows the promise. */
-    private fun snoozeStillWanted(settings: ReminderSettings, type: ReminderType?): Boolean =
-        when (type) {
-            ReminderType.MEAL -> settings.mealEnabled
-            ReminderType.WATER -> settings.waterEnabled && settings.waterTrackingOn
-            ReminderType.EVENING -> settings.eveningEnabled
-            // The period digests and the pause expiry answer to no group toggle,
-            // and neither does a type this build does not know.
-            ReminderType.WEEKLY,
-            ReminderType.MEASUREMENT,
-            ReminderType.ONESHOT,
-            ReminderType.RESUME,
-            null -> true
-        }
 
     /** Diary-aware skip gate. A breakfast logged at 07:00 retires the 08:00
      *  breakfast nudge for the whole diary day (the user already ate — an
@@ -222,7 +190,7 @@ class ReminderReceiver(
                         in MealReminder.KNOWN_TYPES -> meals.any { m -> m.mealType == mealType }
 
                         // An alarm armed before the meal-type extra existed, or a
-                        // snooze that lost it: fire rather than guess.
+                        // fire that lost it: fire rather than guess.
                         else -> false
                     }
                 }
@@ -260,18 +228,14 @@ class ReminderReceiver(
         }
     }
 
-    /** [requestCode] is the slot's original request code: the snooze action carries
-     *  it so a snoozed fire reuses the same notification id instead of drifting. */
     private fun buildNotification(
         context: Context,
         type: ReminderType?,
         dataReady: Boolean,
         settings: ReminderSettings,
         notificationId: Int,
-        requestCode: Int,
-        mealType: String?,
         oneShotId: String?,
-        snoozedMessage: String?,
+        carriedMessage: String?,
         aiEnabled: Boolean,
     ): Notification? {
         ensureChannels(context)
@@ -284,9 +248,9 @@ class ReminderReceiver(
         val titleRes = type.titleRes ?: return null
         val deepLink = type.deepLink ?: return null
 
-        // The one-shot body: the snooze extra wins (the commitment already left
-        // the settings), then the pending list, else there is nothing to post.
-        val oneShotMessage = oneShotMessage(settings, oneShotId, snoozedMessage)
+        // The one-shot body: the armed alarm's carried message wins, then the
+        // pending list, else there is nothing to post.
+        val oneShotMessage = oneShotMessage(settings, oneShotId, carriedMessage)
 
         val title = context.getString(titleRes)
         // A blank prompt means no body: the title is the whole message, and a
@@ -323,81 +287,29 @@ class ReminderReceiver(
             else -> null
         }
 
+        val contentIntent = if (type == ReminderType.WATER) {
+            // The water reminder's body tap logs one glass in place. The WATER
+            // type keeps DEEP_LINK_WATER for the deep-link contract and external
+            // links; this notification's content intent is the quick-log broadcast.
+            quickWaterPendingIntent(context, notificationId)
+        } else {
+            linkPendingIntent(
+                context,
+                contentDeepLink(type, deepLink, oneShotMessage, aiEnabled),
+                REQUEST_CONTENT_BASE + notificationId,
+            )
+        }
+
         val builder = NotificationCompat.Builder(context, channel)
             // White-on-transparent brand leaf: a platform drawable renders
             // inconsistently across OEM notification shading.
             .setSmallIcon(R.drawable.ic_stat_frank)
             .setContentTitle(title)
             .setContentText(text)
-            .setContentIntent(
-                linkPendingIntent(
-                    context,
-                    contentDeepLink(type, deepLink, oneShotMessage, aiEnabled),
-                    REQUEST_CONTENT_BASE + notificationId
-                ),
-            )
-            .setAutoCancel(true)
-
-        when (type) {
-            ReminderType.MEAL -> {
-                // At most two concise verb actions: Log here plus the Snooze
-                // every snoozable type gets below. The optional coach prompt
-                // stays in the body text; tapping the notification also opens
-                // the meal screen.
-                builder.addAction(
-                    0,
-                    context.getString(R.string.notif_action_log_meal),
-                    linkPendingIntent(context, DEEP_LINK_MEAL, REQUEST_ACTION_LOG_MEAL),
-                )
-            }
-
-            ReminderType.WATER -> {
-                builder.addAction(
-                    0,
-                    context.getString(R.string.notif_action_water_glass),
-                    quickWaterPendingIntent(context, notificationId),
-                )
-            }
-
-            ReminderType.EVENING -> {
-                // Log plus Snooze: the reminder opens today's diary on tap,
-                // and the water shortcut was dropped to keep two actions.
-                builder.addAction(
-                    0,
-                    context.getString(R.string.notif_action_log_meal),
-                    linkPendingIntent(context, DEEP_LINK_MEAL, REQUEST_ACTION_EVENING_MEAL),
-                )
-            }
-
-            ReminderType.MEASUREMENT -> {
-                // The weight route auto-opens the add dialog: one tap from the
-                // notification to a logging form.
-                builder.addAction(
-                    0,
-                    context.getString(R.string.notif_action_log_measurement),
-                    linkPendingIntent(context, DEEP_LINK_MEASUREMENTS, REQUEST_ACTION_LOG_MEASUREMENT),
-                )
-            }
-
-            // The weekly digest is read-only, the pause expiry posts nothing, and a
-            // one-shot's only action is the snooze every snoozable type gets below.
-            ReminderType.WEEKLY, ReminderType.ONESHOT, ReminderType.RESUME -> Unit
-        }
-
-        // Snooze on every interactive nudge: the user asked for "later", not for
-        // the settings screen. Weekly and measurement digests are about a period
-        // that will not be more current in half an hour, so they skip it. A
-        // one-shot's snooze carries its message: the commitment leaves the settings
-        // on posting, and the snoozed fire must still be able to say it.
-        if (type.snoozable) {
-            builder.addAction(
-                0,
-                context.getString(R.string.notif_action_snooze),
-                snoozePendingIntent(
-                    context, type, mealType, requestCode, oneShotId, oneShotMessage, notificationId,
-                ),
-            )
-        }
+            // No action buttons: tapping the notification body is the action.
+            .setContentIntent(contentIntent)
+            // A failed quick-water tap leaves the reminder in place to retry.
+            .setAutoCancel(type != ReminderType.WATER)
 
         if (bigText != null) {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
@@ -406,22 +318,23 @@ class ReminderReceiver(
         return builder.build()
     }
 
-    /** The body a one-shot fire posts. The snooze extra wins (the commitment
-     *  already left the settings list); then the pending list by id; a fire that
-     *  finds neither (already delivered and cleaned, or an orphan extras
-     *  mismatch) has nothing to say and is dropped by the caller. */
+    /** The body a one-shot fire posts. The armed alarm's carried message wins,
+     *  then the pending list by id; a fire that finds neither (already delivered
+     *  and cleaned, or an orphan extras mismatch) has nothing to say and is
+     *  dropped by the caller. */
     private fun oneShotMessage(
         settings: ReminderSettings,
         oneShotId: String?,
-        snoozedMessage: String?,
+        carriedMessage: String?,
     ): String? = when {
-        !snoozedMessage.isNullOrEmpty() -> snoozedMessage
+        !carriedMessage.isNullOrEmpty() -> carriedMessage
         oneShotId != null -> settings.oneShots.firstOrNull { it.id == oneShotId }?.message
         else -> null
     }
 
     /** A one-shot opens the coach with the commitment pre-drafted while AI is on;
-     *  every other type opens the screen its [ReminderType.deepLink] names. */
+     *  every other type opens the screen its [ReminderType.deepLink] names
+     *  (water's tap is special-cased to the quick-log broadcast). */
     private fun contentDeepLink(
         type: ReminderType,
         deepLink: String,
@@ -450,37 +363,9 @@ class ReminderReceiver(
     private fun quickWaterPendingIntent(context: Context, notificationId: Int): PendingIntent =
         PendingIntent.getBroadcast(
             context,
-            REQUEST_ACTION_WATER_GLASS + notificationId,
+            REQUEST_CONTENT_WATER + notificationId,
             Intent(context, NotificationActionReceiver::class.java).apply {
                 action = NotificationActionReceiver.ACTION_QUICK_WATER
-                putExtra(EXTRA_NOTIFICATION_ID, notificationId)
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-
-    /** Broadcast to [NotificationActionReceiver] that dismisses the notification
-     *  and arms one snoozed fire through [ReminderScheduler.scheduleSnooze]. The
-     *  one-shot carries its message: after delivery the commitment is gone from
-     *  the settings, and the snoozed fire must still be able to say it. */
-    private fun snoozePendingIntent(
-        context: Context,
-        type: ReminderType,
-        mealType: String?,
-        requestCode: Int,
-        oneShotId: String?,
-        message: String?,
-        notificationId: Int,
-    ): PendingIntent =
-        PendingIntent.getBroadcast(
-            context,
-            REQUEST_ACTION_SNOOZE_BASE + notificationId,
-            Intent(context, NotificationActionReceiver::class.java).apply {
-                action = NotificationActionReceiver.ACTION_SNOOZE
-                putExtra(EXTRA_TYPE, type.wire)
-                mealType?.let { putExtra(EXTRA_MEAL_TYPE, it) }
-                putExtra(EXTRA_REQUEST_CODE, requestCode)
-                oneShotId?.let { putExtra(EXTRA_ONESHOT_ID, it) }
-                message?.let { putExtra(EXTRA_ONESHOT_MESSAGE, it) }
                 putExtra(EXTRA_NOTIFICATION_ID, notificationId)
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
@@ -494,8 +379,10 @@ class ReminderReceiver(
         const val EXTRA_NOTIFICATION_ID = "reminder_notification_id"
         const val EXTRA_MEAL_TYPE = "reminder_meal_type"
         const val EXTRA_ONESHOT_ID = "reminder_oneshot_id"
+
+        /** Set on every one-shot alarm armed by [ReminderScheduler] so a fire
+         *  still carries the armed commitment's message. */
         const val EXTRA_ONESHOT_MESSAGE = "reminder_oneshot_message"
-        const val EXTRA_SNOOZE = "reminder_snooze"
         const val DEFAULT_REQUEST_CODE = 0
 
         /** A snack nudge retires only for a snack logged within this window. */
@@ -508,10 +395,6 @@ class ReminderReceiver(
         private const val NOTIFICATION_ID_BASE = 10_000
 
         private const val REQUEST_CONTENT_BASE = 1_000
-        private const val REQUEST_ACTION_LOG_MEAL = 2_001
-        private const val REQUEST_ACTION_WATER_GLASS = 2_003
-        private const val REQUEST_ACTION_EVENING_MEAL = 2_004
-        private const val REQUEST_ACTION_LOG_MEASUREMENT = 2_007
-        private const val REQUEST_ACTION_SNOOZE_BASE = 2_100
+        private const val REQUEST_CONTENT_WATER = 2_003
     }
 }

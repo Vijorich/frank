@@ -24,7 +24,7 @@ internal const val DEEP_LINK_MEASUREMENTS = "frank://app/weight"
 /**
  * Every fire [ReminderReceiver] handles, with the whole notification it posts.
  *
- * [wire] is what rides in [ReminderReceiver.EXTRA_TYPE] inside the alarm and snooze
+ * [wire] is what rides in [ReminderReceiver.EXTRA_TYPE] inside the alarm
  * [android.app.PendingIntent]s. Those outlive the process and the app version, so a
  * wire value must never change: an alarm armed before an update still fires with the
  * old string.
@@ -39,8 +39,6 @@ enum class ReminderType(
     val titleRes: Int?,
     val deepLink: String?,
     val importance: Int?,
-    /** Whether the posted notification offers a snooze action. */
-    val snoozable: Boolean,
 ) {
     MEAL(
         wire = "meal",
@@ -49,7 +47,6 @@ enum class ReminderType(
         titleRes = R.string.notif_meal_title,
         deepLink = DEEP_LINK_MEAL,
         importance = NotificationManager.IMPORTANCE_HIGH,
-        snoozable = true,
     ),
     WATER(
         wire = "water",
@@ -58,16 +55,14 @@ enum class ReminderType(
         titleRes = R.string.notif_water_title,
         deepLink = DEEP_LINK_WATER,
         importance = NotificationManager.IMPORTANCE_DEFAULT,
-        snoozable = true,
     ),
     EVENING(
         wire = "evening",
         channel = CHANNEL_EVENING,
         channelNameRes = R.string.notif_channel_evening,
         titleRes = R.string.notif_evening_title,
-        deepLink = DEEP_LINK_NUTRITION,
+        deepLink = DEEP_LINK_MEAL,
         importance = NotificationManager.IMPORTANCE_DEFAULT,
-        snoozable = true,
     ),
     WEEKLY(
         wire = "weekly",
@@ -76,7 +71,6 @@ enum class ReminderType(
         titleRes = R.string.notif_weekly_title,
         deepLink = DEEP_LINK_ANALYTICS,
         importance = NotificationManager.IMPORTANCE_DEFAULT,
-        snoozable = false,
     ),
     MEASUREMENT(
         wire = "measurement",
@@ -85,7 +79,6 @@ enum class ReminderType(
         titleRes = R.string.notif_measurement_title,
         deepLink = DEEP_LINK_MEASUREMENTS,
         importance = NotificationManager.IMPORTANCE_DEFAULT,
-        snoozable = false,
     ),
     ONESHOT(
         wire = "one_shot",
@@ -95,7 +88,6 @@ enum class ReminderType(
         // Opens the coach; the receiver appends the commitment as a draft.
         deepLink = DEEP_LINK_CHATS,
         importance = NotificationManager.IMPORTANCE_DEFAULT,
-        snoozable = true,
     ),
 
     /** The pause expired: re-arm from the fresh settings and post nothing. */
@@ -106,7 +98,6 @@ enum class ReminderType(
         titleRes = null,
         deepLink = null,
         importance = null,
-        snoozable = false,
     ),
     ;
 
@@ -114,7 +105,7 @@ enum class ReminderType(
         /** The type for an [ReminderReceiver.EXTRA_TYPE] value; null when the extra
          *  is absent or carries a wire value this build does not know. Absent means
          *  there is nothing to handle; unknown means the fire has no spec here, so
-         *  callers still dismiss and re-arm instead of dropping it. */
+         *  callers still re-arm instead of dropping it. */
         fun fromWire(wire: String?): ReminderType? = entries.firstOrNull { it.wire == wire }
     }
 }

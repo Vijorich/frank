@@ -36,13 +36,12 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   mark, the "Your day, told straight." headline and the Diary, Household,
   Coach and Health Connect tags. SemVer impact: PATCH (cosmetic asset change,
   no behavior change).
-- **Reminder notification actions** - every reminder now shows at most two
-  concise verb buttons in English and Russian: meal and evening reminders offer
-  "Log" and "Snooze" ("Записать" and "Отложить"), water offers "Drink" and
-  "Snooze" ("Выпить" and "Отложить"), and the check-in offers "Log" ("Записать").
-  The meal chat shortcut and the evening water shortcut are gone; a configured
-  meal prompt still appears in the notification body. SemVer impact: PATCH
-  (notification copy and action fix).
+- **Reminder notifications** - reminder notifications no longer show action
+  buttons: tapping the notification body performs the action (meal logging for
+  meal and evening reminders, a quick water log for water reminders, the
+  check-in form, or the chat draft for one-shots). Snooze is removed; a
+  configured meal prompt still appears in the notification body. SemVer impact:
+  PATCH (notification behavior change).
 - **Evening reminder copy** - the evening group is now called "Evening reminder"
   ("Вечернее напоминание"), with the notification title "How did today go?"
   ("Как прошёл день?"), channel "Evening reminders" ("Вечерние напоминания"),
@@ -69,9 +68,6 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   for the JTokkit, SLF4J API and Checker Framework qualifier components.
   SemVer impact: PATCH (listing, documentation and notice metadata only; no
   behavior change).
-- **Reminder scheduling** — snoozing a reminder now reuses the original slot's
-  notification id instead of drifting to a new one on every snooze. SemVer
-  impact: PATCH (reminder behavior fix).
 - **Auto-backup notifications** — background backup notifications now respect
   the app notification toggle and the Android 13+ notification permission and
   fail safely instead of throwing. SemVer impact: PATCH (notification fix).

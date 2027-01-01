@@ -26,7 +26,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
 /**
- * Handles notification quick actions. The water reminder's "drink a glass" button logs a
+ * Handles the water reminder's quick-log tap. Tapping the water notification logs a
  * glass of water without opening the app: the write waits for store readiness with a
  * bounded timeout. Only a successful write dismisses its notification; a failed one
  * leaves the reminder in place and posts an error notification.
@@ -45,48 +45,14 @@ class NotificationActionReceiver(
     internal var readyTimeoutMs: Long = STARTUP_READY_TIMEOUT_MS
 
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.action) {
-            ACTION_QUICK_WATER -> handleQuickWater(context, intent)
-            ACTION_SNOOZE -> handleSnooze(context, intent)
-        }
-    }
-
-    /** Dismisses the snoozed notification and arms one later fire through
-     *  [ReminderScheduler.scheduleSnooze], carrying the wire value it was given.
-     *  All synchronous and fast — no goAsync window is needed.
-     *
-     *  A wire value this build does not know (a notification posted by another
-     *  version) is re-armed as given: the later fire posts nothing here, but the
-     *  snooze the user asked for is not silently dropped. */
-    private fun handleSnooze(context: Context, intent: Intent) {
-        val wire = intent.getStringExtra(ReminderReceiver.EXTRA_TYPE) ?: return
-        val mealType = intent.getStringExtra(ReminderReceiver.EXTRA_MEAL_TYPE)
-        val requestCode = intent.getIntExtra(ReminderReceiver.EXTRA_REQUEST_CODE, ReminderReceiver.DEFAULT_REQUEST_CODE)
-        val oneShotId = intent.getStringExtra(ReminderReceiver.EXTRA_ONESHOT_ID)
-        val message = intent.getStringExtra(ReminderReceiver.EXTRA_ONESHOT_MESSAGE)
-        val notificationId = intent.getIntExtra(ReminderReceiver.EXTRA_NOTIFICATION_ID, -1)
-        val appContext = context.applicationContext
-        runCatching {
-            if (notificationId >= 0) {
-                NotificationManagerCompat.from(appContext).cancel(notificationId)
-            }
-            ReminderScheduler(appContext).scheduleSnooze(
-                wire,
-                mealType,
-                requestCode,
-                oneShotId,
-                message,
-                SNOOZE_MINUTES,
-            )
-            if (ReminderType.fromWire(wire) == null) {
-                Timber.w("snoozed fire re-armed for an unknown reminder type %s", wire)
-            }
-        }.onFailure { Timber.w(it, "snooze action failed") }
+        if (intent.action == ACTION_QUICK_WATER) handleQuickWater(context, intent)
     }
 
     private fun handleQuickWater(context: Context, intent: Intent) {
         val appContext = context.applicationContext
         val notificationId = intent.getIntExtra(ReminderReceiver.EXTRA_NOTIFICATION_ID, -1)
+        // Null when the receiver is invoked directly instead of being dispatched by
+        // the framework (tests drive it that way).
         val pending = goAsync()
         App.appScope.launch {
             var logged = false
@@ -126,7 +92,7 @@ class NotificationActionReceiver(
                         !logged -> notifyFailure(appContext)
                     }
                 }.onFailure { Timber.w(it, "quick water notification cleanup failed") }
-                pending.finish()
+                pending?.finish()
             }
         }
     }
@@ -165,8 +131,6 @@ class NotificationActionReceiver(
 
     companion object {
         const val ACTION_QUICK_WATER = "app.frank.action.QUICK_WATER"
-        const val ACTION_SNOOZE = "app.frank.action.SNOOZE"
-        const val SNOOZE_MINUTES = 30
         private const val FAILURE_NOTIFICATION_ID = 10_500
         private const val REQUEST_OPEN_WATER = 10_501
     }

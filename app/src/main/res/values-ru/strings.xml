@@ -1213,10 +1213,6 @@
     <string name="notif_evening_text">Запишите всё, что пропустили</string>
     <string name="notif_weekly_title">Недельная сводка</string>
     <string name="notif_weekly_text_generic">Время недельного обзора. Откройте приложение, чтобы увидеть сводку</string>
-    <string name="notif_action_log_meal">Записать</string>
-    <string name="notif_action_water_glass">Выпить</string>
-    <string name="notif_action_snooze">Отложить</string>
-    <string name="notif_action_log_measurement">Записать</string>
     <string name="notif_channel_measurement">Напоминания о недельных замерах</string>
     <string name="notif_channel_oneshot">Разовые напоминания</string>
     <string name="notif_measurement_title">Недельная отметка</string>
