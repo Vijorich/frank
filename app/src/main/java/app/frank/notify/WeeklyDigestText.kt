@@ -1,7 +1,6 @@
 package app.frank.notify
 
 import android.content.Context
-import app.frank.R
 import app.frank.nutrition.NarrativeTexts
 import app.frank.nutrition.NutritionFormats
 import app.frank.nutrition.NutritionRepository
@@ -29,7 +28,7 @@ fun weeklyDigestText(context: Context, repo: NutritionRepository): String = try 
     )
 } catch (t: Throwable) {
     Timber.w(t, "weekly digest computation failed")
-    // The generic body, not the title: ReminderReceiver sets title = notif_weekly_title,
-    // so returning the title here rendered the same string twice in the notification.
-    context.getString(R.string.notif_weekly_text_generic)
+    // The shared "no data" digest body, so a failed computation still yields a
+    // readable share text on the Analytics screen.
+    NarrativeTexts.fromResources(context).digestNoData()
 }

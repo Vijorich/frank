@@ -29,10 +29,9 @@ import timber.log.Timber
 import java.time.ZoneId
 
 /** Posts the scheduled reminder notification and re-arms the next one.
- *  A cold process may fire this before the stores finished loading (the weekly digest
- *  and the diary-aware skip gates read them), so `onReceive` goes async and waits
- *  for startup — bounded by [STARTUP_READY_TIMEOUT_MS]; when the data never
- *  arrives the digest falls back to a generic text and the skip gates let the
+ *  A cold process may fire this before the stores finished loading (the diary-aware
+ *  skip gates read them), so `onReceive` goes async and waits for startup — bounded
+ *  by [STARTUP_READY_TIMEOUT_MS]; when the data never arrives the skip gates let the
  *  reminder through instead of dropping it. Nothing here may crash the process or
  *  leave the [android.content.BroadcastReceiver.PendingResult] unfinished.
  *  Instantiated by [FrankAppComponentFactory] through constructor injection, hence the
@@ -74,10 +73,9 @@ class ReminderReceiver(
         }
     }
 
-    /** Posts one reminder and re-arms the schedule. The weekly digest and the
-     *  meal/water skip gates read the stores, so they wait for startup
-     *  (bounded); every other type is static text and posts without touching
-     *  them.
+    /** Posts one reminder and re-arms the schedule. The meal/water skip gates
+     *  read the stores, so they wait for startup (bounded); every other type is
+     *  static text and posts without touching them.
      *
      *  [type] is null for a wire value this build does not know: such a fire has
      *  no notification spec, so it posts nothing — but it must still re-arm, or
@@ -112,14 +110,14 @@ class ReminderReceiver(
         }
 
         // Meal and water nudges are diary-aware: skip when the diary already says
-        // the user did the thing. Evening reminders and the weekly digest are about
-        // the day as a whole and stay unconditional. A store that is not ready in
-        // the bounded window lets the reminder through — a nudge the diary cannot
-        // vouch for is still due.
+        // the user did the thing. Measurement check-ins, one-shots and the pause
+        // expiry are unconditional. A store that is not ready in the bounded
+        // window lets the reminder through — a nudge the diary cannot vouch for is
+        // still due.
         val diaryAware = type == ReminderType.MEAL || type == ReminderType.WATER
-        val ready = (type == ReminderType.WEEKLY || diaryAware) && awaitStoreReady()
+        val ready = diaryAware && awaitStoreReady()
 
-        if (ready && diaryAware && shouldSkipNudge(type, mealType)) {
+        if (ready && shouldSkipNudge(type, mealType)) {
             Timber.d("reminder %s skipped: the diary already covers it", type)
         } else {
             val id = notificationIdFor(requestCode)
@@ -127,7 +125,7 @@ class ReminderReceiver(
             // carried message): nothing to post, but the flow continues — the
             // cleanup below still retires the slot and re-arms.
             buildNotification(
-                context, type, ready, settings, id, oneShotId, carriedMessage, aiEnabled,
+                context, type, settings, id, oneShotId, carriedMessage, aiEnabled,
             )?.let { safeNotify(context, id, it) }
         }
 
@@ -201,11 +199,8 @@ class ReminderReceiver(
                         repo.waterOn(today).sumOf { it.amountMl } >= goal
                 }
 
-                // Evening reminders, the digests, one-shots and the pause expiry are
-                // about the day or a promise, not a nudge; an unknown type has no
-                // diary gate to answer either.
-                ReminderType.EVENING,
-                ReminderType.WEEKLY,
+                // Measurement check-ins, one-shots and the pause expiry are not
+                // diary nudges; an unknown type has no diary gate to answer either.
                 ReminderType.MEASUREMENT,
                 ReminderType.ONESHOT,
                 ReminderType.RESUME,
@@ -231,7 +226,6 @@ class ReminderReceiver(
     private fun buildNotification(
         context: Context,
         type: ReminderType?,
-        dataReady: Boolean,
         settings: ReminderSettings,
         notificationId: Int,
         oneShotId: String?,
@@ -261,19 +255,6 @@ class ReminderReceiver(
 
             ReminderType.WATER -> null
 
-            // The evening prompt is its own field: one message is shown as the
-            // meal reminder notification body, another as the evening reminder body.
-            ReminderType.EVENING ->
-                settings.eveningChatPrompt.ifBlank { context.getString(R.string.notif_evening_text) }
-
-            ReminderType.WEEKLY ->
-                if (dataReady) {
-                    runCatching { weeklyDigestText(context, nutritionRepo()) }
-                        .getOrDefault(context.getString(R.string.notif_weekly_text_generic))
-                } else {
-                    context.getString(R.string.notif_weekly_text_generic)
-                }
-
             ReminderType.MEASUREMENT -> context.getString(R.string.notif_measurement_text)
 
             ReminderType.ONESHOT ->
@@ -281,9 +262,9 @@ class ReminderReceiver(
 
             ReminderType.RESUME -> return null
         }
-        // The weekly digest and the one-shot body are multi-sentence: expanded text.
+        // The one-shot body is multi-sentence: expanded text.
         val bigText = when (type) {
-            ReminderType.WEEKLY, ReminderType.ONESHOT -> text
+            ReminderType.ONESHOT -> text
             else -> null
         }
 

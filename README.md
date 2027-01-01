@@ -27,7 +27,7 @@ on-device speech recognizer when the device provides one.
 - **Coach chat** — bring your own model provider (any OpenAI-compatible endpoint or a local
   model). The chat context is transparent: you can see exactly what the model is told, and
   edit or disable each context block. Coach memory is inspectable and editable.
-- **Reminders** — meal, water, evening-reminder and weekly-digest reminders, each on its own
+- **Reminders** — meal, water and measurement reminders, each on its own
   notification channel so you can silence any type independently.
 - **Widgets in chat** — the coach answers with live Compose data panels, not screenshots.
 - **PDF diary export** — print or archive any day from Settings → Diary and data.

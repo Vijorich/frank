@@ -1168,9 +1168,6 @@
     <string name="reminders_meal">Напоминания о еде</string>
     <string name="reminders_add_snack">Добавить перекус</string>
     <string name="reminders_water">Напоминания о воде</string>
-    <string name="reminders_evening">Вечернее напоминание</string>
-    <string name="reminders_evening_desc">Записать пропущенное</string>
-    <string name="reminders_weekly">Недельная сводка</string>
     <string name="reminder_weekday_label">День недели</string>
     <string name="reminders_chat_prompt">Текст напоминания</string>
     <string name="reminders_chat_prompt_desc">Показывается в напоминании о еде</string>
@@ -1184,8 +1181,6 @@
     <string name="reminders_open_settings">Открыть настройки</string>
     <string name="reminders_measurement">Недельная отметка</string>
     <string name="reminders_measurement_desc">Записать вес и замеры</string>
-    <string name="reminders_evening_prompt">Текст напоминания</string>
-    <string name="reminders_evening_prompt_desc">Показывается в вечернем напоминании</string>
     <string name="reminders_oneshot">Разовые напоминания</string>
     <string name="reminders_oneshot_add">Добавить напоминание</string>
     <string name="reminders_oneshot_message_hint">Текст напоминания</string>
@@ -1203,16 +1198,10 @@
     <string name="health_write_failed">Не удалось сохранить изменения в хранилище устройства. Приложение продолжает попытки. Пока это сообщение отображается, экспортированные копии могут быть устаревшими.</string>
     <string name="write_failed_text">Не удалось сохранить изменения в хранилище устройства. Приложение повторяет попытку.</string>
     <string name="notif_channel_water">Напоминания о воде</string>
-    <string name="notif_channel_evening">Вечерние напоминания</string>
-    <string name="notif_channel_weekly">Напоминания недельной сводки</string>
     <string name="notif_meal_title">Запишите приём пищи</string>
     <string name="notif_water_title">Пора попить воды</string>
     <string name="notif_water_action_failed_title">Вода не записана</string>
     <string name="notif_water_action_failed_text">Откройте Frank и повторите попытку.</string>
-    <string name="notif_evening_title">Как прошёл день?</string>
-    <string name="notif_evening_text">Запишите всё, что пропустили</string>
-    <string name="notif_weekly_title">Недельная сводка</string>
-    <string name="notif_weekly_text_generic">Время недельного обзора. Откройте приложение, чтобы увидеть сводку</string>
     <string name="notif_channel_measurement">Напоминания о недельных замерах</string>
     <string name="notif_channel_oneshot">Разовые напоминания</string>
     <string name="notif_measurement_title">Недельная отметка</string>

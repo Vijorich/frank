@@ -75,12 +75,12 @@ class ReminderToolsTest {
         assertTrue(text, text.contains("Meal reminders: disabled — breakfast 08:00, lunch 13:00, dinner 19:00"))
         assertTrue(text, text.contains("Water reminders: disabled — 10:00, 14:00, 17:00, 20:00"))
         assertTrue(text, text.contains("Smart water schedule: enabled — awake 08:00, bedtime 22:00"))
-        assertTrue(text, text.contains("Evening reminder: disabled — 20:30"))
-        assertTrue(text, text.contains("Weekly summary: disabled — Sunday 19:00"))
         assertTrue(text, text.contains("Weekly check-in: disabled — Saturday 09:00"))
         assertTrue(text, text.contains("Meal reminder message: not set."))
-        assertTrue(text, text.contains("Evening reminder message: default reminder text."))
         assertTrue(text, text.contains("One-time reminders: none pending."))
+        assertTrue(text, !text.contains("Evening reminder"))
+        assertTrue(text, !text.contains("Weekly summary"))
+        assertTrue(text, !text.contains("Evening reminder message"))
     }
 
     @Test
@@ -120,15 +120,11 @@ class ReminderToolsTest {
                     put("wake", 7)
                     put("sleep", 21)
                 }
-                putJsonObject("evening") {
-                    put("enabled", true)
-                    put("hour", 21)
-                    put("minute", 45)
-                }
-                putJsonObject("weekly") {
+                putJsonObject("measurement") {
                     put("enabled", true)
                     put("day", 5)
                     put("hour", 11)
+                    put("minute", 45)
                 }
                 put("chat_prompt", "How am I doing?")
             },
@@ -150,12 +146,10 @@ class ReminderToolsTest {
         assertEquals(false, stored.waterSmartEnabled)
         assertEquals(7, stored.waterWakeHour)
         assertEquals(21, stored.waterSleepHour)
-        assertTrue(stored.eveningEnabled)
-        assertEquals(21, stored.eveningHour)
-        assertEquals(45, stored.eveningMinute)
-        assertTrue(stored.weeklyEnabled)
-        assertEquals(5, stored.weeklyDayOfWeek)
-        assertEquals(11, stored.weeklyHour)
+        assertTrue(stored.measurementEnabled)
+        assertEquals(5, stored.measurementDayOfWeek)
+        assertEquals(11, stored.measurementHour)
+        assertEquals(45, stored.measurementMinute)
         assertEquals("How am I doing?", stored.chatPrompt)
 
         // The alarms are re-armed from exactly what was stored, in the snapshot's
@@ -174,12 +168,12 @@ class ReminderToolsTest {
                 putJsonObject("water") { put("enabled", true) }
             },
         )
-        run("set_reminders", buildJsonObject { putJsonObject("weekly") { put("enabled", true) } })
+        run("set_reminders", buildJsonObject { putJsonObject("measurement") { put("enabled", true) } })
 
         val stored = store.settings.value
         assertTrue(stored.mealEnabled)
         assertTrue(stored.waterEnabled)
-        assertTrue(stored.weeklyEnabled)
+        assertTrue(stored.measurementEnabled)
         assertEquals(defaultSettings().mealTimes, stored.mealTimes)
     }
 
@@ -194,8 +188,11 @@ class ReminderToolsTest {
                     put("smart", false)
                     put("sleep", 20)
                 }
-                putJsonObject("evening") { put("enabled", true); put("hour", 22) }
-                putJsonObject("weekly") { put("hour", 8) }
+                putJsonObject("measurement") {
+                    put("enabled", true)
+                    put("hour", 22)
+                    put("minute", 45)
+                }
                 put("chat_prompt", "Draft")
             },
         )
@@ -209,8 +206,7 @@ class ReminderToolsTest {
                     put("smart", JsonNull)
                     put("sleep", JsonNull)
                 }
-                putJsonObject("evening") { put("enabled", JsonNull); put("hour", JsonNull) }
-                putJsonObject("weekly") { put("hour", JsonNull) }
+                putJsonObject("measurement") { put("enabled", JsonNull); put("hour", JsonNull) }
                 put("chat_prompt", JsonNull)
             },
         )
@@ -222,13 +218,12 @@ class ReminderToolsTest {
         assertEquals(defaults.waterHours, stored.waterHours)
         assertEquals(defaults.waterSmartEnabled, stored.waterSmartEnabled)
         assertEquals(defaults.waterSleepHour, stored.waterSleepHour)
-        assertEquals(defaults.eveningEnabled, stored.eveningEnabled)
-        assertEquals(defaults.eveningHour, stored.eveningHour)
-        assertEquals(defaults.weeklyHour, stored.weeklyHour)
+        assertEquals(defaults.measurementEnabled, stored.measurementEnabled)
+        assertEquals(defaults.measurementHour, stored.measurementHour)
         assertEquals(defaults.chatPrompt, stored.chatPrompt)
-        // Absent fields keep their stored value: evening.minute was never passed, so
-        // it kept the default it started with rather than being reset or cleared.
-        assertEquals(defaults.eveningMinute, stored.eveningMinute)
+        // Absent fields keep their stored value: measurement.minute was never
+        // passed, so it kept the value it started with rather than being reset.
+        assertEquals(45, stored.measurementMinute)
         assertEquals(2, rearrms.size)
     }
 
@@ -264,7 +259,7 @@ class ReminderToolsTest {
     fun `the enabled flags accept an explicit null in the schema`() {
         val parameters = tools.getValue("set_reminders").def.function.parameters
         val properties = parameters.getValue("properties").jsonObject
-        listOf("meal", "water", "evening", "weekly", "measurement").forEach { group ->
+        listOf("meal", "water", "measurement").forEach { group ->
             val groupSchema = properties.getValue(group).jsonObject
             val groupTypes = groupSchema.getValue("type").jsonArray.map { it.jsonPrimitive.content }
             assertEquals(group, listOf("object", "null"), groupTypes)
@@ -272,6 +267,9 @@ class ReminderToolsTest {
             val types = enabled.getValue("type").jsonArray.map { it.jsonPrimitive.content }
             assertEquals("$group.enabled", listOf("boolean", "null"), types)
         }
+        // The removed evening and weekly groups are gone from the schema.
+        assertEquals(null, properties["evening"])
+        assertEquals(null, properties["weekly"])
     }
 
     @Test
@@ -296,14 +294,31 @@ class ReminderToolsTest {
     }
 
     @Test
+    fun `removed evening and weekly groups are not accepted`() = runTest {
+        for (group in listOf("evening", "weekly")) {
+            try {
+                run("set_reminders", buildJsonObject { put(group, JsonNull) })
+                fail("expected IllegalArgumentException for $group")
+            } catch (e: IllegalArgumentException) {
+                assertTrue(e.message.orEmpty(), e.message.orEmpty().startsWith("Nothing to update"))
+            }
+        }
+        assertEquals(0, rearrms.size)
+        assertEquals(defaultSettings(), store.settings.value)
+    }
+
+    @Test
     fun `an out-of-range hour is rejected instead of silently dropped`() = runTest {
         try {
-            run("set_reminders", buildJsonObject { putJsonObject("evening") { put("hour", 24) } })
+            run("set_reminders", buildJsonObject { putJsonObject("measurement") { put("hour", 24) } })
             fail("expected IllegalArgumentException")
         } catch (e: IllegalArgumentException) {
-            assertTrue(e.message.orEmpty(), e.message.orEmpty().contains("evening.hour out of range"))
+            assertTrue(e.message.orEmpty(), e.message.orEmpty().contains("measurement.hour out of range"))
         }
-        assertEquals(defaultSettings().eveningHour, store.settings.value.eveningHour)
+        assertEquals(
+            defaultSettings().measurementHour,
+            store.settings.value.measurementHour,
+        )
         assertEquals(0, rearrms.size)
     }
 
@@ -363,18 +378,12 @@ class ReminderToolsTest {
     }
 
     @Test
-    fun `evening chat_prompt overrides the evening message`() = runTest {
-        run(
-            "set_reminders",
-            buildJsonObject { putJsonObject("evening") { put("chat_prompt", "Wrap up the day") } },
-        )
-        assertEquals("Wrap up the day", store.settings.value.eveningChatPrompt)
+    fun `chat_prompt overrides the meal message`() = runTest {
+        run("set_reminders", buildJsonObject { put("chat_prompt", "Wrap up the day") })
+        assertEquals("Wrap up the day", store.settings.value.chatPrompt)
 
-        run(
-            "set_reminders",
-            buildJsonObject { putJsonObject("evening") { put("chat_prompt", JsonNull) } },
-        )
-        assertEquals(defaultSettings().eveningChatPrompt, store.settings.value.eveningChatPrompt)
+        run("set_reminders", buildJsonObject { put("chat_prompt", JsonNull) })
+        assertEquals(defaultSettings().chatPrompt, store.settings.value.chatPrompt)
     }
 
     @Test
@@ -427,13 +436,13 @@ class ReminderToolsTest {
     }
 
     @Test
-    fun `evening chat_prompt over the limit is rejected like the meal prompt`() = runTest {
+    fun `chat_prompt over the limit is rejected`() = runTest {
         val long = "x".repeat(ReminderSettings.MAX_CHAT_PROMPT_CHARS + 1)
         try {
-            run("set_reminders", buildJsonObject { putJsonObject("evening") { put("chat_prompt", long) } })
+            run("set_reminders", buildJsonObject { put("chat_prompt", long) })
             fail("expected IllegalArgumentException")
         } catch (e: IllegalArgumentException) {
-            assertTrue(e.message.orEmpty(), e.message.orEmpty().contains("evening.chat_prompt is longer"))
+            assertTrue(e.message.orEmpty(), e.message.orEmpty().contains("chat_prompt is longer"))
         }
     }
 

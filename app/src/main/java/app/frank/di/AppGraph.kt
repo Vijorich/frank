@@ -460,6 +460,7 @@ interface AppGraph : MetroAppComponentProviders {
         zoneProvider = { nutritionRepo.zone() },
         diaryTimeZoneProvider = { nutritionRepo.settings.value.timezone },
         waterTrackingProvider = { nutritionRepo.settings.value.waterTrackingEnabled },
+        observeExternalWrites = true,
     )
 
     /** The one owner of the cold-receiver snapshots: [ReminderMirror] watches the diary

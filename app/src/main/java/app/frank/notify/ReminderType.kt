@@ -3,22 +3,24 @@ package app.frank.notify
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import androidx.core.app.NotificationManagerCompat
 import app.frank.R
 
 /** Notification channel of a meal nudge. The ids are the OS's keys for the user's
  *  per-type notification settings: renaming one resets what the user silenced. */
 internal const val CHANNEL_MEAL = "meal_reminders"
 internal const val CHANNEL_WATER = "water_reminders"
-internal const val CHANNEL_EVENING = "evening_reminders"
-internal const val CHANNEL_WEEKLY = "weekly_reminders"
 internal const val CHANNEL_MEASUREMENT = "measurement_reminders"
 internal const val CHANNEL_ONESHOT = "one_shot_reminders"
+
+/** Channels of removed reminder types; [ensureChannels] deletes them so old
+ *  groups do not linger in the system notification settings. */
+internal val RETIRED_CHANNELS = listOf("evening_reminders", "weekly_reminders")
 
 internal const val DEEP_LINK_NUTRITION = "frank://app/nutrition"
 internal const val DEEP_LINK_MEAL = "frank://app/meal"
 internal const val DEEP_LINK_WATER = "frank://app/water"
 internal const val DEEP_LINK_CHATS = "frank://app/chats"
-internal const val DEEP_LINK_ANALYTICS = "frank://app/analytics"
 internal const val DEEP_LINK_MEASUREMENTS = "frank://app/weight"
 
 /**
@@ -54,22 +56,6 @@ enum class ReminderType(
         channelNameRes = R.string.notif_channel_water,
         titleRes = R.string.notif_water_title,
         deepLink = DEEP_LINK_WATER,
-        importance = NotificationManager.IMPORTANCE_DEFAULT,
-    ),
-    EVENING(
-        wire = "evening",
-        channel = CHANNEL_EVENING,
-        channelNameRes = R.string.notif_channel_evening,
-        titleRes = R.string.notif_evening_title,
-        deepLink = DEEP_LINK_MEAL,
-        importance = NotificationManager.IMPORTANCE_DEFAULT,
-    ),
-    WEEKLY(
-        wire = "weekly",
-        channel = CHANNEL_WEEKLY,
-        channelNameRes = R.string.notif_channel_weekly,
-        titleRes = R.string.notif_weekly_title,
-        deepLink = DEEP_LINK_ANALYTICS,
         importance = NotificationManager.IMPORTANCE_DEFAULT,
     ),
     MEASUREMENT(
@@ -113,7 +99,8 @@ enum class ReminderType(
 /**
  * One channel per reminder type so the user can silence water (or any other type)
  * without killing all reminders. Only meals get HIGH importance; the rest are DEFAULT.
- * Idempotent — safe to call on every schedule/receive.
+ * Idempotent — safe to call on every schedule/receive; also removes the retired
+ * evening and weekly channels.
  */
 internal fun ensureChannels(context: Context) {
     val manager =
@@ -127,4 +114,6 @@ internal fun ensureChannels(context: Context) {
             NotificationChannel(id, context.getString(nameRes), importance),
         )
     }
+    val compat = NotificationManagerCompat.from(context)
+    for (id in RETIRED_CHANNELS) compat.deleteNotificationChannel(id)
 }

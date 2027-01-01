@@ -1125,9 +1125,6 @@
     <string name="reminders_meal">Meal reminders</string>
     <string name="reminders_add_snack">Add snack time</string>
     <string name="reminders_water">Water reminders</string>
-    <string name="reminders_evening">Evening reminder</string>
-    <string name="reminders_evening_desc">Log what you missed</string>
-    <string name="reminders_weekly">Weekly summary</string>
     <string name="reminder_weekday_label">Weekday</string>
     <string name="reminders_chat_prompt">Reminder message</string>
     <string name="reminders_chat_prompt_desc">Shown in the meal reminder</string>
@@ -1141,8 +1138,6 @@
     <string name="reminders_open_settings">Open settings</string>
     <string name="reminders_measurement">Weekly check-in</string>
     <string name="reminders_measurement_desc">Log weight and measurements</string>
-    <string name="reminders_evening_prompt">Reminder message</string>
-    <string name="reminders_evening_prompt_desc">Shown in the evening reminder</string>
     <string name="reminders_oneshot">One-time reminders</string>
     <string name="reminders_oneshot_add">Add reminder</string>
     <string name="reminders_oneshot_message_hint">Reminder text</string>
@@ -1160,16 +1155,10 @@
     <string name="health_write_failed">The app could not save your changes to device storage. It keeps retrying. While this message shows, exported backups may be outdated.</string>
     <string name="write_failed_text">Changes could not be saved to device storage. The app keeps retrying.</string>
     <string name="notif_channel_water">Water reminders</string>
-    <string name="notif_channel_evening">Evening reminders</string>
-    <string name="notif_channel_weekly">Weekly summary reminders</string>
     <string name="notif_meal_title">Log your meal</string>
     <string name="notif_water_title">Drink some water</string>
     <string name="notif_water_action_failed_title">Water was not logged</string>
     <string name="notif_water_action_failed_text">Open Frank and try again.</string>
-    <string name="notif_evening_title">How did today go?</string>
-    <string name="notif_evening_text">Log anything you missed</string>
-    <string name="notif_weekly_title">Weekly summary</string>
-    <string name="notif_weekly_text_generic">Time for your weekly review. Open the app to see the summary</string>
     <string name="notif_channel_measurement">Weekly check-in reminders</string>
     <string name="notif_channel_oneshot">One-time reminders</string>
     <string name="notif_measurement_title">Weekly check-in</string>

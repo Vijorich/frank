@@ -95,8 +95,7 @@ class RemindersScreenTest {
     fun `reminder toggles and rows carry stable tags`() {
         val store = freshStore()
         store.setMealEnabled(true)
-        store.setEvening(true, 21, 15)
-        store.setWeekly(true, 11)
+        store.setMeasurement(true, 9, 0)
         setContent(store)
         compose.onNodeWithTag("remindersMealToggle").assertExists()
         compose.onNodeWithTag("remindersMealTime0").assertExists()
@@ -104,75 +103,14 @@ class RemindersScreenTest {
         compose.onNodeWithTag("remindersMealTime2").assertExists()
         compose.onNodeWithTag("remindersAddSnackRow").assertExists()
         compose.onNodeWithTag("remindersWaterToggle").assertExists()
-        compose.onNodeWithTag("remindersEveningToggle").assertIsOn()
-        compose.onNodeWithTag("remindersEveningTimeRow").assertExists()
-        compose.onNodeWithTag("remindersWeeklyToggle").assertIsOn()
-        compose.onNodeWithTag("remindersWeeklyTimeRow").assertExists()
-    }
-
-    @Test
-    fun `evening toggle cancel reverts toggle to off`() {
-        val store = freshStore()
-        setContent(store)
-        // The row sits below the fold on Robolectric's screen (permission card +
-        // exact-alarm banner + three rows push it past y=480): scroll it into view
-        // or the tap lands outside the window and silently no-ops.
-        compose.onNodeWithTag("remindersEveningToggle").performScrollTo().assertIsOff()
-            .performClick()
-        compose.waitForIdle()
-        // While the picker is open the toggle previews ON…
-        compose.onNodeWithTag("remindersEveningToggle").assertIsOn()
-        compose.onNodeWithTag("reminderTimePickerCancel").performClick()
-        compose.waitForIdle()
-        // …but cancelling reverts it: nothing was ever persisted.
-        compose.onNodeWithTag("remindersEveningToggle").assertIsOff()
+        compose.onNodeWithTag("remindersMeasurementToggle").assertIsOn()
+        compose.onNodeWithTag("remindersMeasurementTimeRow").assertExists()
+        // The removed evening and weekly groups no longer render.
+        compose.onNodeWithTag("remindersEveningToggle").assertDoesNotExist()
         compose.onNodeWithTag("remindersEveningTimeRow").assertDoesNotExist()
-        assertFalse(store.settings.value.eveningEnabled)
-    }
-
-    @Test
-    fun `evening toggle confirm keeps the reminder on with chosen time`() {
-        val store = freshStore()
-        setContent(store)
-        compose.onNodeWithTag("remindersEveningToggle").performScrollTo().performClick()
-        compose.waitForIdle()
-        compose.onNodeWithTag("reminderTimePickerConfirm").performClick()
-        compose.waitForIdle()
-        compose.onNodeWithTag("remindersEveningToggle").assertIsOn()
-        compose.onNodeWithTag("remindersEveningTimeRow").assertExists()
-        val s = store.settings.value
-        assertTrue(s.eveningEnabled)
-        assertEquals(20, s.eveningHour)
-        assertEquals(30, s.eveningMinute)
-    }
-
-    @Test
-    fun `evening picker cancel from time row keeps enabled reminder`() {
-        val store = freshStore()
-        store.setEvening(true, 21, 15)
-        setContent(store)
-        compose.onNodeWithTag("remindersEveningTimeRow").performScrollTo().performClick()
-        compose.waitForIdle()
-        compose.onNodeWithTag("reminderTimePickerCancel").performClick()
-        compose.waitForIdle()
-        compose.onNodeWithTag("remindersEveningToggle").assertIsOn()
-        val s = store.settings.value
-        assertTrue(s.eveningEnabled)
-        assertEquals(21, s.eveningHour)
-        assertEquals(15, s.eveningMinute)
-    }
-
-    @Test
-    fun `evening prompt row opens its own editor`() {
-        val store = freshStore()
-        store.setEvening(true, 21, 15)
-        setContent(store)
-        compose.onNodeWithTag("remindersEveningPromptRow").performScrollTo().performClick()
-        compose.waitForIdle()
-        compose.onNodeWithTag("remindersChatPromptField").performTextInput("Wrap up the day")
-        compose.onNodeWithTag("remindersChatPromptSave").performClick()
-        compose.waitForIdle()
-        assertEquals("Wrap up the day", store.settings.value.eveningChatPrompt)
+        compose.onNodeWithTag("remindersEveningPromptRow").assertDoesNotExist()
+        compose.onNodeWithTag("remindersWeeklyToggle").assertDoesNotExist()
+        compose.onNodeWithTag("remindersWeeklyTimeRow").assertDoesNotExist()
     }
 
     @Test
@@ -216,44 +154,6 @@ class RemindersScreenTest {
         compose.onNodeWithTag("remindersPauseRow").performScrollTo().assertExists()
     }
 
-    @Test
-    fun `weekly toggle cancel reverts to off and confirm applies`() {
-        val store = freshStore()
-        setContent(store)
-        compose.onNodeWithTag("remindersWeeklyToggle").performScrollTo().assertIsOff()
-            .performClick()
-        compose.waitForIdle()
-        compose.onNodeWithTag("remindersWeeklyToggle").assertIsOn()
-        compose.onNodeWithTag("reminderTimePickerCancel").performClick()
-        compose.waitForIdle()
-        compose.onNodeWithTag("remindersWeeklyToggle").assertIsOff()
-        assertFalse(store.settings.value.weeklyEnabled)
-
-        compose.onNodeWithTag("remindersWeeklyToggle").performScrollTo().performClick()
-        compose.waitForIdle()
-        compose.onNodeWithTag("reminderTimePickerConfirm").performClick()
-        compose.waitForIdle()
-        compose.onNodeWithTag("remindersWeeklyToggle").assertIsOn()
-        assertTrue(store.settings.value.weeklyEnabled)
-        assertEquals(19, store.settings.value.weeklyHour)
-    }
-
-    @Test
-    fun `weekly picker saves the chosen weekday`() {
-        val store = freshStore()
-        setContent(store)
-        compose.onNodeWithTag("remindersWeeklyToggle").performScrollTo().performClick()
-        compose.waitForIdle()
-        compose.onNodeWithTag("reminderWeekdayField").performClick()
-        compose.waitForIdle()
-        compose.onNodeWithTag("reminderWeekday-5").performClick()
-        compose.onNodeWithTag("reminderTimePickerConfirm").performClick()
-        compose.waitForIdle()
-
-        assertTrue(store.settings.value.weeklyEnabled)
-        assertEquals(5, store.settings.value.weeklyDayOfWeek)
-    }
-
     @Suppress("DEPRECATION") // StateRestorationTester has no v2 counterpart yet.
     @Test
     fun `prompt editor and draft survive state restoration`() {
@@ -282,10 +182,10 @@ class RemindersScreenTest {
         val tester = StateRestorationTester(compose)
         tester.setContent {
             RemindersContent(
-                state = RemindersUiState(dialog = ReminderDialog.WeeklyTime),
+                state = RemindersUiState(dialog = ReminderDialog.MeasurementTime),
                 needsPermission = false,
                 onRequestPermission = {},
-                onConfirmWeekly = { _, day -> confirmedDay = day },
+                onConfirmMeasurement = { _, _, day -> confirmedDay = day },
             )
         }
         compose.onNodeWithTag("reminderWeekdayField").performClick()

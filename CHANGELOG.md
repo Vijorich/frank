@@ -38,16 +38,16 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   no behavior change).
 - **Reminder notifications** - reminder notifications no longer show action
   buttons: tapping the notification body performs the action (meal logging for
-  meal and evening reminders, a quick water log for water reminders, the
-  check-in form, or the chat draft for one-shots). Snooze is removed; a
-  configured meal prompt still appears in the notification body. SemVer impact:
-  PATCH (notification behavior change).
-- **Evening reminder copy** - the evening group is now called "Evening reminder"
-  ("Вечернее напоминание"), with the notification title "How did today go?"
-  ("Как прошёл день?"), channel "Evening reminders" ("Вечерние напоминания"),
-  and the meal and evening message fields are both "Reminder message" ("Текст
-  напоминания") with descriptions saying where each is shown. SemVer impact:
-  PATCH (copy only).
+  meal reminders, a quick water log for water reminders, the check-in form, or
+  the chat draft for one-shots). Snooze is removed; a configured meal prompt
+  still appears in the notification body. SemVer impact: PATCH (notification
+  behavior change).
+- **Reminders cleanup** - the evening reminder and weekly summary reminders are
+  removed from the reminders screen, notifications, coach tools and settings;
+  their retired notification channels are deleted and old armed alarms are
+  cancelled on the first schedule pass. A one-time reminder that has fired
+  disappears from an open reminders screen immediately. SemVer impact: MINOR
+  (user-visible reminder groups removed).
 
 ### Fixed
 

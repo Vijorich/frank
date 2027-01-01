@@ -386,14 +386,18 @@ class ToolSchemasPinningTest {
          *  ("default review text" → "default reminder text"); set_reminders
          *  re-pinned again when the meal chat_prompt description changed to say
          *  the text is shown in the meal reminder notification body (coach chat
-         *  action removed). */
+         *  action removed).
+         *  Re-pinned 2027-01-01 (reminder cleanup): get_reminders and
+         *  set_reminders re-pinned for removal of the Evening reminder and
+         *  Weekly summary groups (descriptions, evening/weekly parameter
+         *  groups, meal chat_prompt description sentence dropped). */
         private val NUTRITION_GOLDEN = mapOf(
             "set_timezone" to "f3bc4ad3277c05117e3f3f31b732c551d0bdc64c0cfa6b5494a322bf0729f3d6",
             "get_current_time" to "60d106afe2ec1fdd03939cef7e79f1b145a4eaa687f6954f839f8abe85a2dd89",
             "set_widget_display" to "653abc0b1f65934fe38019af5bbf1fe9ef26231d13e051aa58079baa8f0ce5b4",
             "set_water_tracking" to "af55bfd660dd16e828776dd5ea6508fbf2fd8e5ca41ba659779d8f845cfc1e2c",
-            "get_reminders" to "c491800827e8203f29b18c97498d6f49fb1d32733da4c27c0b265cec91b8e197",
-            "set_reminders" to "943bbcbc2832f821423c2f788ed27a69ae172d50043788a824b2ad75fd4d033c",
+            "get_reminders" to "c8779090a2951c1ab8a0fb4a0c2df0470a67868a51506cc8b4843da5e0e85cd1",
+            "set_reminders" to "6bfe8f2e48628c575da2f938d8160399079d28983636a7cdde01e6370991ac35",
             "add_reminder" to "c4a57267a821df1a26f1d02e146dd945c0dc859fc97eba2c0f14984ecd79f23b",
             "cancel_reminder" to "765957f6b60c1f668f5e91823b4ecee09a67b78d89a5987f742a66a4cbb365fd",
             "remember_fact" to "c73fd8d7e1a1ca6dd25b6a4c6a4aaea1c3042794e5a39df0724c7e52b5b6277e",

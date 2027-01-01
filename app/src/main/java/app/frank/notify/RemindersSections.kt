@@ -416,114 +416,13 @@ internal fun CadenceRemindersSection(
     settings: ReminderSettings,
     timeLabels: TimeLabels,
     dialog: ReminderDialog?,
-    onEveningToggled: (Boolean) -> Unit,
-    onWeeklyToggled: (Boolean) -> Unit,
     onMeasurementToggled: (Boolean) -> Unit,
     onOpenDialog: (ReminderDialog) -> Unit,
 ) {
-    // The evening/weekly toggles preview ON while their picker is open, but the
-    // store only turns on once a time is confirmed: cancelling the picker
+    // The measurement toggle previews ON while its picker is open, but the store
+    // only turns on once a day and time are confirmed: cancelling the picker
     // reverts the toggle to OFF (F-23), while an already-enabled reminder
     // opened from its time row keeps its stored time through a cancel.
-    val eveningActive = settings.eveningEnabled || dialog == ReminderDialog.EveningTime
-    val eveningCount = if (eveningActive) 3 else 1
-    ExpressiveStackedGroup(
-        Modifier.padding(start = screenGutter(), top = Dimens.space12, end = screenGutter()),
-        trailing = {
-            VerticalDisclosure(
-                visible = eveningActive,
-                leadingGap = Dimens.stackedListGap,
-            ) {
-                // The disclosure lambda is a plain slot: two rows need the
-                // nested group to lay out, exactly like the meal section's.
-                ExpressiveStackedGroup {
-                    ExpressiveListItem(
-                        headline = stringResource(R.string.reminders_time),
-                        position = stackedListItemPosition(1, eveningCount),
-                        modifier = Modifier.testTag("remindersEveningTimeRow"),
-                        trailing = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                TimeMeta(
-                                    timeLabels.at(settings.eveningHour, settings.eveningMinute)
-                                )
-                                Spacer(Modifier.width(Dimens.space8))
-                                ExpressiveTrailingIcon(
-                                    ImageVector.vectorResource(R.drawable.schedule)
-                                )
-                            }
-                        },
-                        onClick = { onOpenDialog(ReminderDialog.EveningTime) },
-                    )
-                    ExpressiveListItem(
-                        headline = stringResource(R.string.reminders_evening_prompt),
-                        supportingText = settings.eveningChatPrompt.ifBlank {
-                            stringResource(R.string.reminders_evening_prompt_desc)
-                        },
-                        supportingMaxLines = if (settings.eveningChatPrompt.isBlank()) 1 else 2,
-                        position = stackedListItemPosition(2, eveningCount),
-                        modifier = Modifier.testTag("remindersEveningPromptRow"),
-                        trailing = {
-                            ExpressiveTrailingIcon(ImageVector.vectorResource(R.drawable.edit))
-                        },
-                        onClick = { onOpenDialog(ReminderDialog.EveningPrompt) },
-                    )
-                }
-            }
-        },
-    ) {
-        ExpressiveToggleItem(
-            title = stringResource(R.string.reminders_evening),
-            subtitle = stringResource(R.string.reminders_evening_desc),
-            checked = eveningActive,
-            onCheckedChange = onEveningToggled,
-            position = stackedListItemPosition(0, eveningCount),
-            modifier = Modifier.testTag("remindersEveningToggle"),
-        )
-    }
-
-    val weeklyActive = settings.weeklyEnabled || dialog == ReminderDialog.WeeklyTime
-    val weeklyCount = if (weeklyActive) 2 else 1
-    ExpressiveStackedGroup(
-        Modifier.padding(start = screenGutter(), top = Dimens.space12, end = screenGutter()),
-        trailing = {
-            VerticalDisclosure(
-                visible = weeklyActive,
-                leadingGap = Dimens.stackedListGap,
-            ) {
-                ExpressiveListItem(
-                    headline = stringResource(R.string.reminders_time),
-                    position = stackedListItemPosition(1, weeklyCount),
-                    modifier = Modifier.testTag("remindersWeeklyTimeRow"),
-                    trailing = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            TimeMeta(
-                                stringResource(
-                                    R.string.meta_separator,
-                                    weekdayLabel(settings.weeklyDayOfWeek),
-                                    timeLabels.hour(settings.weeklyHour),
-                                ),
-                            )
-                            Spacer(Modifier.width(Dimens.space8))
-                            ExpressiveTrailingIcon(
-                                ImageVector.vectorResource(R.drawable.schedule)
-                            )
-                        }
-                    },
-                    onClick = { onOpenDialog(ReminderDialog.WeeklyTime) },
-                )
-            }
-        },
-    ) {
-        ExpressiveToggleItem(
-            title = stringResource(R.string.reminders_weekly),
-            checked = weeklyActive,
-            onCheckedChange = onWeeklyToggled,
-            position = stackedListItemPosition(0, weeklyCount),
-            modifier = Modifier.testTag("remindersWeeklyToggle"),
-        )
-    }
-
-    // Same preview-then-confirm contract as the weekly toggle.
     val measurementActive =
         settings.measurementEnabled || dialog == ReminderDialog.MeasurementTime
     val measurementCount = if (measurementActive) 2 else 1

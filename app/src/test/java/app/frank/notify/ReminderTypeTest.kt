@@ -35,10 +35,14 @@ class ReminderTypeTest {
     @Test
     fun `wire names stay stable`() {
         assertEquals(
-            listOf("meal", "water", "evening", "weekly", "measurement", "one_shot", "resume"),
+            listOf("meal", "water", "measurement", "one_shot", "resume"),
             ReminderType.entries.map { it.wire },
         )
         ReminderType.entries.forEach { assertEquals(it, ReminderType.fromWire(it.wire)) }
+        // Removed types stay unknown: an alarm armed before the update fires
+        // without a notification spec but still re-arms.
+        assertNull(ReminderType.fromWire("evening"))
+        assertNull(ReminderType.fromWire("weekly"))
         assertNull(ReminderType.fromWire("unknown"))
         assertNull(ReminderType.fromWire(null))
     }
@@ -57,20 +61,6 @@ class ReminderTypeTest {
             channel = CHANNEL_WATER,
             titleRes = R.string.notif_water_title,
             deepLink = DEEP_LINK_WATER,
-            importance = NotificationManager.IMPORTANCE_DEFAULT,
-        )
-        assertType(
-            ReminderType.EVENING,
-            channel = CHANNEL_EVENING,
-            titleRes = R.string.notif_evening_title,
-            deepLink = DEEP_LINK_MEAL,
-            importance = NotificationManager.IMPORTANCE_DEFAULT,
-        )
-        assertType(
-            ReminderType.WEEKLY,
-            channel = CHANNEL_WEEKLY,
-            titleRes = R.string.notif_weekly_title,
-            deepLink = DEEP_LINK_ANALYTICS,
             importance = NotificationManager.IMPORTANCE_DEFAULT,
         )
         assertType(
