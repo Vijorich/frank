@@ -30,12 +30,7 @@ class ReminderScheduler(private val context: Context) {
      *  delivering; [ReminderSettings.normalized] is the backstop that retires
      *  one-shots stale past a day. Recurring slots missed while the device was
      *  off are deliberately skipped: a stale "log breakfast" at 15:00 is noise,
-     *  and the next day's slot arms on schedule.
-     *
-     *  Snoozed fires ([scheduleSnooze]) are deliberately outside
-     *  [allRequestCodes]: a settings change re-arms the recurring alarms but must
-     *  not cancel an explicit "later" the user just asked for. The receiver
-     *  instead drops a snoozed fire whose group was disabled in the meantime. */
+     *  and the next day's slot arms on schedule. */
     fun schedule(settings: ReminderSettings, zone: ZoneId = settings.zone()) {
         val am = alarmManager ?: return
 
@@ -60,7 +55,7 @@ class ReminderScheduler(private val context: Context) {
         }
 
         val anyEnabled = settings.mealEnabled || settings.waterEnabled ||
-            settings.eveningEnabled || settings.weeklyEnabled || settings.measurementEnabled
+            settings.measurementEnabled
         if (anyEnabled) ensureChannels(context)
 
         if (settings.mealEnabled) {
@@ -79,25 +74,6 @@ class ReminderScheduler(private val context: Context) {
             for (hour in settings.waterHours) {
                 scheduleDaily(REQUEST_WATER_BASE + hour, hour, 0, ReminderType.WATER, zone)
             }
-        }
-        if (settings.eveningEnabled) {
-            scheduleDaily(
-                REQUEST_EVENING,
-                settings.eveningHour,
-                settings.eveningMinute,
-                ReminderType.EVENING,
-                zone
-            )
-        }
-        if (settings.weeklyEnabled) {
-            scheduleWeekly(
-                REQUEST_WEEKLY,
-                settings.weeklyDayOfWeek,
-                settings.weeklyHour,
-                0,
-                zone,
-                ReminderType.WEEKLY,
-            )
         }
         if (settings.measurementEnabled) {
             scheduleWeekly(
@@ -122,39 +98,6 @@ class ReminderScheduler(private val context: Context) {
             )
             if (pi != null) am.cancel(pi)
         }
-    }
-
-    /** Arms one snoozed fire for [wire], [minutes] from now. The wire is carried
-     *  as given, so a snooze taken on a notification another version posted still
-     *  re-arms. No-op when a snooze of the same slot is already pending (the same
-     *  request code replaces it — the newest "later" wins). */
-    fun scheduleSnooze(
-        wire: String,
-        mealType: String?,
-        requestCode: Int,
-        oneShotId: String?,
-        message: String?,
-        minutes: Int,
-    ) {
-        val am = alarmManager ?: return
-        val code = SNOOZE_REQUEST_BASE + requestCode.coerceAtLeast(0)
-        setAlarm(
-            am,
-            System.currentTimeMillis() + minutes * 60_000L,
-            PendingIntent.getBroadcast(
-                context,
-                code,
-                reminderIntent(
-                    wire,
-                    code,
-                    mealType = mealType,
-                    oneShotId = oneShotId,
-                    oneShotMessage = message,
-                    snooze = true,
-                ),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            ),
-        )
     }
 
     private fun scheduleDaily(
@@ -236,7 +179,6 @@ class ReminderScheduler(private val context: Context) {
         mealType: String? = null,
         oneShotId: String? = null,
         oneShotMessage: String? = null,
-        snooze: Boolean = false,
     ): Intent =
         Intent(context, ReminderReceiver::class.java).apply {
             action = ReminderReceiver.ACTION
@@ -245,7 +187,6 @@ class ReminderScheduler(private val context: Context) {
             if (mealType != null) putExtra(ReminderReceiver.EXTRA_MEAL_TYPE, mealType)
             if (oneShotId != null) putExtra(ReminderReceiver.EXTRA_ONESHOT_ID, oneShotId)
             if (oneShotMessage != null) putExtra(ReminderReceiver.EXTRA_ONESHOT_MESSAGE, oneShotMessage)
-            if (snooze) putExtra(ReminderReceiver.EXTRA_SNOOZE, true)
         }
 
     /** Next [hour]:[minute] wall-clock instant in [zone] — `ZonedDateTime.now(zone)`
@@ -261,7 +202,10 @@ class ReminderScheduler(private val context: Context) {
 
     private fun allRequestCodes(): List<Int> =
         (MEAL_REQUEST_BASE until MEAL_REQUEST_BASE + MealReminder.MAX_TIMES).toList() +
-            listOf(REQUEST_EVENING, REQUEST_WEEKLY, REQUEST_MEASUREMENT, REQUEST_RESUME) +
+            listOf(REQUEST_MEASUREMENT, REQUEST_RESUME) +
+            // Codes of the removed evening and weekly reminders: still cancelled so
+            // alarms armed before the update do not fire once more.
+            RETIRED_REQUEST_CODES +
             // The full 0..23 span: smart water schedules derive hours from wake/bedtime
             // (0..23), so a cancel set limited to the manual-chip range would leak
             // alarms that nothing can cancel any more.
@@ -271,14 +215,13 @@ class ReminderScheduler(private val context: Context) {
     companion object {
         private const val MEAL_REQUEST_BASE = 200
         // The request code does not depend on the weekday: schedule() re-arms on
-        // every change, and one weekly alarm per settings snapshot is all we need.
-        private const val REQUEST_EVENING = 2
-        private const val REQUEST_WEEKLY = 3
+        // every change, and one weekly alarm for the measurement check-in is all
+        // we need.
         private const val REQUEST_MEASUREMENT = 4
         private const val REQUEST_RESUME = 5
         private const val REQUEST_WATER_BASE = 100
         private const val ONE_SHOT_REQUEST_BASE = 400
-        internal const val SNOOZE_REQUEST_BASE = 600
+        private val RETIRED_REQUEST_CODES = listOf(2, 3)
     }
 }
 

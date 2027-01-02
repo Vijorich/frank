@@ -3,6 +3,10 @@ package app.frank.notify
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -138,16 +142,11 @@ class ReminderSettingsStoreTest {
             ),
             waterEnabled = true,
             waterHours = listOf(9, 12, 18),
-            eveningEnabled = true,
-            eveningHour = 21,
-            eveningMinute = 45,
-            weeklyEnabled = true,
-            weeklyHour = 11,
             waterSmartEnabled = true,
             waterWakeHour = 6,
             waterSleepHour = 23,
             diaryTimeZone = "Asia/Tokyo",
-            eveningChatPrompt = "Close the day",
+            chatPrompt = "Close the day",
             measurementEnabled = true,
             measurementDayOfWeek = 2,
             measurementHour = 8,
@@ -237,16 +236,22 @@ class ReminderSettingsStoreTest {
     @Test
     fun `partial json fills missing fields with defaults`() {
         val s =
-            ReminderSettingsStore.decodeSettings("""{"waterHours":[9,15],"eveningEnabled":true}""")
-        assertTrue(s.eveningEnabled)
+            ReminderSettingsStore.decodeSettings("""{"waterHours":[9,15],"measurementEnabled":true}""")
+        assertTrue(s.measurementEnabled)
         assertEquals(listOf(9, 15), s.waterHours)
         assertFalse(s.mealEnabled)
         assertEquals(MealReminder.DEFAULTS, s.mealTimes)
         assertFalse(s.waterEnabled)
-        assertEquals(20, s.eveningHour)
-        assertEquals(30, s.eveningMinute)
-        assertFalse(s.weeklyEnabled)
-        assertEquals(19, s.weeklyHour)
+        assertEquals(9, s.measurementHour)
+    }
+
+    @Test
+    fun `legacy evening and weekly json keys are ignored on decode`() {
+        val s = ReminderSettingsStore.decodeSettings(
+            """{"waterHours":[9,15],"eveningEnabled":true,"eveningHour":21,""" +
+                """"weeklyEnabled":true,"weeklyHour":11,"eveningChatPrompt":"Close"}""",
+        )
+        assertEquals(ReminderSettings(waterHours = listOf(9, 15)), s)
     }
 
     @Test
@@ -279,9 +284,6 @@ class ReminderSettingsStoreTest {
                     MealReminder(MealReminder.TYPE_DINNER, 19, 0),
                 ),
                 waterHours = listOf(7, 25, 7),
-                eveningHour = 24,
-                eveningMinute = 60,
-                weeklyHour = 30,
                 waterWakeHour = 24,
                 waterSleepHour = -1,
             ),
@@ -294,9 +296,6 @@ class ReminderSettingsStoreTest {
                 mealEnabled = true,
                 mealTimes = listOf(MealReminder(MealReminder.TYPE_DINNER, 19, 0)),
                 waterHours = listOf(7),
-                eveningHour = 20,
-                eveningMinute = 30,
-                weeklyHour = 19,
                 waterWakeHour = 8,
                 waterSleepHour = 22,
             ),
@@ -341,15 +340,12 @@ class ReminderSettingsStoreTest {
         store.setMealTime(0, 7, 30)
         store.addSnack(16, 45)
         store.setWater(true, listOf(9, 13, 18))
-        store.setEvening(true, 21, 45)
-        store.setWeekly(true, 11)
         store.setWaterSmart(true, 6, 23)
-        store.setWeekly(true, 11, 5)
+        store.setMeasurement(true, 8, 15, dayOfWeek = 2)
         store.setChatPrompt("  What should I eat?  ")
         val reloaded = ReminderSettingsStore(context) { _, _ -> }
         assertEquals(store.settings.value, reloaded.settings.value)
-        assertEquals(11, reloaded.settings.value.weeklyHour)
-        assertEquals(5, reloaded.settings.value.weeklyDayOfWeek)
+        assertEquals(2, reloaded.settings.value.measurementDayOfWeek)
         assertEquals("What should I eat?", reloaded.settings.value.chatPrompt)
     }
 
@@ -363,16 +359,53 @@ class ReminderSettingsStoreTest {
     }
 
     @Test
-    fun `evening prompt and measurement setters persist and round trip`() {
+    fun `measurement setters persist and round trip`() {
         val store = freshStore()
-        store.setEveningChatPrompt("  Wrap up the day  ")
         store.setMeasurement(true, 8, 15, dayOfWeek = 2)
         val reloaded = ReminderSettingsStore(context) { _, _ -> }
-        assertEquals("Wrap up the day", reloaded.settings.value.eveningChatPrompt)
         assertTrue(reloaded.settings.value.measurementEnabled)
         assertEquals(2, reloaded.settings.value.measurementDayOfWeek)
         assertEquals(8, reloaded.settings.value.measurementHour)
         assertEquals(15, reloaded.settings.value.measurementMinute)
+    }
+
+    @Test
+    fun `observing store adopts one-shot removal written by another store`() = runBlocking {
+        val seed = freshStore()
+        val zone = java.time.ZoneId.systemDefault()
+        val date = java.time.LocalDate.now(zone).plusDays(1).toString()
+        seed.addOneShotAt(date, 9, 30, "Take vitamins")
+        val id = awaitPersisted { it.oneShots.any { r -> r.message == "Take vitamins" } }
+            .oneShots.single().id
+
+        var rearmCalls = 0
+        val ui = ReminderSettingsStore(context, observeExternalWrites = true) { _, _ ->
+            rearmCalls++
+        }
+        rearmCalls = 0
+        // The receiver's post-fire cleanup writes through its own ad-hoc store.
+        ReminderSettingsStore(context) { _, _ -> }.removeOneShot(id)
+        withTimeout(5_000) { ui.settings.first { it.oneShots.isEmpty() } }
+        // Adopting an external write is not a local change: the writer already re-armed.
+        assertEquals(0, rearmCalls)
+
+        // A follow-up local write starts from the adopted snapshot and must not
+        // resurrect the removed one-shot.
+        ui.setChatPrompt("After fire")
+        val stored = awaitPersisted { it.chatPrompt == "After fire" }
+        assertTrue(stored.oneShots.isEmpty())
+        assertEquals(1, rearmCalls)
+    }
+
+    private suspend fun awaitPersisted(
+        predicate: (ReminderSettings) -> Boolean,
+    ): ReminderSettings = withTimeout(5_000) {
+        var stored = ReminderSettingsStore(context) { _, _ -> }.settings.value
+        while (!predicate(stored)) {
+            delay(20)
+            stored = ReminderSettingsStore(context) { _, _ -> }.settings.value
+        }
+        stored
     }
 
     @Test
@@ -415,69 +448,6 @@ class ReminderSettingsStoreTest {
             listOf(OneShotReminder("fresh", fresh, "y".repeat(OneShotReminder.MAX_MESSAGE_CHARS))),
             s.oneShots,
         )
-    }
-
-    @Test
-    fun `apply cadence preset is one update and leaves other reminders untouched`() {
-        var updates = 0
-        val store = ReminderSettingsStore(context) { _, _ -> updates++ }
-        store.restore(
-            ReminderSettings(
-                waterEnabled = true,
-                waterHours = listOf(9, 14, 20),
-                weeklyEnabled = true,
-                weeklyHour = 11,
-                weeklyDayOfWeek = 5,
-                measurementEnabled = true,
-                measurementHour = 8,
-                measurementMinute = 15,
-                measurementDayOfWeek = 2,
-                chatPrompt = "Keep me",
-            )
-        )
-        updates = 0
-
-        store.applyCadencePreset(
-            mealEnabled = true,
-            mealTimes = MealReminder.DEFAULTS,
-            eveningEnabled = true,
-            eveningHour = ReminderSettings.DEFAULT_EVENING_HOUR,
-            eveningMinute = ReminderSettings.DEFAULT_EVENING_MINUTE,
-        )
-        assertEquals(1, updates)
-        val on = store.settings.value
-        assertTrue(on.mealEnabled)
-        assertEquals(MealReminder.DEFAULTS, on.mealTimes)
-        assertTrue(on.eveningEnabled)
-        assertEquals(ReminderSettings.DEFAULT_EVENING_HOUR, on.eveningHour)
-        assertEquals(ReminderSettings.DEFAULT_EVENING_MINUTE, on.eveningMinute)
-        assertTrue(on.waterEnabled)
-        assertEquals(listOf(9, 14, 20), on.waterHours)
-        assertTrue(on.weeklyEnabled)
-        assertEquals(11, on.weeklyHour)
-        assertEquals(5, on.weeklyDayOfWeek)
-        assertTrue(on.measurementEnabled)
-        assertEquals(8, on.measurementHour)
-        assertEquals(15, on.measurementMinute)
-        assertEquals(2, on.measurementDayOfWeek)
-        assertEquals("Keep me", on.chatPrompt)
-
-        // Persisted through one blob.
-        val reloaded = ReminderSettingsStore(context) { _, _ -> }
-        assertEquals(on, reloaded.settings.value)
-
-        // Off turns only the two toggles off and preserves configured times.
-        store.applyCadencePreset(mealEnabled = false, eveningEnabled = false)
-        assertEquals(2, updates)
-        val off = store.settings.value
-        assertFalse(off.mealEnabled)
-        assertFalse(off.eveningEnabled)
-        assertEquals(MealReminder.DEFAULTS, off.mealTimes)
-        assertEquals(ReminderSettings.DEFAULT_EVENING_HOUR, off.eveningHour)
-        assertEquals(ReminderSettings.DEFAULT_EVENING_MINUTE, off.eveningMinute)
-        assertTrue(off.waterEnabled)
-        assertTrue(off.weeklyEnabled)
-        assertTrue(off.measurementEnabled)
     }
 
     @Test

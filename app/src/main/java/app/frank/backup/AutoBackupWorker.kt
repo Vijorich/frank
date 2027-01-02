@@ -1,8 +1,12 @@
 package app.frank.backup
 
+import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
@@ -182,7 +186,7 @@ class AutoBackupWorker(
         val manager =
             applicationContext.getSystemService(android.app.NotificationManager::class.java)
                 ?: return
-        if (!manager.areNotificationsEnabled()) return
+        if (!notificationsAllowed(applicationContext, manager)) return
         ensureChannel(manager)
         val intent = PendingIntent.getActivity(
             applicationContext,
@@ -206,6 +210,7 @@ class AutoBackupWorker(
     private fun notifyReminder(context: Context) {
         val manager =
             context.getSystemService(android.app.NotificationManager::class.java) ?: return
+        if (!notificationsAllowed(context, manager)) return
         ensureChannel(manager)
         val intent = PendingIntent.getActivity(
             context,
@@ -222,7 +227,26 @@ class AutoBackupWorker(
             .setContentIntent(intent)
             .setAutoCancel(true)
             .build()
-        manager.notify(NOTIFICATION_ID, notification)
+        runCatching { manager.notify(NOTIFICATION_ID, notification) }
+            .onFailure { Timber.w(it, "auto backup: reminder notification failed") }
+    }
+
+    /** Both the app-level toggle and, on API 33+, the runtime POST_NOTIFICATIONS grant
+     *  must allow posting — mirrors [app.frank.notify.NotificationActionReceiver]. */
+    private fun notificationsAllowed(
+        context: Context,
+        manager: android.app.NotificationManager,
+    ): Boolean {
+        if (!manager.areNotificationsEnabled()) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
+        }
+        return true
     }
 
     private fun ensureChannel(manager: android.app.NotificationManager) {

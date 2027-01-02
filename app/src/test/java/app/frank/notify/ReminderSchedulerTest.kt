@@ -1,7 +1,9 @@
 package app.frank.notify
 
 import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -183,13 +185,34 @@ class ReminderSchedulerTest {
             ReminderSettings(
                 mealEnabled = true,
                 waterEnabled = true,
-                eveningEnabled = true,
-                weeklyEnabled = true,
                 measurementEnabled = true,
             ),
         )
         assertTrue(shadowOf(alarmManager).scheduledAlarms.isNotEmpty())
         scheduler.cancelAll()
+        assertTrue(shadowOf(alarmManager).scheduledAlarms.isEmpty())
+    }
+
+    @Test
+    fun `cancel all clears legacy evening and weekly request codes`() {
+        // Alarms armed by an older build for the removed reminders used request
+        // codes 2 and 3: the first re-arm after the update must cancel them so
+        // they do not fire once more.
+        val legacy = listOf("evening", "weekly").mapIndexed { index, wire ->
+            PendingIntent.getBroadcast(
+                context,
+                2 + index,
+                Intent(context, ReminderReceiver::class.java).apply {
+                    action = ReminderReceiver.ACTION
+                    putExtra(ReminderReceiver.EXTRA_TYPE, wire)
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
+        val now = System.currentTimeMillis() + 60_000
+        legacy.forEach { alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now, it) }
+        assertEquals(2, shadowOf(alarmManager).scheduledAlarms.size)
+        ReminderScheduler(context).cancelAll()
         assertTrue(shadowOf(alarmManager).scheduledAlarms.isEmpty())
     }
 
@@ -273,34 +296,6 @@ class ReminderSchedulerTest {
         val types = alarmTypes()
         assertTrue(types.contains(ReminderType.MEAL))
         assertTrue(types.none { it == ReminderType.RESUME })
-    }
-
-    @Test
-    fun `snoozed fires survive a settings re-arm`() {
-        val scheduler = ReminderScheduler(context)
-        scheduler.scheduleSnooze(
-            ReminderType.MEAL.wire,
-            MealReminder.TYPE_LUNCH,
-            requestCode = 205,
-            oneShotId = null,
-            message = null,
-            minutes = 30,
-        )
-        assertEquals(1, shadowOf(alarmManager).scheduledAlarms.size)
-
-        // A settings change re-arms the recurring groups, but the snooze the
-        // user just asked for is deliberately outside the cancel set: the
-        // receiver drops it only if its group was disabled meanwhile.
-        scheduler.schedule(ReminderSettings(mealEnabled = true))
-        val snoozed = shadowOf(alarmManager).scheduledAlarms.filter {
-            shadowOf(it.operation).savedIntent.getBooleanExtra(ReminderReceiver.EXTRA_SNOOZE, false)
-        }
-        assertEquals(1, snoozed.size)
-        assertEquals(
-            MealReminder.TYPE_LUNCH,
-            snoozed.single().let { shadowOf(it.operation).savedIntent }
-                .getStringExtra(ReminderReceiver.EXTRA_MEAL_TYPE),
-        )
     }
 
 }

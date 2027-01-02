@@ -28,10 +28,6 @@ sealed interface ReminderDialog {
     /** Adds a snack; the picker starts at the current time. */
     data object AddSnack : ReminderDialog
 
-    data object EveningTime : ReminderDialog
-
-    data object WeeklyTime : ReminderDialog
-
     data object MeasurementTime : ReminderDialog
 
     data object WaterWake : ReminderDialog
@@ -43,9 +39,6 @@ sealed interface ReminderDialog {
 
     /** The coach prompt sent from a meal notification. */
     data object ChatPrompt : ReminderDialog
-
-    /** The evening-review body override. */
-    data object EveningPrompt : ReminderDialog
 
     data object AddOneShot : ReminderDialog
 
@@ -75,13 +68,10 @@ internal object ReminderDialogCodec {
 
     fun encode(dialog: ReminderDialog): String = when (dialog) {
         ReminderDialog.AddSnack -> "add_snack"
-        ReminderDialog.EveningTime -> "evening_time"
-        ReminderDialog.WeeklyTime -> "weekly_time"
         ReminderDialog.MeasurementTime -> "measurement_time"
         ReminderDialog.WaterWake -> "water_wake"
         ReminderDialog.WaterSleep -> "water_sleep"
         ReminderDialog.ChatPrompt -> "chat_prompt"
-        ReminderDialog.EveningPrompt -> "evening_prompt"
         ReminderDialog.AddOneShot -> "add_one_shot"
         ReminderDialog.Pause -> "pause"
         is ReminderDialog.MealTime ->
@@ -96,13 +86,10 @@ internal object ReminderDialogCodec {
         if (parts.size < 2 || parts[0] != VERSION) return null
         return when (parts[1]) {
             "add_snack" -> ReminderDialog.AddSnack
-            "evening_time" -> ReminderDialog.EveningTime
-            "weekly_time" -> ReminderDialog.WeeklyTime
             "measurement_time" -> ReminderDialog.MeasurementTime
             "water_wake" -> ReminderDialog.WaterWake
             "water_sleep" -> ReminderDialog.WaterSleep
             "chat_prompt" -> ReminderDialog.ChatPrompt
-            "evening_prompt" -> ReminderDialog.EveningPrompt
             "add_one_shot" -> ReminderDialog.AddOneShot
             "pause" -> ReminderDialog.Pause
             "meal_time" -> ReminderDialog.MealTime(
@@ -287,35 +274,11 @@ class RemindersViewModel(
         dismiss()
     }
 
-    fun eveningToggled(on: Boolean) {
-        val s = state.value.settings
-        if (on) open(ReminderDialog.EveningTime)
-        else store.setEvening(false, s.eveningHour, s.eveningMinute)
-    }
-
-    fun confirmEvening(hour: Int, minute: Int) {
-        store.setEvening(true, hour, minute)
-        dismiss()
-    }
-
-    fun weeklyToggled(on: Boolean) {
-        val s = state.value.settings
-        if (on) open(ReminderDialog.WeeklyTime)
-        else store.setWeekly(false, s.weeklyHour, s.weeklyDayOfWeek)
-    }
-
-    fun confirmWeekly(hour: Int, dayOfWeek: Int) {
-        store.setWeekly(true, hour, dayOfWeek)
-        dismiss()
-    }
-
     fun setChatPrompt(text: String) = store.setChatPrompt(text)
 
-    /** Body override for the evening-review notification. */
-    fun setEveningPrompt(text: String) = store.setEveningChatPrompt(text)
-
-    /** Same picker contract as the weekly toggle: ON previews immediately but
-     *  persists only once a day and time are confirmed. */
+    /** Picker contract: ON previews immediately but persists only once a day and
+     *  time are confirmed; cancelling reverts the toggle to OFF, while an
+     *  already-enabled reminder opened from its time row keeps its stored time. */
     fun measurementToggled(on: Boolean) {
         val s = state.value.settings
         if (on) open(ReminderDialog.MeasurementTime)

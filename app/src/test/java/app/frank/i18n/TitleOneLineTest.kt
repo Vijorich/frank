@@ -226,7 +226,7 @@ class TitleOneLineTest {
             "setting_system_prompt", "setting_widgets", "setting_water_tracking",
             "settings_ai_features",
             "context_editor_enabled", "reminders_meal", "reminders_water",
-            "reminders_water_smart", "reminders_evening", "reminders_weekly"
+            "reminders_water_smart"
         )
         add(
             "toggle_trail", "settings_system_data_context", "settings_profile_context",

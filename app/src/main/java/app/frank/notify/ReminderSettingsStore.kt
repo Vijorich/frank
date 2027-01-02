@@ -8,11 +8,17 @@ import app.frank.nutrition.resolveZone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import timber.log.Timber
+import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -69,13 +75,6 @@ data class ReminderSettings(
     val mealTimes: List<MealReminder> = MealReminder.DEFAULTS,
     val waterEnabled: Boolean = false,
     val waterHours: List<Int> = DEFAULT_WATER_HOURS,
-    val eveningEnabled: Boolean = false,
-    val eveningHour: Int = DEFAULT_EVENING_HOUR,
-    val eveningMinute: Int = DEFAULT_EVENING_MINUTE,
-    val weeklyEnabled: Boolean = false,
-    /** ISO weekday: 1 = Monday … 7 = Sunday. */
-    val weeklyDayOfWeek: Int = DEFAULT_WEEKLY_DAY,
-    val weeklyHour: Int = DEFAULT_WEEKLY_HOUR,
     /** Draft sent to the coach from a reminder notification; empty = no prompt. */
     val chatPrompt: String = "",
     val waterSmartEnabled: Boolean = true,
@@ -89,11 +88,6 @@ data class ReminderSettings(
      *  armed even if the reminder toggles are on. Refreshed on every reminder
      *  write and by [ReminderSettingsStore.rememberWaterTracking]. */
     val waterTrackingOn: Boolean = false,
-    /** Body override for the evening-review notification; empty = the generic
-     *  evening text. Meal notifications keep [chatPrompt] — the two groups want
-     *  different drafts, and the single shared prompt was doing both jobs
-     *  badly. */
-    val eveningChatPrompt: String = "",
     /** Weekly measurement check-in (weight/measurements). ISO weekday 1..7. */
     val measurementEnabled: Boolean = false,
     val measurementDayOfWeek: Int = DEFAULT_MEASUREMENT_DAY,
@@ -107,10 +101,6 @@ data class ReminderSettings(
     val pausedUntil: String? = null,
 ) {
     companion object {
-        const val DEFAULT_EVENING_HOUR = 20
-        const val DEFAULT_EVENING_MINUTE = 30
-        const val DEFAULT_WEEKLY_HOUR = 19
-        const val DEFAULT_WEEKLY_DAY = 7
         const val DEFAULT_MEASUREMENT_DAY = 6
         const val DEFAULT_MEASUREMENT_HOUR = 9
         const val DEFAULT_MEASUREMENT_MINUTE = 0
@@ -139,15 +129,10 @@ data class ReminderSettings(
         return copy(
             mealTimes = meals.ifEmpty { MealReminder.DEFAULTS },
             waterHours = hours.ifEmpty { DEFAULT_WATER_HOURS },
-            eveningHour = eveningHour.takeIf { it in 0..23 } ?: DEFAULT_EVENING_HOUR,
-            eveningMinute = eveningMinute.takeIf { it in 0..59 } ?: DEFAULT_EVENING_MINUTE,
-            weeklyDayOfWeek = weeklyDayOfWeek.takeIf { it in 1..7 } ?: DEFAULT_WEEKLY_DAY,
-            weeklyHour = weeklyHour.takeIf { it in 0..23 } ?: DEFAULT_WEEKLY_HOUR,
             chatPrompt = chatPrompt.trim().take(MAX_CHAT_PROMPT_CHARS),
             waterWakeHour = waterWakeHour.takeIf { it in 0..23 } ?: DEFAULT_WATER_WAKE_HOUR,
             waterSleepHour = waterSleepHour.takeIf { it in 0..23 } ?: DEFAULT_WATER_SLEEP_HOUR,
             diaryTimeZone = diaryTimeZone?.takeIf { it.isNotBlank() && isValidTimeZone(it) },
-            eveningChatPrompt = eveningChatPrompt.trim().take(MAX_CHAT_PROMPT_CHARS),
             measurementDayOfWeek = measurementDayOfWeek.takeIf { it in 1..7 } ?: DEFAULT_MEASUREMENT_DAY,
             measurementHour = measurementHour.takeIf { it in 0..23 } ?: DEFAULT_MEASUREMENT_HOUR,
             measurementMinute = measurementMinute.takeIf { it in 0..59 } ?: DEFAULT_MEASUREMENT_MINUTE,
@@ -190,12 +175,23 @@ data class ReminderSettings(
  * [zoneProvider] supplies the live diary zone. [diaryTimeZoneProvider] supplies
  * the raw IANA setting that is snapshotted into [ReminderSettings.diaryTimeZone],
  * so a cold receiver can arm the next alarm without opening Room.
+ *
+ * [observeExternalWrites] makes the singleton UI store follow writes made by other
+ * store instances over the same DataStore (e.g. the receiver's post-fire one-shot
+ * removal). It is off by default: ad-hoc receiver/boot stores must not keep a
+ * collector alive, and tests exercise the writer path without one. The observer
+ * only syncs the live UI's `_settings` snapshot; it intentionally never re-arms
+ * because the writer store already did, and it is enabled only on the AppGraph
+ * singleton. A narrow lost-update window remains: a local [update] computed from
+ * a snapshot taken before an external write is adopted can overwrite that external
+ * write when its DataStore edit commits last.
  */
 class ReminderSettingsStore(
     context: Context,
     zoneProvider: () -> ZoneId = { ZoneId.systemDefault() },
     private val diaryTimeZoneProvider: () -> String? = { null },
     private val waterTrackingProvider: () -> Boolean = { false },
+    observeExternalWrites: Boolean = false,
     private val onSettingsChanged: (ReminderSettings, ZoneId) -> Unit =
         { s, zone -> ReminderScheduler(context.applicationContext).schedule(s, zone) },
 ) {
@@ -207,8 +203,38 @@ class ReminderSettingsStore(
 
     val lastWriteFailed: StateFlow<Boolean> = dataStore.lastWriteFailed
 
-    private val _settings = MutableStateFlow(read())
+    private val initialRaw = dataStore.readBlocking()[KEY_SETTINGS]
+    private val _settings = MutableStateFlow(decodeSettings(initialRaw))
     val settings: StateFlow<ReminderSettings> = _settings
+
+    private var lastObservedRaw: String? = null
+    private var hasObservedRaw = false
+
+    init {
+        if (observeExternalWrites) {
+            scope.launch {
+                var firstEmission = true
+                dataStore.dataStore.data
+                    .retryWhen { cause, attempt ->
+                        if (cause is IOException) {
+                            delay(minOf(1_000L * (attempt + 1), 30_000L))
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    // Last-resort log: transient IOExceptions retry above; a
+                    // non-retried error stops observation.
+                    .catch { e ->
+                        Timber.w(e, "ReminderSettingsStore: external settings observation failed")
+                    }
+                    .collect { prefs ->
+                        syncFromPersisted(prefs[KEY_SETTINGS], firstEmission = firstEmission)
+                        firstEmission = false
+                    }
+            }
+        }
+    }
 
     fun retryPersist() = dataStore.retryPersist(scope)
 
@@ -259,50 +285,8 @@ class ReminderSettingsStore(
         update { it.copy(waterEnabled = enabled, waterHours = normalized) }
     }
 
-    fun setEvening(enabled: Boolean, hour: Int, minute: Int) {
-        update { it.copy(eveningEnabled = enabled, eveningHour = hour, eveningMinute = minute) }
-    }
-
-    /**
-     * Applies a meal/evening cadence preset in one serialized [update] so the chosen
-     * cadence persists once and re-arms once through the store's [onSettingsChanged].
-     * Water, weekly, measurement and all other fields are left untouched. Null meal
-     * times / evening times keep the current values (Off turns only the two toggles off
-     * without rewriting the user's configured times).
-     */
-    fun applyCadencePreset(
-        mealEnabled: Boolean,
-        mealTimes: List<MealReminder>? = null,
-        eveningEnabled: Boolean,
-        eveningHour: Int? = null,
-        eveningMinute: Int? = null,
-    ) = update { current ->
-        current.copy(
-            mealEnabled = mealEnabled,
-            mealTimes = mealTimes ?: current.mealTimes,
-            eveningEnabled = eveningEnabled,
-            eveningHour = eveningHour ?: current.eveningHour,
-            eveningMinute = eveningMinute ?: current.eveningMinute,
-        )
-    }
-
-    fun setWeekly(enabled: Boolean, hour: Int, dayOfWeek: Int = _settings.value.weeklyDayOfWeek) {
-        update {
-            it.copy(
-                weeklyEnabled = enabled,
-                weeklyHour = hour,
-                weeklyDayOfWeek = dayOfWeek.coerceIn(1, 7),
-            )
-        }
-    }
-
     fun setChatPrompt(text: String) {
         update { it.copy(chatPrompt = text.trim().take(ReminderSettings.MAX_CHAT_PROMPT_CHARS)) }
-    }
-
-    /** Body override for the evening-review notification. */
-    fun setEveningChatPrompt(text: String) {
-        update { it.copy(eveningChatPrompt = text.trim().take(ReminderSettings.MAX_CHAT_PROMPT_CHARS)) }
     }
 
     fun setMeasurement(enabled: Boolean, hour: Int, minute: Int, dayOfWeek: Int = _settings.value.measurementDayOfWeek) {
@@ -411,13 +395,40 @@ class ReminderSettingsStore(
         onSettingsChanged(next, liveZone())
     }
 
+    /** Applies a persisted snapshot from another store instance. Serialized with
+     *  [update] so an external change is adopted atomically between local writes.
+     *  Repeated or replayed raw snapshots are ignored so a stale emission cannot
+     *  revert a newer local write; the initial replay guard protects a local change
+     *  made before the first emission arrives; self-writes match [encodeSettings]
+     *  and are no-ops. The observer never re-arms — the writer store already did.
+     *  A local write computed before an external write is adopted can still
+     *  overwrite it when its edit commits last (DataStore chains edits in call
+     *  order): that narrow unchanged race is accepted for the live UI mirror. */
+    @Synchronized
+    private fun syncFromPersisted(raw: String?, firstEmission: Boolean = false) {
+        if (hasObservedRaw && raw == lastObservedRaw) return
+        // The seed read already applied this snapshot. If local state moved on
+        // before the replay arrived, adopting the replay would briefly undo the
+        // local write; record it as observed so a reconnect replay cannot either.
+        if (firstEmission && raw == initialRaw && encodeSettings(_settings.value) != initialRaw) {
+            lastObservedRaw = raw
+            hasObservedRaw = true
+            return
+        }
+        lastObservedRaw = raw
+        hasObservedRaw = true
+        val current = _settings.value
+        if (raw == encodeSettings(current)) return
+        val decoded = decodeSettings(raw)
+        if (decoded == current) return
+        _settings.value = decoded
+    }
+
     private fun persist(s: ReminderSettings) {
         dataStore.editAsync(scope) {
             it[KEY_SETTINGS] = encodeSettings(s)
         }
     }
-
-    private fun read(): ReminderSettings = decodeSettings(dataStore.readBlocking()[KEY_SETTINGS])
 
     companion object {
         private const val FILE_NAME = "reminder_settings"

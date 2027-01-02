@@ -265,8 +265,6 @@ internal fun reminderStore(): ReminderSettingsStore =
         restore(ReminderSettings())
         setMealEnabled(true)
         setWater(true, listOf(9, 12, 15, 18))
-        setEvening(true, 21, 15)
-        setWeekly(true, 11)
     }
 
 /** Recipes, a two-day plan and a partially purchased shopping list, so the

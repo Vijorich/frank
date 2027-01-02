@@ -127,25 +127,21 @@ class RemindersViewModelTest {
     }
 
     @Test
-    fun `water weekly and evening round trips`() = runTest {
+    fun `water and measurement round trips`() = runTest {
         val vm = vm()
         vm.state.test {
             awaitUntil { it.settings.waterHours == listOf(10, 14, 17, 20) }
             vm.toggleWaterHour(10)
             awaitUntil { it.settings.waterHours == listOf(14, 17, 20) }
-            vm.weeklyToggled(true)
-            awaitUntil { it.dialog == ReminderDialog.WeeklyTime }
-            vm.confirmWeekly(21, 5)
-            val weekly = awaitUntil {
-                it.settings.weeklyEnabled && it.settings.weeklyHour == 21 && it.dialog == null
-            }
-            vm.eveningToggled(true)
-            awaitUntil { it.dialog == ReminderDialog.EveningTime }
-            vm.confirmEvening(21, 15)
+            vm.measurementToggled(true)
+            awaitUntil { it.dialog == ReminderDialog.MeasurementTime }
+            vm.confirmMeasurement(21, 15, 5)
             awaitUntil {
-                it.settings.eveningEnabled && it.settings.eveningHour == 21 && it.settings.eveningMinute == 15 &&
+                it.settings.measurementEnabled && it.settings.measurementHour == 21 &&
+                    it.settings.measurementMinute == 15 && it.settings.measurementDayOfWeek == 5 &&
                     it.dialog == null
             }
+            cancelAndIgnoreRemainingEvents()
         }
     }
 
@@ -156,24 +152,18 @@ class RemindersViewModelTest {
         val vm = vm()
         vm.state.test {
             awaitUntil { it.settings.waterHours == listOf(10, 14, 17, 20) }
-            vm.eveningToggled(true)
-            awaitUntil { it.dialog == ReminderDialog.EveningTime }
+            vm.measurementToggled(true)
+            awaitUntil { it.dialog == ReminderDialog.MeasurementTime }
             vm.dismiss()
             awaitUntil { it.dialog == null }
-            assertFalse(vm.state.value.settings.eveningEnabled)
-
-            vm.weeklyToggled(true)
-            awaitUntil { it.dialog == ReminderDialog.WeeklyTime }
-            vm.dismiss()
-            awaitUntil { it.dialog == null }
-            assertFalse(vm.state.value.settings.weeklyEnabled)
+            assertFalse(vm.state.value.settings.measurementEnabled)
 
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
-    fun `measurement, evening prompt, one-shot and pause round trips`() = runTest {
+    fun `measurement, one-shot and pause round trips`() = runTest {
         val vm = vm()
         vm.state.test {
             awaitUntil { it.dailyWaterMl == 2000 }
@@ -187,9 +177,6 @@ class RemindersViewModelTest {
             assertEquals(8, confirmed.settings.measurementHour)
             assertEquals(15, confirmed.settings.measurementMinute)
             assertEquals(2, confirmed.settings.measurementDayOfWeek)
-
-            vm.setEveningPrompt("Wrap up")
-            awaitUntil { it.settings.eveningChatPrompt == "Wrap up" }
 
             val date = java.time.LocalDate.now(zone).plusDays(1).toString()
             vm.confirmAddOneShot(date, 9, 30, "  Take vitamins  ")
@@ -218,7 +205,6 @@ class RemindersViewModelTest {
         val screenDeps = deps()
         val variants = listOf(
             ReminderDialog.ChatPrompt,
-            ReminderDialog.EveningPrompt,
             ReminderDialog.AddOneShot,
             ReminderDialog.Pause,
         )
@@ -254,13 +240,10 @@ class RemindersViewModelTest {
         val screenDeps = deps()
         val variants = listOf(
             ReminderDialog.AddSnack,
-            ReminderDialog.EveningTime,
-            ReminderDialog.WeeklyTime,
             ReminderDialog.MeasurementTime,
             ReminderDialog.WaterWake,
             ReminderDialog.WaterSleep,
             ReminderDialog.ChatPrompt,
-            ReminderDialog.EveningPrompt,
             ReminderDialog.AddOneShot,
             ReminderDialog.Pause,
             ReminderDialog.MealTime(index = 0, hour = 8, minute = 0),
@@ -296,6 +279,10 @@ class RemindersViewModelTest {
         assertNull(ReminderDialogCodec.decode(null))
         assertNull(ReminderDialogCodec.decode("v2:chat_prompt"))
         assertNull(ReminderDialogCodec.decode("v1:no_such_dialog"))
+        // Tags of the removed evening and weekly dialogs decode to no dialog.
+        assertNull(ReminderDialogCodec.decode("v1:evening_time"))
+        assertNull(ReminderDialogCodec.decode("v1:weekly_time"))
+        assertNull(ReminderDialogCodec.decode("v1:evening_prompt"))
         assertNull(ReminderDialogCodec.decode("v1:meal_time:0:9"))
         assertNull(ReminderDialogCodec.decode("v1:water_hour:first:9"))
         assertEquals(ReminderDialog.AddSnack, ReminderDialogCodec.decode("v1:add_snack"))

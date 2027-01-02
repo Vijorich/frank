@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,8 +35,6 @@ class ReminderChannelsTest {
         )
         for (id in listOf(
             CHANNEL_WATER,
-            CHANNEL_EVENING,
-            CHANNEL_WEEKLY,
             CHANNEL_MEASUREMENT,
             CHANNEL_ONESHOT,
         )) {
@@ -50,18 +49,30 @@ class ReminderChannelsTest {
         // The channel ids are the OS's keys for the user's per-type settings:
         // one per notifying type, never shared, never RESUME's.
         val ids = ReminderType.entries.mapNotNull { it.channel }
-        assertEquals(6, ids.size)
+        assertEquals(4, ids.size)
         assertEquals(ids.distinct(), ids)
         assertEquals(
             listOf(
                 CHANNEL_MEAL,
                 CHANNEL_WATER,
-                CHANNEL_EVENING,
-                CHANNEL_WEEKLY,
                 CHANNEL_MEASUREMENT,
                 CHANNEL_ONESHOT,
             ),
             ids,
         )
+    }
+
+    @Test
+    fun `ensureChannels deletes the retired evening and weekly channels`() {
+        for (id in RETIRED_CHANNELS) {
+            manager.createNotificationChannel(
+                NotificationChannel(id, id, NotificationManager.IMPORTANCE_DEFAULT),
+            )
+            assertNotNull(manager.getNotificationChannel(id))
+        }
+        ensureChannels(context)
+        for (id in RETIRED_CHANNELS) {
+            assertNull(manager.getNotificationChannel(id))
+        }
     }
 }

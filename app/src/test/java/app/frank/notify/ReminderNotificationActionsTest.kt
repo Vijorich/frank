@@ -30,11 +30,10 @@ import app.frank.nutrition.TestRepos
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -61,23 +60,32 @@ class ReminderNotificationActionsTest {
     private fun post(
         type: ReminderType,
         requestCode: Int = 0,
-        weeklyRepo: app.frank.nutrition.NutritionRepository? = null,
+        repo: app.frank.nutrition.NutritionRepository? = null,
         appStartup: () -> AppStartup = { error("not used for this type") },
         mealType: String? = null,
         oneShotId: String? = null,
-        snoozedMessage: String? = null,
-        snooze: Boolean = false,
+        carriedMessage: String? = null,
         aiEnabled: Boolean = true,
     ) {
         val receiver = ReminderReceiver(
-            nutritionRepo = weeklyRepo?.let { repo -> { repo } }
+            nutritionRepo = repo?.let { r -> { r } }
                 ?: { error("not used for this type") },
             appStartup = appStartup,
             uiPrefs = { UiPrefs(context).apply { setAiFeaturesEnabled(aiEnabled) } },
         )
         runBlocking {
-            receiver.handleReminder(context, type, requestCode, mealType, oneShotId, snoozedMessage, snooze)
+            receiver.handleReminder(context, type, requestCode, mealType, oneShotId, carriedMessage)
         }
+        // Reminder notifications have no action buttons: the body tap is the action.
+        shadowOf(context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+            .allNotifications
+            .forEach { notification ->
+                assertTrue(
+                    "notification must not offer action buttons: " +
+                        "${notification.actions?.map { it.title }}",
+                    notification.actions.isNullOrEmpty(),
+                )
+            }
     }
 
     private fun postedNotification(): Notification? =
@@ -133,53 +141,45 @@ class ReminderNotificationActionsTest {
             runBlocking { withTimeout(15_000) { startup.awaitDataReady() } }
         }
 
-    private fun failedStartup(): AppStartup =
-        startup { throw IllegalStateException("db open failed") }.also { startup ->
-            runBlocking { withTimeout(15_000) { startup.startupError.filterNotNull().first() } }
-        }
-
-    private fun neverReadyStartup(): AppStartup = startup { awaitCancellation() }
-
     @Test
-    fun `water notification opens the water dialog and offers a quick glass`() {
+    fun `water notification tap logs a quick glass and stays if the log fails`() {
         post(ReminderType.WATER, requestCode = 105)
 
         val notification = postedNotification()
         assertNotNull(notification)
-        assertEquals(
-            DEEP_LINK_WATER,
-            shadowOf(notification!!.contentIntent).savedIntent.data.toString(),
-        )
-        // The snooze action rides along on every interactive nudge.
-        assertEquals(
-            listOf("Drink a glass (250 ml)", "Snooze 30 min"),
-            notification.actions.map { it.title },
-        )
-        val broadcast = shadowOf(notification.actions[0].actionIntent).savedIntent
+        val posted = notification!!
+        // The water notification stays until the async quick-log succeeds.
+        assertEquals(0, posted.flags and Notification.FLAG_AUTO_CANCEL)
+        assertTrue(shadowOf(posted.contentIntent).isBroadcast)
+        val broadcast = shadowOf(posted.contentIntent).savedIntent
         assertEquals(NotificationActionReceiver.ACTION_QUICK_WATER, broadcast.action)
         assertEquals(NotificationActionReceiver::class.java.name, broadcast.component?.className)
         assertEquals(
             ReminderReceiver.notificationIdFor(105),
             broadcast.getIntExtra(ReminderReceiver.EXTRA_NOTIFICATION_ID, -1),
         )
+        assertTrue(posted.actions.isNullOrEmpty())
     }
 
     @Test
-    fun `reminder ai actions fail closed when the pref cannot be read`() {
-        val receiver = ReminderReceiver(
-            nutritionRepo = { error("not used for this type") },
-            appStartup = { error("not used for this type") },
-            uiPrefs = { error("prefs unavailable") },
-        )
-        runBlocking {
-            receiver.handleReminder(context, ReminderType.MEAL)
+    fun `reminder ai prompt body fails closed when the pref cannot be read`() {
+        seedSettings(ReminderSettings(chatPrompt = "Ask about dinner"))
+        try {
+            val receiver = ReminderReceiver(
+                nutritionRepo = { error("not used for this type") },
+                appStartup = { error("not used for this type") },
+                uiPrefs = { error("prefs unavailable") },
+            )
+            runBlocking {
+                receiver.handleReminder(context, ReminderType.MEAL)
+            }
+            val meal = postedNotification()
+            assertNotNull(meal)
+            assertNull(meal!!.extras.getString(Notification.EXTRA_TEXT))
+            assertTrue(meal.actions.isNullOrEmpty())
+        } finally {
+            clearSettings()
         }
-        val meal = postedNotification()
-        assertNotNull(meal)
-        assertEquals(
-            listOf("Log a meal", "Snooze 30 min"),
-            meal!!.actions.map { it.title },
-        )
     }
 
     @Test
@@ -194,101 +194,18 @@ class ReminderNotificationActionsTest {
     }
 
     @Test
-    fun `meal notification opens the meal dialog and offers the chat alternative`() {
+    fun `meal notification opens the meal dialog on tap`() {
         post(ReminderType.MEAL)
 
         val notification = postedNotification()
         assertNotNull(notification)
+        val posted = notification!!
         assertEquals(
             DEEP_LINK_MEAL,
-            shadowOf(notification!!.contentIntent).savedIntent.data.toString(),
+            shadowOf(posted.contentIntent).savedIntent.data.toString(),
         )
-        assertEquals(
-            listOf("Log a meal", "Open chat", "Snooze 30 min"),
-            notification.actions.map { it.title },
-        )
-        assertEquals(
-            DEEP_LINK_CHATS,
-            shadowOf(notification.actions[1].actionIntent).savedIntent.data.toString(),
-        )
-    }
-
-    @Test
-    fun `evening review opens today's diary with meal and water actions`() {
-        post(ReminderType.EVENING)
-
-        val notification = postedNotification()
-        assertNotNull(notification)
-        assertEquals(
-            DEEP_LINK_NUTRITION,
-            shadowOf(notification!!.contentIntent).savedIntent.data.toString(),
-        )
-        assertEquals(
-            listOf("Log a meal", "Add water", "Snooze 30 min"),
-            notification.actions.map { it.title },
-        )
-        assertEquals(
-            DEEP_LINK_MEAL,
-            shadowOf(notification.actions[0].actionIntent).savedIntent.data.toString(),
-        )
-        assertEquals(
-            DEEP_LINK_WATER,
-            shadowOf(notification.actions[1].actionIntent).savedIntent.data.toString(),
-        )
-    }
-
-    @Test
-    fun `weekly digest opens the analytics screen`() {
-        // The weekly text needs a real (empty) repo and a ready startup; the other
-        // types never touch either.
-        post(
-            ReminderType.WEEKLY,
-            weeklyRepo = TestRepos.nutrition(),
-            appStartup = { readyStartup() },
-        )
-
-        val notification = postedNotification()
-        assertNotNull(notification)
-        assertEquals(
-            DEEP_LINK_ANALYTICS,
-            shadowOf(notification!!.contentIntent).savedIntent.data.toString(),
-        )
-        assertTrue(notification.actions.isNullOrEmpty())
-    }
-
-    @Test
-    fun `weekly digest falls back to the generic text when startup failed`() {
-        post(
-            ReminderType.WEEKLY,
-            weeklyRepo = TestRepos.nutrition(),
-            appStartup = { failedStartup() },
-        )
-
-        val notification = postedNotification()
-        assertNotNull(notification)
-        assertEquals(
-            context.getString(R.string.notif_weekly_text_generic),
-            notification!!.extras.getString(Notification.EXTRA_TEXT),
-        )
-    }
-
-    @Test
-    fun `weekly digest falls back to the generic text when readiness times out`() {
-        val startup = neverReadyStartup()
-        val receiver = ReminderReceiver(
-            nutritionRepo = { error("must not be resolved when startup never finishes") },
-            appStartup = { startup },
-            uiPrefs = { UiPrefs(context) },
-        )
-        receiver.readyTimeoutMs = 100
-        runBlocking { receiver.handleReminder(context, ReminderType.WEEKLY) }
-
-        val notification = postedNotification()
-        assertNotNull(notification)
-        assertEquals(
-            context.getString(R.string.notif_weekly_text_generic),
-            notification!!.extras.getString(Notification.EXTRA_TEXT),
-        )
+        assertTrue(posted.flags and Notification.FLAG_AUTO_CANCEL != 0)
+        assertTrue(posted.actions.isNullOrEmpty())
     }
 
     @Test
@@ -307,7 +224,7 @@ class ReminderNotificationActionsTest {
         post(
             ReminderType.MEAL,
             mealType = app.frank.notify.MealReminder.TYPE_BREAKFAST,
-            weeklyRepo = repo,
+            repo = repo,
             appStartup = { readyStartup() },
         )
         assertEquals(null, postedNotification())
@@ -329,7 +246,7 @@ class ReminderNotificationActionsTest {
         post(
             ReminderType.MEAL,
             mealType = app.frank.notify.MealReminder.TYPE_BREAKFAST,
-            weeklyRepo = repo,
+            repo = repo,
             appStartup = { readyStartup() },
         )
         assertNotNull(postedNotification())
@@ -342,17 +259,9 @@ class ReminderNotificationActionsTest {
         repo.logWater(250, java.time.Instant.now().toString(), "test:glass")
         post(
             ReminderType.WATER,
-            weeklyRepo = repo,
+            repo = repo,
             appStartup = { readyStartup() },
         )
-        assertEquals(null, postedNotification())
-    }
-
-    @Test
-    fun `snoozed fire is dropped when its group was disabled meanwhile`() {
-        // Default settings have every group off: a snooze that outlived the
-        // re-arm obeys the toggle and drops quietly.
-        post(ReminderType.MEAL, snooze = true)
         assertEquals(null, postedNotification())
     }
 
@@ -362,6 +271,14 @@ class ReminderNotificationActionsTest {
         val at = System.currentTimeMillis() + 60_000
         store.restore(
             ReminderSettings(oneShots = listOf(OneShotReminder("oneshot-test-1", at, "Take vitamins"))),
+        )
+        // The live UI store follows writes from other store instances: the
+        // receiver's post-fire cleanup must disappear from its StateFlow, not
+        // linger until the next store construction.
+        val live = ReminderSettingsStore(context, observeExternalWrites = true)
+        assertEquals(
+            listOf("oneshot-test-1"),
+            live.settings.value.oneShots.map { it.id },
         )
         try {
             post(
@@ -376,18 +293,18 @@ class ReminderNotificationActionsTest {
                 "frank://app/chats?draft=Take%20vitamins",
                 shadowOf(notification.contentIntent).savedIntent.data.toString(),
             )
-            // Post-fire cleanup: the delivered commitment is gone. The receiver
-            // writes through its own ad-hoc store instance asynchronously, so a
-            // fresh store (whose blocking seed read joins in-flight writes) is
-            // the observation point; poll briefly for the persist to land.
-            var removed = false
-            val deadline = System.currentTimeMillis() + 5_000
-            while (!removed && System.currentTimeMillis() < deadline) {
-                removed = ReminderSettingsStore(context).settings.value.oneShots
-                    .none { it.id == "oneshot-test-1" }
-                if (!removed) Thread.sleep(50)
+            // Post-fire cleanup: the delivered commitment leaves the live store's
+            // StateFlow and the persisted snapshot.
+            val liveCleared = runBlocking {
+                withTimeoutOrNull(5_000) {
+                    live.settings.first { it.oneShots.isEmpty() }
+                }
             }
-            assertTrue(removed)
+            assertTrue("live store kept the fired one-shot", liveCleared != null)
+            assertTrue(
+                ReminderSettingsStore(context).settings.value.oneShots
+                    .none { it.id == "oneshot-test-1" },
+            )
         } finally {
             store.restore(ReminderSettings())
         }
@@ -433,6 +350,29 @@ class ReminderNotificationActionsTest {
     }
 
     @Test
+    fun `one-shot alarm carries its message after the settings entry is gone`() {
+        ReminderSettingsStore(context).restore(ReminderSettings())
+        try {
+            post(
+                ReminderType.ONESHOT,
+                requestCode = 400,
+                oneShotId = "retired-1",
+                carriedMessage = "Take vitamins",
+            )
+            val notification = postedNotification()
+            assertNotNull(notification)
+            assertEquals("Take vitamins", notification!!.extras.getString(Notification.EXTRA_TEXT))
+            assertEquals(
+                "frank://app/chats?draft=Take%20vitamins",
+                shadowOf(notification.contentIntent).savedIntent.data.toString(),
+            )
+            assertTrue(notification.actions.isNullOrEmpty())
+        } finally {
+            ReminderSettingsStore(context).restore(ReminderSettings())
+        }
+    }
+
+    @Test
     fun `measurement check-in opens the logging form`() {
         post(ReminderType.MEASUREMENT)
 
@@ -442,7 +382,7 @@ class ReminderNotificationActionsTest {
             DEEP_LINK_MEASUREMENTS,
             shadowOf(notification!!.contentIntent).savedIntent.data.toString(),
         )
-        assertEquals(listOf("Log check-in"), notification.actions.map { it.title })
+        assertTrue(notification.actions.isNullOrEmpty())
     }
 
     @Test
@@ -474,7 +414,6 @@ class ReminderNotificationActionsTest {
         seedSettings(
             ReminderSettings(
                 chatPrompt = "Custom meal",
-                eveningChatPrompt = "Custom evening",
                 oneShots = listOf(
                     OneShotReminder("oneshot-1", System.currentTimeMillis() + 60_000, "Take vitamins"),
                 ),
@@ -484,13 +423,6 @@ class ReminderNotificationActionsTest {
             post(ReminderType.MEAL)
             assertEquals(
                 "Custom meal",
-                postedNotification()!!.extras.getString(Notification.EXTRA_TEXT),
-            )
-            clearPostedNotifications()
-
-            post(ReminderType.EVENING)
-            assertEquals(
-                "Custom evening",
                 postedNotification()!!.extras.getString(Notification.EXTRA_TEXT),
             )
             clearPostedNotifications()
@@ -506,7 +438,7 @@ class ReminderNotificationActionsTest {
     }
 
     @Test
-    fun `default meal and water reminders stay title-only and evening and measurement keep generic copy`() {
+    fun `default meal and water reminders stay title-only and measurement keeps generic copy`() {
         seedSettings(ReminderSettings())
         try {
             post(ReminderType.MEAL)
@@ -525,13 +457,6 @@ class ReminderNotificationActionsTest {
             assertNull(postedNotification()!!.extras.getString(Notification.EXTRA_TEXT))
             clearPostedNotifications()
 
-            post(ReminderType.EVENING)
-            assertEquals(
-                context.getString(R.string.notif_evening_text),
-                postedNotification()!!.extras.getString(Notification.EXTRA_TEXT),
-            )
-            clearPostedNotifications()
-
             post(ReminderType.MEASUREMENT)
             assertEquals(
                 context.getString(R.string.notif_measurement_text),
@@ -543,7 +468,7 @@ class ReminderNotificationActionsTest {
     }
 
     @Test
-    fun `ai features off drops coach actions from meal and one-shot notifications`() {
+    fun `ai features off hides the meal prompt body and opens one-shots in the diary`() {
         seedSettings(
             ReminderSettings(
                 chatPrompt = "Ask about dinner",
@@ -555,11 +480,8 @@ class ReminderNotificationActionsTest {
         try {
             post(ReminderType.MEAL, aiEnabled = false)
             val meal = postedNotification()!!
-            assertEquals(
-                listOf("Log a meal", "Snooze 30 min"),
-                meal.actions.map { it.title },
-            )
             assertNull(meal.extras.getString(Notification.EXTRA_TEXT))
+            assertTrue(meal.actions.isNullOrEmpty())
             clearPostedNotifications()
 
             post(
@@ -573,6 +495,7 @@ class ReminderNotificationActionsTest {
                 DEEP_LINK_NUTRITION,
                 shadowOf(oneShot.contentIntent).savedIntent.data.toString(),
             )
+            assertTrue(oneShot.actions.isNullOrEmpty())
         } finally {
             clearSettings()
         }
@@ -580,10 +503,10 @@ class ReminderNotificationActionsTest {
 
     @Test
     fun `an unknown wire value posts nothing but still re-arms the schedule`() {
-        // An alarm (or a snooze) armed by another version carries a type this build
-        // does not know. It has no notification to post, but dropping the fire would
-        // stop the reminder schedule it interrupted, so `onReceive` must not return
-        // on it: this drives that entry point.
+        // An alarm armed by another version carries a type this build does not
+        // know. It has no notification to post, but dropping the fire would stop
+        // the reminder schedule it interrupted, so `onReceive` must not return on
+        // it: this drives that entry point.
         assertNull(ReminderType.fromWire("unknown_future_type"))
         ReminderSettingsStore(context).restore(ReminderSettings(mealEnabled = true))
         try {
@@ -598,12 +521,10 @@ class ReminderNotificationActionsTest {
                 appStartup = { error("an unknown type is not diary-aware") },
                 uiPrefs = { UiPrefs(context) },
             )
-            // Snoozed shape: the path that used to end in a silent stop.
             receiver.onReceive(
                 context,
                 Intent(ReminderReceiver.ACTION).apply {
                     putExtra(ReminderReceiver.EXTRA_TYPE, "unknown_future_type")
-                    putExtra(ReminderReceiver.EXTRA_SNOOZE, true)
                 },
             )
             // `onReceive` works on App.appScope: idle the main looper until the
@@ -623,29 +544,4 @@ class ReminderNotificationActionsTest {
         }
     }
 
-    @Test
-    fun `an unknown wire value on a snooze action still arms the later fire`() {
-        // The action receiver answers a snooze tap synchronously, so this drives the
-        // real entry point. A wire value this build does not know is carried through
-        // as given: the later fire posts nothing here, but the snooze is not dropped.
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        ReminderScheduler(context).cancelAll()
-        assertEquals(0, shadowOf(alarmManager).scheduledAlarms.size)
-
-        val intent = Intent(NotificationActionReceiver.ACTION_SNOOZE).apply {
-            putExtra(ReminderReceiver.EXTRA_TYPE, "unknown_future_type")
-            putExtra(ReminderReceiver.EXTRA_REQUEST_CODE, 205)
-            putExtra(ReminderReceiver.EXTRA_NOTIFICATION_ID, 4242)
-        }
-        NotificationActionReceiver(
-            nutritionRepo = { error("a snooze never reads the diary") },
-            appStartup = { error("a snooze never waits for startup") },
-        ).onReceive(context, intent)
-
-        val alarms = shadowOf(alarmManager).scheduledAlarms
-        assertEquals(1, alarms.size)
-        val fired = shadowOf(alarms.single().operation).savedIntent
-        assertEquals("unknown_future_type", fired.getStringExtra(ReminderReceiver.EXTRA_TYPE))
-        assertTrue(fired.getBooleanExtra(ReminderReceiver.EXTRA_SNOOZE, false))
-    }
 }

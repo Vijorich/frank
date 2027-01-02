@@ -51,11 +51,8 @@ internal fun RemindersDialogs(
     state: RemindersUiState,
     onDismiss: () -> Unit,
     onSetChatPrompt: (String) -> Unit,
-    onSetEveningPrompt: (String) -> Unit,
     onConfirmMealTime: (hour: Int, minute: Int) -> Unit,
     onConfirmAddSnack: (hour: Int, minute: Int) -> Unit,
-    onConfirmEvening: (hour: Int, minute: Int) -> Unit,
-    onConfirmWeekly: (hour: Int, dayOfWeek: Int) -> Unit,
     onConfirmMeasurement: (hour: Int, minute: Int, dayOfWeek: Int) -> Unit,
     onConfirmWaterWake: (hour: Int) -> Unit,
     onConfirmWaterSleep: (hour: Int) -> Unit,
@@ -83,16 +80,6 @@ internal fun RemindersDialogs(
             // and reappear when AI is switched back on.
             LaunchedEffect(Unit) { onDismiss() }
         }
-
-        ReminderDialog.EveningPrompt -> ChatPromptDialog(
-            title = stringResource(R.string.reminders_evening_prompt),
-            initial = settings.eveningChatPrompt,
-            onDismiss = onDismiss,
-            onSave = {
-                onSetEveningPrompt(it)
-                onDismiss()
-            },
-        )
 
         ReminderDialog.AddOneShot -> OneShotDialog(
             zone = settings.zone(),
@@ -141,22 +128,6 @@ internal fun RemindersDialogs(
             )
         }
 
-        ReminderDialog.EveningTime -> ReminderTimePicker(
-            initialHour = settings.eveningHour,
-            initialMinute = settings.eveningMinute,
-            onDismiss = onDismiss,
-            onConfirm = onConfirmEvening,
-        )
-
-        ReminderDialog.WeeklyTime -> ReminderTimePicker(
-            initialHour = settings.weeklyHour,
-            initialMinute = 0,
-            initialDayOfWeek = settings.weeklyDayOfWeek,
-            showDayPicker = true,
-            onDismiss = onDismiss,
-            onConfirmWithDay = { hour, _, day -> onConfirmWeekly(hour, day) },
-        )
-
         ReminderDialog.MeasurementTime -> ReminderTimePicker(
             initialHour = settings.measurementHour,
             initialMinute = settings.measurementMinute,
@@ -189,8 +160,7 @@ internal fun RemindersDialogs(
             initialHour = dialog.hour,
             initialMinute = 0,
             onDismiss = onDismiss,
-            // Water reminders fire on the hour: the minute picker is ignored, like the
-            // weekly digest picker's.
+            // Water reminders fire on the hour: the minute picker is ignored.
             onConfirm = { hour, _ -> onConfirmWaterHour(hour) },
         )
     }

@@ -36,6 +36,18 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   mark, the "Your day, told straight." headline and the Diary, Household,
   Coach and Health Connect tags. SemVer impact: PATCH (cosmetic asset change,
   no behavior change).
+- **Reminder notifications** - reminder notifications no longer show action
+  buttons: tapping the notification body performs the action (meal logging for
+  meal reminders, a quick water log for water reminders, the check-in form, or
+  the chat draft for one-shots). Snooze is removed; a configured meal prompt
+  still appears in the notification body. SemVer impact: PATCH (notification
+  behavior change).
+- **Reminders cleanup** - the evening reminder and weekly summary reminders are
+  removed from the reminders screen, notifications, coach tools and settings;
+  their retired notification channels are deleted and old armed alarms are
+  cancelled on the first schedule pass. A one-time reminder that has fired
+  disappears from an open reminders screen immediately. SemVer impact: MINOR
+  (user-visible reminder groups removed).
 
 ### Fixed
 
@@ -56,6 +68,12 @@ release tags and follow [Semantic Versioning](https://semver.org/).
   for the JTokkit, SLF4J API and Checker Framework qualifier components.
   SemVer impact: PATCH (listing, documentation and notice metadata only; no
   behavior change).
+- **Auto-backup notifications** — background backup notifications now respect
+  the app notification toggle and the Android 13+ notification permission and
+  fail safely instead of throwing. SemVer impact: PATCH (notification fix).
+- **Chat-turn notification** — now uses Frank's notification icon and its own
+  "Coach replies" channel name instead of the system chat icon and the in-app
+  title. SemVer impact: PATCH (notification appearance fix).
 
 ## [0.0.1] - 2026-12-22
 
